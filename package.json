@@ -1,0 +1,13 @@
+{
+  "name": "airpen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Webcam air painting with sketch-to-image and 3D generation",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs gestures.test.mjs tracker.test.mjs"
+  }
+}
