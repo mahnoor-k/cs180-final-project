@@ -1,5 +1,6 @@
 import {setupGeneration} from './generation.js';
 import {pinchRatio, pinchState, FingerTracker} from './gestures.mjs';
+import {generate3dMeshFromRgba, buildGlb} from './transform3d.mjs';
 const $ = id => document.getElementById(id);
 const paint=$('paint'), ctx=paint.getContext('2d'), overlay=$('overlay'), hud=overlay.getContext('2d');
 const video=$('video');
@@ -104,4 +105,106 @@ setupGeneration(()=>{
   if(!hasInk)return null;
   m.globalCompositeOperation='destination-over';m.fillStyle='#ffffff';m.fillRect(0,0,1280,720);
   return mask.toDataURL('image/png');
+});
+
+// On-Device 3D Mesh Synthesis Engine
+let currentGlbUrl = null;
+
+async function transformCanvasTo3d() {
+  finish();
+  const imgData = ctx.getImageData(0, 0, 1280, 720);
+  let hasContent = false;
+  for (let i = 3; i < imgData.data.length; i += 4) {
+    if (imgData.data[i] > 20) { hasContent = true; break; }
+  }
+  if (!hasContent) {
+    status('Draw something on the canvas first, or select a preset / upload an image!');
+    return;
+  }
+
+  status('Synthesizing 3D mesh on-device…');
+  $('transformBtn').disabled = true;
+
+  try {
+    const t0 = performance.now();
+    const blob = await new Promise(res => paint.toBlob(res, 'image/png'));
+    const imageBytes = new Uint8Array(await blob.arrayBuffer());
+
+    const depth = Number($('transformDepth').value);
+    const detailBoost = Number($('transformDetail').value);
+    const mode = $('transformMode').value;
+
+    const mesh = generate3dMeshFromRgba(imgData.data, 1280, 720, {
+      depth,
+      mode,
+      detailBoost,
+      targetRes: 140
+    });
+
+    const glb = buildGlb({
+      positions: mesh.positions,
+      normals: mesh.normals,
+      uvs: mesh.uvs,
+      indices: mesh.indices,
+      imageBytes
+    });
+
+    const elapsed = Math.round(performance.now() - t0);
+    const vertCount = mesh.positions.length / 3;
+    const triCount = mesh.indices.length / 3;
+
+    if (currentGlbUrl) URL.revokeObjectURL(currentGlbUrl);
+    const glbBlob = new Blob([glb], { type: 'model/gltf-binary' });
+    currentGlbUrl = URL.createObjectURL(glbBlob);
+
+    $('transformViewer').src = currentGlbUrl;
+    $('transformDownload').href = currentGlbUrl;
+    $('transformTiming').textContent = `Generated in ${elapsed} ms (${vertCount.toLocaleString()} verts, ${triCount.toLocaleString()} tris)`;
+    $('transformResult').hidden = false;
+    status('3D object transformed! Drag to rotate, scroll to zoom.');
+  } catch (err) {
+    status(`3D transform failed: ${err.message}`);
+  } finally {
+    $('transformBtn').disabled = false;
+  }
+}
+
+function loadImageOntoCanvas(src) {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    finish();
+    strokes = [];
+    ctx.clearRect(0, 0, 1280, 720);
+    $('hint').hidden = true;
+
+    const scale = Math.min(1000 / img.width, 620 / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    const dx = (1280 - dw) / 2;
+    const dy = (720 - dh) / 2;
+    ctx.drawImage(img, dx, dy, dw, dh);
+
+    strokes.push({ brush: 'ink', color: '#000000', size: 1, points: [{ x: dx, y: dy }, { x: dx + dw, y: dy + dh }] });
+    status('Image loaded. Generating 3D transformation…');
+    transformCanvasTo3d();
+  };
+  img.src = src;
+}
+
+$('transformBtn').onclick = transformCanvasTo3d;
+$('transformDepth').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
+$('transformDetail').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
+$('transformMode').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
+
+$('imageUpload').onchange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => loadImageOntoCanvas(ev.target.result);
+  reader.readAsDataURL(file);
+};
+
+document.querySelectorAll('.sample-btn').forEach(btn => {
+  btn.onclick = () => loadImageOntoCanvas(btn.dataset.src);
 });
