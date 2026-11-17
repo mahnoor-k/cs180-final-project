@@ -5,11 +5,21 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {parseEnv} from 'node:util';
 
-const ROOT=path.dirname(fileURLToPath(import.meta.url));
-const IMAGE_MODEL='fal-ai/flux-general';
-const MESH_MODEL='fal-ai/hunyuan3d/v2/mini/turbo';
-const MIME={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript'};
-const PUBLIC=new Set(['index.html','style.css','app.js','gestures.mjs','generation.js']);
+const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(SERVER_DIR, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const IMAGE_MODEL = 'fal-ai/flux-general';
+const MESH_MODEL = 'fal-ai/hunyuan3d/v2/mini/turbo';
+const MIME = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.glb': 'model/gltf-binary'
+};
 const styles={watercolor:'watercolor painting, textured paper, delicate pigment',realistic:'realistic photograph, detailed materials, natural lighting',clay:'3D clay render, soft studio lighting',object:'one isolated object, centered, plain white background, no text, no extra objects'};
 export function imageInput(body, lora=''){
   if(typeof body.prompt!=='string'||!body.prompt.trim()||body.prompt.length>1500)throw new Error('Describe your drawing in 1–1500 characters.');
@@ -21,7 +31,7 @@ export function imageInput(body, lora=''){
 }
 function trustedQueue(url){const u=new URL(url);if(u.origin!=='https://queue.fal.run')throw new Error('Unexpected provider URL.');return u.href;}
 function trustedMedia(url){const u=new URL(url);if(u.protocol!=='https:'||!u.hostname.endsWith('.fal.media'))throw new Error('Unexpected output host.');return u.href;}
-export function createApp({key='',keyProvider=()=>key,lora='',fetcher=fetch,root=ROOT}={}){
+export function createApp({key='',keyProvider=()=>key,lora='',fetcher=fetch,root=PUBLIC_DIR}={}){
   const jobs=new Map();let submitting=false;
   async function provider(url,method='GET',body){
     const r=await fetcher(trustedQueue(url),{method,headers:{Authorization:`Key ${await keyProvider()}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(45000),redirect:'error'});
@@ -85,9 +95,33 @@ export function createApp({key='',keyProvider=()=>key,lora='',fetcher=fetch,root
         return send(200,{id:match[1],status:job.error?'FAILED':'COMPLETED',...(job.error?{error:job.error}:{asset:`/api/jobs/${match[1]}/asset`})});
       }
       if(req.method!=='GET')return send(405,{error:'Method not allowed.'});
-      const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
-      if(!PUBLIC.has(file))return send(404,{error:'Not found.'});
-      const data=await readFile(path.join(root,file));res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'text/plain','Cache-Control':'no-store'});res.end(data);
+      let pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+      const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
+      let targetPath = path.join(root, safePath);
+      let rel = path.relative(root, targetPath);
+      if(rel.startsWith('..') || path.isAbsolute(rel)) return send(404, {error: 'Not found.'});
+
+      let data;
+      try {
+        data = await readFile(targetPath);
+      } catch (err) {
+        // Fallback for root-level alias requests like /style.css -> /css/style.css, /app.js -> /js/app.js
+        const ext = path.extname(pathname);
+        const sub = ext === '.css' ? 'css' : (['.js', '.mjs'].includes(ext) ? 'js' : '');
+        if (sub) {
+          const fallback = path.join(root, sub, path.basename(pathname));
+          try {
+            data = await readFile(fallback);
+            targetPath = fallback;
+          } catch {
+            return send(404, {error: 'Not found.'});
+          }
+        } else {
+          return send(404, {error: 'Not found.'});
+        }
+      }
+      res.writeHead(200, {'Content-Type': MIME[path.extname(targetPath)] || 'text/plain', 'Cache-Control': 'no-store'});
+      res.end(data);
     }catch(error){send(error.status||400,{error:error.message==='fetch failed'?'Could not reach fal.ai. Check internet access.':error.message});}
   });
 }

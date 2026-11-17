@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createApp,imageInput} from './server.mjs';
+import {createApp,imageInput} from '../server/server.mjs';
 const drawing='data:image/png;base64,aGVsbG8=';
 const input={kind:'image',prompt:'A vase',style:'object',strength:.8,image:drawing};
 async function withApp(options,run){
@@ -16,8 +16,14 @@ test('missing credentials reported without pretending generation succeeded',asyn
   assert.equal((await (await fetch(base+'/api/config')).json()).configured,false);
   assert.equal((await fetch(base+'/api/jobs',post(input))).status,503);
 }));
-test('static server refuses secrets and foreign origins',async()=>withApp({key:'secret'},async base=>{
-  assert.equal((await fetch(base+'/.env')).status,404);assert.equal((await fetch(base+'/server.mjs')).status,404);
+test('static server serves public assets safely and refuses secrets and foreign origins',async()=>withApp({key:'secret'},async base=>{
+  assert.equal((await fetch(base+'/')).status,200);
+  assert.equal((await fetch(base+'/css/style.css')).status,200);
+  assert.equal((await fetch(base+'/js/app.js')).status,200);
+  assert.equal((await fetch(base+'/style.css')).status,200);
+  assert.equal((await fetch(base+'/.env')).status,404);
+  assert.equal((await fetch(base+'/server.mjs')).status,404);
+  assert.equal((await fetch(base+'/../server/server.mjs')).status,404);
   assert.equal((await fetch(base+'/api/jobs',{...post(input),headers:{Origin:'https://foreign.example'}})).status,403);
 }));
 test('image to mesh queue lifecycle and same-origin asset download',async()=>{

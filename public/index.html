@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirPen</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirPen</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
 <header><div><span class="eyebrow">CS180 INTERACTIVE PAINTING</span><h1>AirPen</h1></div><button id="camera">Start camera</button></header>
 <main>
@@ -30,4 +30,4 @@
 <div id="imageResult" hidden><img id="generatedImage" alt="AI image generated from your drawing"><div class="actions"><button id="accept" disabled>Accept image</button><a id="imageDownload" download="generated-painting.png">Download PNG</a><button id="make3d" disabled>Make 3D model</button></div><label class="check"><input id="textured" type="checkbox"> Include textures (higher provider cost)</label><small>3D generation invents unseen sides. A clay illustration is a flat image; Make 3D produces a rotatable mesh.</small></div>
 <div id="meshResult" hidden><model-viewer id="modelViewer" camera-controls auto-rotate shadow-intensity="1" alt="Generated 3D object"></model-viewer><a id="meshDownload" download="generated-object.glb">Download GLB model</a></div>
 </div></section>
-</main><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script><script type="module" src="app.js"></script></body></html>
+</main><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script><script type="module" src="js/app.js"></script></body></html>

@@ -30,7 +30,10 @@ Start with pretrained output. If style consistency needs improvement, train a FL
 
 ## Verification
 
-`node --test server.test.mjs gestures.test.mjs tracker.test.mjs`
+```bash
+npm test
+```
+(or `node --test tests/*.test.mjs`)
 
 Server tests mock provider responses; they verify payloads, queues, assets, errors and secret-file protection, not real model quality. A funded FAL_KEY is required for a real end-to-end model test.
 

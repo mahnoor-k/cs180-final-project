@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {FingerTracker} from './gestures.mjs';
+import {FingerTracker} from '../public/js/gestures.mjs';
 test('stationary jitter is suppressed',()=>{const f=new FingerTracker();f.update({x:100,y:100},0);for(let i=1;i<100;i++)assert.deepEqual(f.update({x:100+(i%2?1:-1),y:100},i*16).point,{x:100,y:100});});
 test('slow motion accumulates through dead zone',()=>{const f=new FingerTracker();f.update({x:0,y:0},0);let r;for(let i=1;i<=100;i++)r=f.update({x:i*.2,y:0},i*16);assert.ok(r.point.x>15);assert.equal(r.breakStroke,false);});
 test('jump breaks stroke and next stable frame resumes',()=>{const f=new FingerTracker();f.update({x:10,y:10},0);assert.equal(f.update({x:500,y:500},16).breakStroke,true);assert.deepEqual(f.update({x:500,y:500},32),{point:{x:500,y:500},breakStroke:false});});
