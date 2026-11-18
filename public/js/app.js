@@ -1,6 +1,7 @@
 import {setupGeneration} from './generation.js';
 import {pinchRatio, pinchState, FingerTracker} from './gestures.mjs';
 import {generate3dMeshFromRgba, buildGlb} from './transform3d.mjs';
+import {beautifyStroke, beautifyAllStrokes} from './beautifier.mjs';
 const $ = id => document.getElementById(id);
 const paint=$('paint'), ctx=paint.getContext('2d'), overlay=$('overlay'), hud=overlay.getContext('2d');
 const video=$('video');
@@ -10,7 +11,21 @@ let pinching=false, point=null, active=null, strokes=[], pointerId=null;
 const palette=['#6c4cff','#ff5678','#ffb62e','#21b892','#309bff','#252538'];
 for(const color of palette){const b=document.createElement('button');b.className='swatch';b.style.background=color;b.title=color;b.setAttribute('aria-label',`Use ${color}`);b.onclick=()=>{$('color').value=color;};$('palette').append(b);}
 function status(text){$('status').textContent=text;}
-function finish(){active=null;pinching=false;}
+function finish(){
+  if(active && active.points.length >= 3 && $('autoClean')?.checked && active.brush !== 'eraser'){
+    const prior = strokes.filter(s => s !== active);
+    const cleaned = beautifyStroke(active, prior);
+    active.points = cleaned.points;
+    redraw();
+    if(cleaned.regularizedType === 'line'){
+      status('Cleaned up line & snapped corners.');
+    } else if(cleaned.regularizedType === 'circle'){
+      status('Cleaned loop into smooth circle.');
+    }
+  }
+  active=null;
+  pinching=false;
+}
 function resetTracking(){finish();point=null;tracker.reset();hud.clearRect(0,0,1280,720);}
 function mark(p,previous,s){
   ctx.save();ctx.globalCompositeOperation=s.brush==='eraser'?'destination-out':'source-over';
@@ -79,6 +94,12 @@ $('size').oninput=()=>{$('sizeValue').textContent=`${$('size').value} px`;};
 $('showCamera').onchange=()=>{video.style.visibility=$('showCamera').checked?'visible':'hidden';};
 $('mouse').onchange=()=>{pointerId=null;resetTracking();status($('mouse').checked?'Mouse mode. drag on the canvas to paint.':'Pinch thumb + index to paint.');};
 $('undo').onclick=undo;
+$('cleanDrawing').onclick=()=>{
+  if(!strokes.length)return;
+  strokes = beautifyAllStrokes(strokes);
+  redraw();
+  status('Entire drawing regularized: lines straightened and corners snapped.');
+};
 $('clear').onclick=()=>{if(strokes.length && confirm('Clear the entire painting?')){finish();strokes=[];redraw();}};
 $('save').onclick=()=>{const out=document.createElement('canvas');out.width=1280;out.height=720;const c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,1280,720);c.drawImage(paint,0,0);const a=document.createElement('a');a.download=`airpen-${Date.now()}.png`;a.href=out.toDataURL('image/png');a.click();};
 const stage=$('stage');

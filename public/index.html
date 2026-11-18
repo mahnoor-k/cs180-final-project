@@ -15,7 +15,8 @@
 <label>Pinch sensitivity <input id="threshold" type="range" min="0.15" max="0.65" step="0.01" value="0.32"></label>
 <label class="check"><input id="showCamera" type="checkbox" checked> Show webcam behind art</label>
 <label class="check"><input id="mouse" type="checkbox"> Mouse / touch mode</label>
-<div class="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="save">Save PNG</button></div>
+<label class="check"><input id="autoClean" type="checkbox" checked> Auto-clean & snap shapes (lines, walls, circles)</label>
+<div class="actions"><button id="undo">Undo</button><button id="cleanDrawing">Clean up lines</button><button id="clear">Clear</button><button id="save">Save PNG</button></div>
 <label class="upload-btn">📁 Upload image / painting <input id="imageUpload" type="file" accept="image/*" hidden></label>
 <div class="samples-row"><small>Test presets:</small> <button type="button" class="sample-btn" data-src="/samples/lego_final.png">Lego</button> <button type="button" class="sample-btn" data-src="/samples/bird_final.png">Bird</button></div>
 <small>Good lighting and one visible hand work best. Camera frames are processed on this device. Internet is needed to load the hand model.</small></aside>
