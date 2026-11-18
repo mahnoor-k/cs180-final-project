@@ -30,10 +30,26 @@
 <label>Depth / Thickness<input id="transformDepth" type="range" min="0.1" max="0.8" step="0.05" value="0.35"></label>
 <label>Surface Relief (Details)<input id="transformDetail" type="range" min="0" max="0.25" step="0.02" value="0.08"></label>
 </div>
-<div class="actions"><button id="transformBtn" class="primary">Transform Drawing to 3D</button><span id="transformTiming"></span></div>
+<div class="actions"><button id="transformBtn" class="primary">Transform Drawing to 3D</button><button id="puppetBtn">🎭 Auto-Rig & Puppet 3D Character</button><span id="transformTiming"></span></div>
 <div id="transformResult" hidden>
 <model-viewer id="transformViewer" camera-controls auto-rotate shadow-intensity="1" alt="On-device transformed 3D object"></model-viewer>
 <div class="actions"><a id="transformDownload" class="download-link" download="transformed-object.glb">Download 3D Model (.GLB)</a></div>
+</div>
+<div id="puppetContainer" hidden>
+<div class="puppet-header">
+<span class="eyebrow">3D AIR-PUPPETEER</span>
+<h3>Your hand is the marionette puppet controller</h3>
+<p>Middle finger controls head & spine • Thumb controls left arm • Pinky controls right arm • Drag mouse to rotate view 360°.</p>
+</div>
+<div id="puppetStage">
+<canvas id="threeCanvas"></canvas>
+</div>
+<div class="actions">
+<label class="check"><input id="showSkeleton" type="checkbox" checked> Show 3D skeleton bones</label>
+<button id="resetPoseBtn">Reset pose</button>
+<button id="exitPuppetBtn">Exit puppet mode</button>
+<span id="puppetStatus" class="timing-badge">Start camera to begin puppeteering!</span>
+</div>
 </div>
 </div>
 <div class="generation-panel">

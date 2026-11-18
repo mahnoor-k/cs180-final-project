@@ -17,3 +17,12 @@
 .sample-btn{padding:4px 8px;font-size:11px;border-radius:6px;border:1px solid #d4d0e0;background:#fff}
 .sample-btn:hover{background:#eee9ff;border-color:#6c4cff;color:#6c4cff}
 .timing-badge{font-size:12px;color:#51407e;display:inline-flex;align-items:center;margin-left:12px}
+#puppetContainer{margin-top:20px;padding:20px;background:#171622;color:#ede9fe;border-radius:14px;box-shadow:0 12px 36px #100a2640}
+.puppet-header h3{margin:4px 0 8px;font-size:17px;color:#fff}
+.puppet-header p{color:#a9a2c9;font-size:12px;margin:0 0 14px}
+#puppetStage{position:relative;width:100%;height:460px;background:#0d0c15;border-radius:10px;overflow:hidden;border:1px solid #2b2742}
+#threeCanvas{width:100%!important;height:100%!important;display:block}
+#puppetContainer .actions{margin:14px 0 0}
+#puppetContainer button{background:#252338;color:#f0edfc;border-color:#3e3a5c}
+#puppetContainer button:hover{background:#35324e}
+#puppetStatus{color:#a99ef5}

@@ -2,6 +2,7 @@ import {setupGeneration} from './generation.js';
 import {pinchRatio, pinchState, FingerTracker} from './gestures.mjs';
 import {generate3dMeshFromRgba, buildGlb} from './transform3d.mjs';
 import {beautifyStroke, beautifyAllStrokes} from './beautifier.mjs';
+import {PuppetStage} from './puppetStage.mjs';
 const $ = id => document.getElementById(id);
 const paint=$('paint'), ctx=paint.getContext('2d'), overlay=$('overlay'), hud=overlay.getContext('2d');
 const video=$('video');
@@ -69,18 +70,28 @@ function loop(){
       $('timing').textContent=`Tracking ${Math.round(performance.now()-t)} ms`;
       if(!$('mouse').checked){
         hud.clearRect(0,0,1280,720);const hand=result.landmarks?.[0];
-        if(!hand){resetTracking();status('No hand visible. hold one hand in front of the camera.');}
-        else{
-          const next={x:(1-hand[8].x)*1280,y:hand[8].y*720};
-          const tracked=tracker.update(next,t,{smoothing:Number($('smoothing').value),deadZone:Number($('deadZone').value),jumpDistance:Number($('jumpDistance').value)});
-          point=tracked.point;
-          if(!point){resetTracking();frame=requestAnimationFrame(loop);return;}
-          if(tracked.breakStroke)finish();
-          const pressed=pinchState(pinchRatio(hand,video.videoWidth,video.videoHeight),pinching,Number($('threshold').value));
-          if(tracked.breakStroke){status('Tracking jump detected. Hold your hand steady.');}
-          else if(pressed){pinching=true;draw(point);status('Pinching. drawing');}else{finish();status('Hand tracked. pinch thumb + index to paint');}
-          hud.strokeStyle=pressed?'#21b892':'#6c4cff';hud.lineWidth=3;hud.beginPath();hud.arc(point.x,point.y,Math.max(9,Number($('size').value)/2),0,Math.PI*2);hud.stroke();
-          for(const i of [4,8]){hud.fillStyle='#6c4cff';hud.beginPath();hud.arc((1-hand[i].x)*1280,hand[i].y*720,4,0,Math.PI*2);hud.fill();}
+        if(!hand){
+          resetTracking();
+          status('No hand visible. hold one hand in front of the camera.');
+          if(puppetMode) $('puppetStatus').textContent = 'Hold your hand in camera view to puppet.';
+        }else{
+          if(puppetMode && puppetStage){
+            puppetStage.updateHandPose(hand);
+            $('puppetStatus').textContent = 'Puppeteering 3D character in real time (60 FPS)!';
+            // Render hand guide on overlay
+            for(const pt of hand){hud.fillStyle='#00ffcc';hud.beginPath();hud.arc((1-pt.x)*1280,pt.y*720,3,0,Math.PI*2);hud.fill();}
+          }else{
+            const next={x:(1-hand[8].x)*1280,y:hand[8].y*720};
+            const tracked=tracker.update(next,t,{smoothing:Number($('smoothing').value),deadZone:Number($('deadZone').value),jumpDistance:Number($('jumpDistance').value)});
+            point=tracked.point;
+            if(!point){resetTracking();frame=requestAnimationFrame(loop);return;}
+            if(tracked.breakStroke)finish();
+            const pressed=pinchState(pinchRatio(hand,video.videoWidth,video.videoHeight),pinching,Number($('threshold').value));
+            if(tracked.breakStroke){status('Tracking jump detected. Hold your hand steady.');}
+            else if(pressed){pinching=true;draw(point);status('Pinching. drawing');}else{finish();status('Hand tracked. pinch thumb + index to paint');}
+            hud.strokeStyle=pressed?'#21b892':'#6c4cff';hud.lineWidth=3;hud.beginPath();hud.arc(point.x,point.y,Math.max(9,Number($('size').value)/2),0,Math.PI*2);hud.stroke();
+            for(const i of [4,8]){hud.fillStyle='#6c4cff';hud.beginPath();hud.arc((1-hand[i].x)*1280,hand[i].y*720,4,0,Math.PI*2);hud.fill();}
+          }
         }
       }
     }
@@ -130,6 +141,10 @@ setupGeneration(()=>{
 
 // On-Device 3D Mesh Synthesis Engine
 let currentGlbUrl = null;
+let currentMeshData = null;
+let currentTextureBlobUrl = null;
+let puppetStage = null;
+let puppetMode = false;
 
 async function transformCanvasTo3d() {
   finish();
@@ -161,6 +176,10 @@ async function transformCanvasTo3d() {
       detailBoost,
       targetRes: 140
     });
+    currentMeshData = mesh;
+
+    if (currentTextureBlobUrl) URL.revokeObjectURL(currentTextureBlobUrl);
+    currentTextureBlobUrl = URL.createObjectURL(blob);
 
     const glb = buildGlb({
       positions: mesh.positions,
@@ -182,7 +201,7 @@ async function transformCanvasTo3d() {
     $('transformDownload').href = currentGlbUrl;
     $('transformTiming').textContent = `Generated in ${elapsed} ms (${vertCount.toLocaleString()} verts, ${triCount.toLocaleString()} tris)`;
     $('transformResult').hidden = false;
-    status('3D object transformed! Drag to rotate, scroll to zoom.');
+    status('3D object transformed! Click Puppet to bring it to life.');
   } catch (err) {
     status(`3D transform failed: ${err.message}`);
   } finally {
@@ -217,6 +236,46 @@ $('transformBtn').onclick = transformCanvasTo3d;
 $('transformDepth').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
 $('transformDetail').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
 $('transformMode').onchange = () => { if (!$('transformResult').hidden) transformCanvasTo3d(); };
+
+$('puppetBtn').onclick = async () => {
+  if (!currentMeshData) {
+    await transformCanvasTo3d();
+  }
+  if (!currentMeshData) return;
+
+  if (!puppetStage) {
+    puppetStage = new PuppetStage($('threeCanvas'));
+  }
+  puppetStage.loadCharacter(currentMeshData, currentTextureBlobUrl);
+  puppetStage.setBonesVisible($('showSkeleton').checked);
+
+  $('puppetContainer').hidden = false;
+  puppetMode = true;
+
+  if (!running) {
+    status('Auto-starting camera for 3D puppet control…');
+    start();
+  } else {
+    status('Puppet mode active! Move your hand in front of camera to animate 3D character.');
+  }
+  $('puppetStatus').textContent = 'Puppet active! Wave hand in camera view.';
+  $('puppetContainer').scrollIntoView({ behavior: 'smooth' });
+};
+
+$('exitPuppetBtn').onclick = () => {
+  puppetMode = false;
+  $('puppetContainer').hidden = true;
+  status('Exited puppet mode. Back to drawing studio.');
+};
+
+$('resetPoseBtn').onclick = () => {
+  puppetStage?.resetPose();
+  status('3D Puppet pose reset to rest position.');
+};
+
+$('showSkeleton').onchange = () => {
+  puppetStage?.setBonesVisible($('showSkeleton').checked);
+};
 
 $('imageUpload').onchange = (e) => {
   const file = e.target.files?.[0];
