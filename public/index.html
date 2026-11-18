@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirPen</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
-<header><div><span class="eyebrow">CS180 INTERACTIVE PAINTING</span><h1>AirPen</h1></div><button id="camera">Start camera</button></header>
+<header><div><span class="eyebrow">CS180 INTERACTIVE PAINTING</span><h1>AirPen</h1></div><div class="camera-bar"><select id="cameraSelect" title="Select camera (FaceTime, iPhone Continuity, Desk View)"></select><button id="camera">Start camera</button></div></header>
 <main>
 <aside><h2>Your studio</h2><p>Pinch your thumb and index finger together to paint. Release to move without drawing.</p>
 <label>Paint color <input id="color" type="color" value="#6c4cff"></label>
@@ -45,6 +45,7 @@
 <canvas id="threeCanvas"></canvas>
 </div>
 <div class="actions">
+<label class="check"><input id="arMode" type="checkbox" checked> 🪟 Tabletop AR Mode (Project onto desk with shadows)</label>
 <label class="check"><input id="showSkeleton" type="checkbox" checked> Show 3D skeleton bones</label>
 <button id="resetPoseBtn">Reset pose</button>
 <button id="exitPuppetBtn">Exit puppet mode</button>

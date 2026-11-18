@@ -17,6 +17,8 @@
 .sample-btn{padding:4px 8px;font-size:11px;border-radius:6px;border:1px solid #d4d0e0;background:#fff}
 .sample-btn:hover{background:#eee9ff;border-color:#6c4cff;color:#6c4cff}
 .timing-badge{font-size:12px;color:#51407e;display:inline-flex;align-items:center;margin-left:12px}
+.camera-bar{display:flex;align-items:center;gap:10px}
+.camera-bar select{margin:0;padding:9px 12px;border:1px solid #d4d0e0;border-radius:8px;background:white;font-size:13px;max-width:280px;color:#332e4d}
 #puppetContainer{margin-top:20px;padding:20px;background:#171622;color:#ede9fe;border-radius:14px;box-shadow:0 12px 36px #100a2640}
 .puppet-header h3{margin:4px 0 8px;font-size:17px;color:#fff}
 .puppet-header p{color:#a9a2c9;font-size:12px;margin:0 0 14px}

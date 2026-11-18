@@ -10,9 +10,12 @@ import {
 } from './rigging.mjs';
 
 export class PuppetStage {
-  constructor(canvasElement) {
+  constructor(canvasElement, videoElement = null) {
     this.canvas = canvasElement;
+    this.videoElement = videoElement;
     this.active = false;
+    this.arMode = true;
+    this.videoTexture = null;
     this.mesh = null;
     this.geometry = null;
     this.material = null;
@@ -29,7 +32,6 @@ export class PuppetStage {
 
   initScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x13121d);
 
     const width = this.canvas.clientWidth || 800;
     const height = this.canvas.clientHeight || 480;
@@ -44,30 +46,68 @@ export class PuppetStage {
     });
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.05;
 
     // Lights
-    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.85);
     this.scene.add(ambient);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight1.position.set(2, 4, 3);
-    this.scene.add(dirLight1);
+    this.dirLight1 = new THREE.DirectionalLight(0xffffff, 1.4);
+    this.dirLight1.position.set(1.5, 4.5, 2.5);
+    this.dirLight1.castShadow = true;
+    this.dirLight1.shadow.mapSize.width = 1024;
+    this.dirLight1.shadow.mapSize.height = 1024;
+    this.dirLight1.shadow.camera.near = 0.5;
+    this.dirLight1.shadow.camera.far = 12;
+    this.dirLight1.shadow.bias = -0.001;
+    this.scene.add(this.dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0x7451ef, 0.6);
+    const dirLight2 = new THREE.DirectionalLight(0x7451ef, 0.45);
     dirLight2.position.set(-3, -2, -2);
     this.scene.add(dirLight2);
 
-    // Floor grid
-    const grid = new THREE.GridHelper(4, 20, 0x4f497a, 0x272440);
-    grid.position.y = -1.1;
-    this.scene.add(grid);
+    // Floor grid (for studio mode)
+    this.grid = new THREE.GridHelper(4, 20, 0x4f497a, 0x272440);
+    this.grid.position.y = -1.1;
+    this.scene.add(this.grid);
+
+    // Transparent Shadow Catcher Plane for Tabletop AR
+    const shadowGeo = new THREE.PlaneGeometry(14, 14);
+    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.55 });
+    this.shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+    this.shadowPlane.rotation.x = -Math.PI / 2;
+    this.shadowPlane.position.y = -1.1;
+    this.shadowPlane.receiveShadow = true;
+    this.scene.add(this.shadowPlane);
+
+    // Video texture background for AR
+    if (this.videoElement) {
+      this.videoTexture = new THREE.VideoTexture(this.videoElement);
+      this.videoTexture.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    this.setArMode(this.arMode);
 
     this.render = this.render.bind(this);
     requestAnimationFrame(this.render);
+  }
+
+  setArMode(enabled) {
+    this.arMode = enabled;
+    if (enabled && this.videoTexture) {
+      this.scene.background = this.videoTexture;
+      this.shadowPlane.visible = true;
+      this.grid.visible = false;
+    } else {
+      this.scene.background = new THREE.Color(0x13121d);
+      this.shadowPlane.visible = false;
+      this.grid.visible = true;
+    }
   }
 
   resize() {
@@ -116,6 +156,8 @@ export class PuppetStage {
     }
 
     this.mesh = new THREE.Mesh(this.geometry, this.material);
+    this.mesh.castShadow = true;
+    this.mesh.receiveShadow = true;
     this.scene.add(this.mesh);
 
     // Auto-Rigging

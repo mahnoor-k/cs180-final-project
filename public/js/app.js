@@ -50,15 +50,62 @@ async function loadModel(){
   const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.6,minHandPresenceConfidence:.6,minTrackingConfidence:.6};
   try{model=await HandLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'GPU'}});}catch{model=await HandLandmarker.createFromOptions(vision,options);}
 }
-async function start(){
+async function populateCameras() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoDevices = devices.filter(d => d.kind === 'videoinput');
+    const select = $('cameraSelect');
+    if (!select) return;
+    const currentVal = select.value;
+    select.innerHTML = '';
+
+    if (videoDevices.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Default Camera';
+      select.appendChild(opt);
+      return;
+    }
+
+    videoDevices.forEach((device, index) => {
+      const opt = document.createElement('option');
+      opt.value = device.deviceId;
+      let label = device.label || `Camera ${index + 1}`;
+      if (label.toLowerCase().includes('iphone')) label = `📱 ${label}`;
+      if (label.toLowerCase().includes('desk')) label = `📐 ${label}`;
+      opt.textContent = label;
+      select.appendChild(opt);
+    });
+
+    if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+      select.value = currentVal;
+    }
+  } catch (err) {
+    console.warn('Could not enumerate cameras:', err);
+  }
+}
+
+async function start(targetDeviceId = null){
   $('camera').disabled=true;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access needs localhost or HTTPS. Run npm run dev and open localhost:8002.');
     await loadModel();
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}});
+    const deviceId = targetDeviceId || $('cameraSelect')?.value;
+    const videoConstraints = {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' })
+    };
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:videoConstraints});
     video.srcObject=stream;await video.play();
     $('mouse').checked=false;pointerId=null;resetTracking();running=true;lastTime=-1;$('hint').hidden=true;$('camera').textContent='Stop camera';
-    stream.getVideoTracks()[0].addEventListener('ended',()=>{if(running)stop();});loop();
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{if(running)stop();});
+    await populateCameras();
+    loop();
   }catch(error){stop();status(`Could not start: ${error.message}. Check camera permissions and internet, then retry.`);}
   finally{$('camera').disabled=false;}
 }
@@ -244,10 +291,11 @@ $('puppetBtn').onclick = async () => {
   if (!currentMeshData) return;
 
   if (!puppetStage) {
-    puppetStage = new PuppetStage($('threeCanvas'));
+    puppetStage = new PuppetStage($('threeCanvas'), video);
   }
   puppetStage.loadCharacter(currentMeshData, currentTextureBlobUrl);
   puppetStage.setBonesVisible($('showSkeleton').checked);
+  puppetStage.setArMode($('arMode').checked);
 
   $('puppetContainer').hidden = false;
   puppetMode = true;
@@ -276,6 +324,21 @@ $('resetPoseBtn').onclick = () => {
 $('showSkeleton').onchange = () => {
   puppetStage?.setBonesVisible($('showSkeleton').checked);
 };
+
+$('arMode').onchange = () => {
+  puppetStage?.setArMode($('arMode').checked);
+};
+
+if ($('cameraSelect')) {
+  $('cameraSelect').onchange = () => {
+    if (running) start($('cameraSelect').value);
+  };
+}
+
+if (navigator.mediaDevices?.enumerateDevices) {
+  populateCameras();
+  navigator.mediaDevices.addEventListener('devicechange', populateCameras);
+}
 
 $('imageUpload').onchange = (e) => {
   const file = e.target.files?.[0];
