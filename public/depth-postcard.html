@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Depth Postcard — bring one photo to life</title>
+  <link rel="stylesheet" href="css/depth-postcard.css">
+</head>
+<body>
+  <header class="topbar"><a class="wordmark" href="/">CS180 <span>VISION LAB</span></a><a class="back" href="/">AirPen project</a></header>
+  <main>
+    <section class="hero"><p class="eyebrow">ONE PHOTO · ONE DEPTH MAP · A TINY WORLD</p><h1>Make a still moment<br><em>move.</em></h1><p class="lede">We estimate the depth in your photo, then let you drift a virtual camera through it.</p></section>
+    <section class="workspace">
+      <aside class="controls">
+        <div class="step"><span>01</span><div><h2>Choose a moment</h2><p>Photos with a clear foreground and background make the strongest postcard.</p></div></div>
+        <label class="upload"><input id="photo-input" type="file" accept="image/*"><span>＋</span><strong>Choose a photo</strong><small>JPG, PNG, or WebP · processed in this browser</small></label>
+        <div class="camera-actions"><button id="open-camera" class="quiet">Use camera</button><button id="capture" class="quiet" disabled>Capture</button></div>
+        <video id="camera-preview" autoplay muted playsinline hidden></video>
+        <button id="create" class="primary" disabled>Reveal the depth <b>↗</b></button>
+        <p id="status" role="status" aria-live="polite">Pick a photo to begin.</p>
+        <div id="tools" hidden>
+          <label class="range-label">PARALLAX STRENGTH <output id="strength-value">6%</output><input id="strength" type="range" min="0" max="16" value="6"></label>
+          <button id="toggle-depth" class="quiet">Inspect depth map</button>
+          <button id="download" class="download">Save animated frame <span>↓</span></button>
+        </div>
+        <details><summary>How does it work?</summary><p>A pretrained monocular depth model estimates relative near/far structure from one image. A WebGL shader shifts pixels by their depth as the camera moves. It makes a stylized parallax effect, not a measured 3D reconstruction.</p></details>
+      </aside>
+      <section class="stage-column">
+        <div class="stage-header"><div><p class="eyebrow">DEPTH POSTCARD</p><h2>Your tiny world</h2></div><span id="stage-state">AWAITING PHOTO</span></div>
+        <div class="stage" id="stage"><canvas id="scene" aria-label="Photo with interactive depth parallax"></canvas><div id="empty"><span>◌</span><strong>A window into the moment.</strong><small>After depth estimation, move over the image.</small></div><div id="loading" hidden><div class="loader"></div><strong>Reading the depth…</strong><small>First model load may take a minute.</small></div></div>
+        <div class="stage-footer"><span>MOVE POINTER TO EXPLORE</span><span>BEST WITH A NEAR SUBJECT AND A DISTANT BACKGROUND</span></div>
+      </section>
+    </section>
+    <footer><span>DEPTH POSTCARD · COMPUTER VISION PROJECT</span><span>Model runs in-browser; first download needs an internet connection.</span></footer>
+  </main>
+  <script type="module" src="js/depth-postcard.mjs"></script>
+</body>
+</html>

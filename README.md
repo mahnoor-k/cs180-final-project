@@ -15,7 +15,9 @@ Open [http://localhost:8002](http://localhost:8002) in your browser.
 
 ## Project exploration: Depth Postcard
 
-This branch explores an interactive single-image depth demo: estimate depth, then move a virtual camera to make the photo feel like a tiny 3D world. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the demo flow, browser model, scope, and risks.
+Open [`http://localhost:8002/depth-postcard.html`](http://localhost:8002/depth-postcard.html) to run Depth Postcard. Start the local server with `npm run dev`. It uses a pretrained Depth Anything V2 small model through Transformers.js; the first model download needs an internet connection. Inference runs in the browser, with no API key or image upload server.
+
+The demo takes or uploads a photo, estimates depth, reveals an interactive WebGL parallax scene, lets you inspect the depth map, and exports a PNG. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
 
 ## Project Structure
 
