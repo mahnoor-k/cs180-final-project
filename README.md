@@ -13,6 +13,10 @@ npm run dev
 
 Open [http://localhost:8002](http://localhost:8002) in your browser.
 
+## Project exploration: Framebreak movie posters
+
+This branch explores a camera demo that cuts people out of a group photo, places them at different depths, then reveals a parallax movie poster. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the demo flow, CV pipeline, scope, and risks.
+
 ## Project Structure
 
 ```text
