@@ -13,6 +13,10 @@ npm run dev
 
 Open [http://localhost:8002](http://localhost:8002) in your browser.
 
+## Alternate CV Project Prototype: Face to Facade
+
+This branch also contains a separate Python prototype in [`selfie-building-match/`](selfie-building-match/README.md). It takes or uploads a selfie, detects the face locally, and ranks uploaded building photos by visual similarity. See its README for setup and the accompanying [`project ideas`](selfie-building-match/docs/PROJECT_IDEAS.md).
+
 ## Project Structure
 
 ```text
