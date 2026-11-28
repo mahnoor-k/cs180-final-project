@@ -13,6 +13,10 @@ npm run dev
 
 Open [http://localhost:8002](http://localhost:8002) in your browser.
 
+## Project exploration: Depth Postcard
+
+This branch explores an interactive single-image depth demo: estimate depth, then move a virtual camera to make the photo feel like a tiny 3D world. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the demo flow, browser model, scope, and risks.
+
 ## Project Structure
 
 ```text
