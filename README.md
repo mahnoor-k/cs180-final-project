@@ -15,7 +15,9 @@ Open [http://localhost:8002](http://localhost:8002) in your browser.
 
 ## Project exploration: Framebreak movie posters
 
-This branch explores a camera demo that cuts people out of a group photo, places them at different depths, then reveals a parallax movie poster. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the demo flow, CV pipeline, scope, and risks.
+Open [`http://localhost:8002/movie-poster.html`](http://localhost:8002/movie-poster.html) to run Framebreak. Start the local server with `npm run dev`. The browser loads a pretrained person segmentation model and falls back to foreground matting; the first model load needs an internet connection. No API key or image upload server is used.
+
+The demo captures a group photo or accepts up to four photos, finds people, assigns depth planes, adds animated lighting and a title, and exports a PNG poster. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
 
 ## Project Structure
 

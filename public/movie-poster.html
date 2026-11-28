@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Framebreak — your photo, your movie poster</title>
+  <link rel="stylesheet" href="css/movie-poster.css">
+</head>
+<body>
+  <header class="topbar"><a class="wordmark" href="/">CS180 <span>VISION LAB</span></a><a class="back" href="/">AirPen project</a></header>
+  <main>
+    <section class="intro">
+      <p class="kicker">CAMERA → COMPUTER VISION → PREMIERE</p>
+      <h1>Your crew.<br><em>Your movie.</em></h1>
+      <p class="lede">Cut people out of a photo, give them depth, and turn the room into a movie poster.</p>
+    </section>
+    <section class="workspace">
+      <div class="controls">
+        <div class="step"><span>01</span><div><h2>Cast your crew</h2><p>Use a group photo or choose separate portraits. Images stay in this browser.</p></div></div>
+        <label class="dropzone" id="dropzone"><input id="photo-input" type="file" accept="image/*" multiple><span class="upload-icon">＋</span><strong>Choose crew photos</strong><small>JPG, PNG, or WebP · up to 4 images</small></label>
+        <div class="camera-actions"><button id="open-camera" class="button quiet">Use camera</button><button id="capture" class="button quiet" disabled>Capture frame</button></div>
+        <video id="camera-preview" autoplay muted playsinline hidden></video>
+        <div class="step step-gap"><span>02</span><div><h2>Set the credits</h2><p>Give tonight’s blockbuster a title.</p></div></div>
+        <label class="field">MOVIE TITLE<input id="title-input" maxlength="32" value="THE PEOPLE IN THIS ROOM"></label>
+        <label class="field">GENRE<select id="genre-input"><option>COMING-OF-AGE COMEDY</option><option>HEIST OF THE CENTURY</option><option>SCI-FI AFTER DARK</option><option>THE LAST GROUP PROJECT</option><option>FRIENDS, WITH BENEFITS</option></select></label>
+        <button id="make-poster" class="button primary" disabled><span>Cut out & make poster</span><b>↗</b></button>
+        <p id="status" class="status" role="status" aria-live="polite">Choose a photo to begin.</p>
+        <div id="crew-controls" class="crew-controls"></div>
+        <button id="download" class="button download" hidden>Download poster <span>↓</span></button>
+        <details class="method"><summary>What is the computer vision doing?</summary><p>A pretrained panoptic segmentation model finds each person and creates a mask. When that does not find a person, a portrait matting model removes the background. The masks become separate layers in the poster.</p></details>
+      </div>
+      <div class="poster-wrap">
+        <div class="poster-head"><div><p class="kicker">FRAMEBREAK STUDIO</p><h2>Live poster</h2></div><span id="poster-state">AWAITING YOUR CAST</span></div>
+        <div class="poster-frame"><canvas id="poster" width="1000" height="1250" aria-label="Generated movie poster"></canvas><div class="poster-empty" id="empty-state"><span>✳</span><strong>Your cast goes here.</strong><small>Upload a photo, then watch the scene come together.</small></div></div>
+        <p class="poster-hint">Move your cursor over the poster after the cutout to shift the camera.</p>
+      </div>
+    </section>
+    <footer><span>FRAMEBREAK · COMPUTER VISION PROJECT</span><span>First model load needs an internet connection. Inference runs in your browser.</span></footer>
+  </main>
+  <script type="module" src="js/movie-poster.mjs"></script>
+</body>
+</html>
