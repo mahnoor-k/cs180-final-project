@@ -2,7 +2,7 @@
 
 A small computer vision project that answers a playful question: **which building facade looks most like my selfie?** Upload a selfie and a set of facade photos; the app detects the largest face and ranks the buildings by visual resemblance.
 
-This is a visual “vibe match,” not identity recognition or a claim that faces and buildings are semantically alike. The prototype compares interpretable image properties: color distribution, local edge patterns, symmetry, edge density, and aspect ratio. The selfie is processed in memory by the local app and is not saved.
+This is a visual “vibe match,” not identity recognition or a claim that faces and buildings are semantically alike. The app compares interpretable image properties: color distribution, local edge patterns, symmetry, edge density, and aspect ratio. The selfie is processed in memory by the local app and is not saved.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. Upload one selfie and several building/facade images. The app shows the top three matches and the feature scores behind each result.
+Open the local URL printed by Streamlit. Take or upload one selfie and upload a gallery of facade photos. The app shows the top matches, lets you scrub a face-to-facade blend, explains the strongest shared cues, and creates a downloadable Architecture Twin poster.
 
 ## How the matcher works
 
@@ -24,7 +24,7 @@ Open the local URL printed by Streamlit. Upload one selfie and several building/
 3. For each image, the app computes a normalized HSV color histogram, HOG descriptor, left-right symmetry score, edge density, and aspect ratio.
 4. It ranks the buildings using a weighted similarity score. The weights are visible in `matcher.py` and can be tuned.
 
-The deliberately simple baseline gives the project room to grow: compare it with a pretrained embedding model, run a small user study, and test which features best align with human judgments of “looks like.”
+The demo is designed around the reveal: a face-to-facade morph, a “why these two?” explanation, and a poster the participant can save. The deliberately simple baseline leaves room to compare it with a pretrained embedding model and test which features align with human judgments of “looks like.”
 
 ## CV project question and evaluation
 
