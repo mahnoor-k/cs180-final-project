@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Framebreak — your photo, your movie poster</title>
   <link rel="stylesheet" href="css/movie-poster.css">
+  <style>[hidden]{display:none!important}.button:disabled{opacity:.42;cursor:not-allowed;transform:none}.dropzone.dragging{border-color:var(--gold);background:#e7c28c18}</style>
 </head>
 <body>
   <header class="topbar"><a class="wordmark" href="/">CS180 <span>VISION LAB</span></a><a class="back" href="/">AirPen project</a></header>
@@ -23,11 +24,12 @@
         <div class="step step-gap"><span>02</span><div><h2>Set the credits</h2><p>Give tonight’s blockbuster a title.</p></div></div>
         <label class="field">MOVIE TITLE<input id="title-input" maxlength="32" value="THE PEOPLE IN THIS ROOM"></label>
         <label class="field">GENRE<select id="genre-input"><option>COMING-OF-AGE COMEDY</option><option>HEIST OF THE CENTURY</option><option>SCI-FI AFTER DARK</option><option>THE LAST GROUP PROJECT</option><option>FRIENDS, WITH BENEFITS</option></select></label>
+        <label class="field">POSTER LIGHT<select id="theme-input"><option value="sunset">Sunset premiere</option><option value="noir">Noir mystery</option><option value="electric">Electric midnight</option></select></label>
         <button id="make-poster" class="button primary" disabled><span>Cut out & make poster</span><b>↗</b></button>
         <p id="status" class="status" role="status" aria-live="polite">Choose a photo to begin.</p>
         <div id="crew-controls" class="crew-controls"></div>
         <button id="download" class="button download" hidden>Download poster <span>↓</span></button>
-        <details class="method"><summary>What is the computer vision doing?</summary><p>A pretrained panoptic segmentation model finds each person and creates a mask. When that does not find a person, a portrait matting model removes the background. The masks become separate layers in the poster.</p></details>
+        <details class="method"><summary>What is the computer vision doing?</summary><p>A lightweight MediaPipe image segmenter marks the people in your photo. Connected silhouettes become separate layers, then the poster adds depth, parallax lighting, and a cinematic title. People who overlap may stay together as one layer.</p></details>
       </div>
       <div class="poster-wrap">
         <div class="poster-head"><div><p class="kicker">FRAMEBREAK STUDIO</p><h2>Live poster</h2></div><span id="poster-state">AWAITING YOUR CAST</span></div>

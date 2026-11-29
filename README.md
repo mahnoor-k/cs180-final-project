@@ -15,9 +15,9 @@ Open [http://localhost:8002](http://localhost:8002) in your browser.
 
 ## Project exploration: Framebreak movie posters
 
-Open [`http://localhost:8002/movie-poster.html`](http://localhost:8002/movie-poster.html) to run Framebreak. Start the local server with `npm run dev`. The browser loads a pretrained person segmentation model and falls back to foreground matting; the first model load needs an internet connection. No API key or image upload server is used.
+Open [`http://localhost:8002/movie-poster.html`](http://localhost:8002/movie-poster.html) to run Framebreak. Start the local server with `npm run dev`. The browser loads Google MediaPipe Tasks Vision and a lightweight selfie segmenter from their public CDNs on first use; inference runs locally in the browser. No API key or image upload server is used. Distinct, non-overlapping people become separate depth layers; overlapping people can remain one group layer.
 
-The demo captures a group photo or accepts up to four photos, finds people, assigns depth planes, adds animated lighting and a title, and exports a PNG poster. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
+The demo captures a group photo or accepts up to four photos, finds people, assigns adjustable depth/position/scale, offers three lighting palettes, and exports a PNG poster. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
 
 ## Project Structure
 
