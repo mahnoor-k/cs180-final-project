@@ -17,7 +17,7 @@ Open [http://localhost:8002](http://localhost:8002) in your browser.
 
 Open [`http://localhost:8002/depth-postcard.html`](http://localhost:8002/depth-postcard.html) to run Depth Postcard. Start the local server with `npm run dev`. It uses a pretrained Depth Anything V2 small model through Transformers.js; the first model download needs an internet connection. Inference runs in the browser, with no API key or image upload server.
 
-The demo takes or uploads a photo, estimates depth, reveals an interactive WebGL parallax scene, lets you inspect the depth map, and exports a PNG. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
+The demo takes or uploads a photo, estimates depth, reveals an interactive WebGL parallax scene, lets you inspect or invert the depth map, and exports a PNG or a four-second WebM motion loop. See [`PROJECT_EXPLORATION.md`](PROJECT_EXPLORATION.md) for the CV flow and known limits.
 
 ## Project Structure
 
