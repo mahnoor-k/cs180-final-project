@@ -15,7 +15,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit. Take or upload one selfie and upload a gallery of facade photos. The app shows the top matches, lets you scrub a face-to-facade blend, explains the strongest shared cues, and creates a downloadable Architecture Twin poster.
+Open the local URL printed by Streamlit. Take or upload one selfie and upload a gallery of facade photos. The app shows the top matches, lets you tune the matcher weights and scrub a face-to-facade blend, explains the strongest shared cues, and creates a downloadable Architecture Twin poster.
 
 ## How the matcher works
 

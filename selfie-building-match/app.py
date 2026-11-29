@@ -6,7 +6,7 @@ import numpy as np
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from matcher import face_crop, pil_to_rgb, rank_buildings
+from matcher import WEIGHTS, face_crop, normalized_weights, pil_to_rgb, rank_buildings
 
 
 def match_poster(face: np.ndarray, building: np.ndarray, building_name: str, score: float) -> bytes:
@@ -64,6 +64,15 @@ with st.sidebar:
     building_files = st.file_uploader(
         "Building / facade gallery", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True,
     )
+    with st.expander("Tune the visual match"):
+        st.caption("Choose which visual cues matter most. Weights are normalized automatically.")
+        selected_weights = {
+            "color": st.slider("Color palette", 0, 100, 35, 5),
+            "texture": st.slider("Texture", 0, 100, 35, 5),
+            "symmetry": st.slider("Symmetry", 0, 100, 12, 5),
+            "edge density": st.slider("Edge detail", 0, 100, 12, 5),
+            "shape": st.slider("Image proportions", 0, 100, 6, 5),
+        }
     st.info("Photos are processed in this local session and are not written to disk.")
 
 selfie_file = camera_selfie or uploaded_selfie
@@ -91,7 +100,10 @@ if len(buildings) < 2:
     st.warning("Please upload at least two readable building photos.")
     st.stop()
 
-ranked = rank_buildings(face, buildings)
+weights = normalized_weights(selected_weights)
+if not any(selected_weights.values()):
+    st.sidebar.info("All cue weights are zero, so the balanced default is being used.")
+ranked = rank_buildings(face, buildings, weights)
 top = ranked[0]
 score = top["scores"]["overall"]
 
@@ -104,17 +116,17 @@ with left:
         ImageOps.fit(Image.fromarray(top["image"]), (640, 640)),
         morph / 100,
     )
-    st.image(blended, caption=f"{morph}% facade · {100 - morph}% you", use_container_width=True)
+    st.image(blended, caption=f"{morph}% facade · {100 - morph}% you", width="stretch")
 with right:
     st.subheader("Your architecture twin")
-    st.image(top["image"], caption=top["name"], use_container_width=True)
+    st.image(top["image"], caption=top["name"], width="stretch")
     st.metric("Vibe match", f"{score:.0%}", help="Relative to the building photos in this gallery; this is not a probability.")
     shared = sorted(((name, value) for name, value in top["scores"].items() if name != "overall"), key=lambda item: item[1], reverse=True)
     st.write("**Why these two?** The strongest shared visual cues are " + " and ".join(f"{name} ({value:.0%})" for name, value in shared[:2]) + ".")
 
 st.subheader("Your poster")
 poster = match_poster(face, top["image"], top["name"], score)
-st.image(poster, use_container_width=True)
+st.image(poster, width="stretch")
 st.download_button("Download your Architecture Twin poster", poster, file_name="architecture-twin.png", mime="image/png", type="primary")
 
 with st.expander("How the computer vision works"):
@@ -124,4 +136,4 @@ st.subheader("Other close matches")
 cols = st.columns(min(3, max(1, len(ranked) - 1)))
 for index, row in enumerate(ranked[1:4]):
     with cols[index % len(cols)]:
-        st.image(row["image"], caption=f"{row['name']} · {row['scores']['overall']:.0%}", use_container_width=True)
+        st.image(row["image"], caption=f"{row['name']} · {row['scores']['overall']:.0%}", width="stretch")
