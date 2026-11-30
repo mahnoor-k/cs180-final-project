@@ -1,0 +1,1351 @@
+method,query_id,rank,file,category
+std_mouth_hub,lon128_front_neutral,1,000016217.jpg,building
+std_mouth_hub,lon128_front_neutral,2,000006449.jpg,household object
+std_mouth_hub,lon128_front_neutral,3,000005271.jpg,appliance/electronics
+std_mouth_hub,lon128_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_mouth_hub,lon128_front_neutral,5,000005238.jpg,appliance/electronics
+std_mouth_hub,lon128_front_smiling,1,000017367.jpg,household object
+std_mouth_hub,lon128_front_smiling,2,000005238.jpg,appliance/electronics
+std_mouth_hub,lon128_front_smiling,3,000004778.jpg,household object
+std_mouth_hub,lon128_front_smiling,4,000005257.jpg,building
+std_mouth_hub,lon128_front_smiling,5,000005271.jpg,appliance/electronics
+std_mouth_hub,lon043_front_neutral,1,000024538.jpg,appliance/electronics
+std_mouth_hub,lon043_front_neutral,2,000011223.jpg,appliance/electronics
+std_mouth_hub,lon043_front_neutral,3,000019973.jpg,building
+std_mouth_hub,lon043_front_neutral,4,000001750.jpg,clothing/accessory
+std_mouth_hub,lon043_front_neutral,5,000005119.jpg,household object
+std_mouth_hub,lon043_front_smiling,1,000019973.jpg,building
+std_mouth_hub,lon043_front_smiling,2,000016937.jpg,infrastructure/outdoor
+std_mouth_hub,lon043_front_smiling,3,000004496.jpg,building
+std_mouth_hub,lon043_front_smiling,4,000024538.jpg,appliance/electronics
+std_mouth_hub,lon043_front_smiling,5,000006126.jpg,appliance/electronics
+std_mouth_hub,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+std_mouth_hub,lon022_front_neutral,2,000023394.jpg,infrastructure/outdoor
+std_mouth_hub,lon022_front_neutral,3,000018872.jpg,appliance/electronics
+std_mouth_hub,lon022_front_neutral,4,000009577.jpg,appliance/electronics
+std_mouth_hub,lon022_front_neutral,5,000001750.jpg,clothing/accessory
+std_mouth_hub,lon022_front_smiling,1,000027990.jpg,building
+std_mouth_hub,lon022_front_smiling,2,000004778.jpg,household object
+std_mouth_hub,lon022_front_smiling,3,000019050.jpg,household object
+std_mouth_hub,lon022_front_smiling,4,000000717.jpg,building
+std_mouth_hub,lon022_front_smiling,5,000005590.jpg,household object
+std_mouth_hub,lon006_front_neutral,1,000006126.jpg,appliance/electronics
+std_mouth_hub,lon006_front_neutral,2,000021896.jpg,clothing/accessory
+std_mouth_hub,lon006_front_neutral,3,000024538.jpg,appliance/electronics
+std_mouth_hub,lon006_front_neutral,4,000001750.jpg,clothing/accessory
+std_mouth_hub,lon006_front_neutral,5,000009355.jpg,appliance/electronics
+std_mouth_hub,lon006_front_smiling,1,000024538.jpg,appliance/electronics
+std_mouth_hub,lon006_front_smiling,2,000006271.jpg,clothing/accessory
+std_mouth_hub,lon006_front_smiling,3,000005119.jpg,household object
+std_mouth_hub,lon006_front_smiling,4,000008392.jpg,clothing/accessory
+std_mouth_hub,lon006_front_smiling,5,000017680.jpg,building
+std_mouth_hub,lon129_front_neutral,1,000005257.jpg,building
+std_mouth_hub,lon129_front_neutral,2,000007735.jpg,infrastructure/outdoor
+std_mouth_hub,lon129_front_neutral,3,000001119.jpg,infrastructure/outdoor
+std_mouth_hub,lon129_front_neutral,4,000016917.jpg,vehicle
+std_mouth_hub,lon129_front_neutral,5,000009732.jpg,clothing/accessory
+std_mouth_hub,lon129_front_smiling,1,000009972.jpg,appliance/electronics
+std_mouth_hub,lon129_front_smiling,2,000001119.jpg,infrastructure/outdoor
+std_mouth_hub,lon129_front_smiling,3,000024592.jpg,building
+std_mouth_hub,lon129_front_smiling,4,000007735.jpg,infrastructure/outdoor
+std_mouth_hub,lon129_front_smiling,5,000016057.jpg,building
+std_mouth_hub,lon018_front_neutral,1,000012425.jpg,appliance/electronics
+std_mouth_hub,lon018_front_neutral,2,000000477.jpg,appliance/electronics
+std_mouth_hub,lon018_front_neutral,3,000005574.jpg,appliance/electronics
+std_mouth_hub,lon018_front_neutral,4,000005850.jpg,appliance/electronics
+std_mouth_hub,lon018_front_neutral,5,000022125.jpg,appliance/electronics
+std_mouth_hub,lon018_front_smiling,1,000004119.jpg,appliance/electronics
+std_mouth_hub,lon018_front_smiling,2,000000477.jpg,appliance/electronics
+std_mouth_hub,lon018_front_smiling,3,000012425.jpg,appliance/electronics
+std_mouth_hub,lon018_front_smiling,4,000022125.jpg,appliance/electronics
+std_mouth_hub,lon018_front_smiling,5,000009732.jpg,clothing/accessory
+std_mouth_hub,lon126_front_neutral,1,000009732.jpg,clothing/accessory
+std_mouth_hub,lon126_front_neutral,2,000018872.jpg,appliance/electronics
+std_mouth_hub,lon126_front_neutral,3,000021894.jpg,household object
+std_mouth_hub,lon126_front_neutral,4,000005223.jpg,appliance/electronics
+std_mouth_hub,lon126_front_neutral,5,000001306.jpg,household object
+std_mouth_hub,lon126_front_smiling,1,000018715.jpg,vehicle
+std_mouth_hub,lon126_front_smiling,2,000004778.jpg,household object
+std_mouth_hub,lon126_front_smiling,3,000007601.jpg,appliance/electronics
+std_mouth_hub,lon126_front_smiling,4,000006128.jpg,appliance/electronics
+std_mouth_hub,lon126_front_smiling,5,000016146.jpg,building
+std_mouth_hub,lon091_front_neutral,1,000006126.jpg,appliance/electronics
+std_mouth_hub,lon091_front_neutral,2,000021896.jpg,clothing/accessory
+std_mouth_hub,lon091_front_neutral,3,000007733.jpg,appliance/electronics
+std_mouth_hub,lon091_front_neutral,4,000007740.jpg,appliance/electronics
+std_mouth_hub,lon091_front_neutral,5,000001750.jpg,clothing/accessory
+std_mouth_hub,lon091_front_smiling,1,000007736.jpg,household object
+std_mouth_hub,lon091_front_smiling,2,000018715.jpg,vehicle
+std_mouth_hub,lon091_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_mouth_hub,lon091_front_smiling,4,000015262.jpg,clothing/accessory
+std_mouth_hub,lon091_front_smiling,5,000001119.jpg,infrastructure/outdoor
+std_mouth_hub,lon045_front_neutral,1,000006449.jpg,household object
+std_mouth_hub,lon045_front_neutral,2,000016217.jpg,building
+std_mouth_hub,lon045_front_neutral,3,000023394.jpg,infrastructure/outdoor
+std_mouth_hub,lon045_front_neutral,4,000010117.jpg,appliance/electronics
+std_mouth_hub,lon045_front_neutral,5,000011223.jpg,appliance/electronics
+std_mouth_hub,lon045_front_smiling,1,000016217.jpg,building
+std_mouth_hub,lon045_front_smiling,2,000004778.jpg,household object
+std_mouth_hub,lon045_front_smiling,3,000005590.jpg,household object
+std_mouth_hub,lon045_front_smiling,4,000014966.jpg,appliance/electronics
+std_mouth_hub,lon045_front_smiling,5,000005271.jpg,appliance/electronics
+std_mouth_hub,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+std_mouth_hub,lon141_front_neutral,2,000006449.jpg,household object
+std_mouth_hub,lon141_front_neutral,3,000005257.jpg,building
+std_mouth_hub,lon141_front_neutral,4,000010117.jpg,appliance/electronics
+std_mouth_hub,lon141_front_neutral,5,000023394.jpg,infrastructure/outdoor
+std_mouth_hub,lon141_front_smiling,1,000006449.jpg,household object
+std_mouth_hub,lon141_front_smiling,2,000023394.jpg,infrastructure/outdoor
+std_mouth_hub,lon141_front_smiling,3,000016217.jpg,building
+std_mouth_hub,lon141_front_smiling,4,000005674.jpg,appliance/electronics
+std_mouth_hub,lon141_front_smiling,5,000005642.jpg,appliance/electronics
+std_mouth_hub,lon107_front_neutral,1,000016917.jpg,vehicle
+std_mouth_hub,lon107_front_neutral,2,000005850.jpg,appliance/electronics
+std_mouth_hub,lon107_front_neutral,3,000005574.jpg,appliance/electronics
+std_mouth_hub,lon107_front_neutral,4,000024626.jpg,appliance/electronics
+std_mouth_hub,lon107_front_neutral,5,000002845.jpg,infrastructure/outdoor
+std_mouth_hub,lon107_front_smiling,1,000009972.jpg,appliance/electronics
+std_mouth_hub,lon107_front_smiling,2,000016057.jpg,building
+std_mouth_hub,lon107_front_smiling,3,000004778.jpg,household object
+std_mouth_hub,lon107_front_smiling,4,000007735.jpg,infrastructure/outdoor
+std_mouth_hub,lon107_front_smiling,5,000017367.jpg,household object
+std_mouth_hub,lon014_front_neutral,1,000009234.jpg,household object
+std_mouth_hub,lon014_front_neutral,2,000011223.jpg,appliance/electronics
+std_mouth_hub,lon014_front_neutral,3,000009995.jpg,household object
+std_mouth_hub,lon014_front_neutral,4,000010117.jpg,appliance/electronics
+std_mouth_hub,lon014_front_neutral,5,000006271.jpg,clothing/accessory
+std_mouth_hub,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_mouth_hub,lon014_front_smiling,2,000004935.jpg,household object
+std_mouth_hub,lon014_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_mouth_hub,lon014_front_smiling,4,000007601.jpg,appliance/electronics
+std_mouth_hub,lon014_front_smiling,5,000014966.jpg,appliance/electronics
+std_mouth_hub,lon031_three_neutral,1,000003029.jpg,building
+std_mouth_hub,lon031_three_neutral,2,000024592.jpg,building
+std_mouth_hub,lon031_three_neutral,3,000019081.jpg,appliance/electronics
+std_mouth_hub,lon031_three_neutral,4,000021913.jpg,household object
+std_mouth_hub,lon031_three_neutral,5,000016146.jpg,building
+std_mouth_hub,lon031_three_smiling,1,000003029.jpg,building
+std_mouth_hub,lon031_three_smiling,2,000024592.jpg,building
+std_mouth_hub,lon031_three_smiling,3,000016146.jpg,building
+std_mouth_hub,lon031_three_smiling,4,000021913.jpg,household object
+std_mouth_hub,lon031_three_smiling,5,000021894.jpg,household object
+std_mouth_hub,lon042_three_neutral,1,000003029.jpg,building
+std_mouth_hub,lon042_three_neutral,2,000024592.jpg,building
+std_mouth_hub,lon042_three_neutral,3,000019081.jpg,appliance/electronics
+std_mouth_hub,lon042_three_neutral,4,000016146.jpg,building
+std_mouth_hub,lon042_three_neutral,5,000005809.jpg,appliance/electronics
+std_mouth_hub,lon042_three_smiling,1,000003029.jpg,building
+std_mouth_hub,lon042_three_smiling,2,000024592.jpg,building
+std_mouth_hub,lon042_three_smiling,3,000019081.jpg,appliance/electronics
+std_mouth_hub,lon042_three_smiling,4,000016146.jpg,building
+std_mouth_hub,lon042_three_smiling,5,000021913.jpg,household object
+std_mouth_hub,lon012_three_neutral,1,000003029.jpg,building
+std_mouth_hub,lon012_three_neutral,2,000024592.jpg,building
+std_mouth_hub,lon012_three_neutral,3,000016146.jpg,building
+std_mouth_hub,lon012_three_neutral,4,000021894.jpg,household object
+std_mouth_hub,lon012_three_neutral,5,000019081.jpg,appliance/electronics
+std_mouth_hub,lon012_three_smiling,1,000024592.jpg,building
+std_mouth_hub,lon012_three_smiling,2,000003029.jpg,building
+std_mouth_hub,lon012_three_smiling,3,000016146.jpg,building
+std_mouth_hub,lon012_three_smiling,4,000004935.jpg,household object
+std_mouth_hub,lon012_three_smiling,5,000017367.jpg,household object
+std_hub,lon128_front_neutral,1,000016217.jpg,building
+std_hub,lon128_front_neutral,2,000005164.jpg,household object
+std_hub,lon128_front_neutral,3,000005238.jpg,appliance/electronics
+std_hub,lon128_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_hub,lon128_front_neutral,5,000005581.jpg,appliance/electronics
+std_hub,lon128_front_smiling,1,000005238.jpg,appliance/electronics
+std_hub,lon128_front_smiling,2,000017367.jpg,household object
+std_hub,lon128_front_smiling,3,000004778.jpg,household object
+std_hub,lon128_front_smiling,4,000005257.jpg,building
+std_hub,lon128_front_smiling,5,000005271.jpg,appliance/electronics
+std_hub,lon043_front_neutral,1,000024538.jpg,appliance/electronics
+std_hub,lon043_front_neutral,2,000005119.jpg,household object
+std_hub,lon043_front_neutral,3,000001750.jpg,clothing/accessory
+std_hub,lon043_front_neutral,4,000011223.jpg,appliance/electronics
+std_hub,lon043_front_neutral,5,000009995.jpg,household object
+std_hub,lon043_front_smiling,1,000014597.jpg,household object
+std_hub,lon043_front_smiling,2,000004496.jpg,building
+std_hub,lon043_front_smiling,3,000006126.jpg,appliance/electronics
+std_hub,lon043_front_smiling,4,000021896.jpg,clothing/accessory
+std_hub,lon043_front_smiling,5,000016199.jpg,household object
+std_hub,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+std_hub,lon022_front_neutral,2,000023394.jpg,infrastructure/outdoor
+std_hub,lon022_front_neutral,3,000009577.jpg,appliance/electronics
+std_hub,lon022_front_neutral,4,000001750.jpg,clothing/accessory
+std_hub,lon022_front_neutral,5,000006126.jpg,appliance/electronics
+std_hub,lon022_front_smiling,1,000027990.jpg,building
+std_hub,lon022_front_smiling,2,000019050.jpg,household object
+std_hub,lon022_front_smiling,3,000000717.jpg,building
+std_hub,lon022_front_smiling,4,000005590.jpg,household object
+std_hub,lon022_front_smiling,5,000011070.jpg,appliance/electronics
+std_hub,lon006_front_neutral,1,000024538.jpg,appliance/electronics
+std_hub,lon006_front_neutral,2,000021896.jpg,clothing/accessory
+std_hub,lon006_front_neutral,3,000006126.jpg,appliance/electronics
+std_hub,lon006_front_neutral,4,000001750.jpg,clothing/accessory
+std_hub,lon006_front_neutral,5,000009355.jpg,appliance/electronics
+std_hub,lon006_front_smiling,1,000024538.jpg,appliance/electronics
+std_hub,lon006_front_smiling,2,000005119.jpg,household object
+std_hub,lon006_front_smiling,3,000006271.jpg,clothing/accessory
+std_hub,lon006_front_smiling,4,000001750.jpg,clothing/accessory
+std_hub,lon006_front_smiling,5,000008392.jpg,clothing/accessory
+std_hub,lon129_front_neutral,1,000009732.jpg,clothing/accessory
+std_hub,lon129_front_neutral,2,000001119.jpg,infrastructure/outdoor
+std_hub,lon129_front_neutral,3,000021894.jpg,household object
+std_hub,lon129_front_neutral,4,000016917.jpg,vehicle
+std_hub,lon129_front_neutral,5,000005257.jpg,building
+std_hub,lon129_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_hub,lon129_front_smiling,2,000009972.jpg,appliance/electronics
+std_hub,lon129_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_hub,lon129_front_smiling,4,000024631.jpg,household object
+std_hub,lon129_front_smiling,5,000006128.jpg,appliance/electronics
+std_hub,lon018_front_neutral,1,000009979.jpg,appliance/electronics
+std_hub,lon018_front_neutral,2,000012425.jpg,appliance/electronics
+std_hub,lon018_front_neutral,3,000008392.jpg,clothing/accessory
+std_hub,lon018_front_neutral,4,000005574.jpg,appliance/electronics
+std_hub,lon018_front_neutral,5,000022125.jpg,appliance/electronics
+std_hub,lon018_front_smiling,1,000004119.jpg,appliance/electronics
+std_hub,lon018_front_smiling,2,000009979.jpg,appliance/electronics
+std_hub,lon018_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_hub,lon018_front_smiling,4,000022125.jpg,appliance/electronics
+std_hub,lon018_front_smiling,5,000009732.jpg,clothing/accessory
+std_hub,lon126_front_neutral,1,000009732.jpg,clothing/accessory
+std_hub,lon126_front_neutral,2,000001306.jpg,household object
+std_hub,lon126_front_neutral,3,000021894.jpg,household object
+std_hub,lon126_front_neutral,4,000018872.jpg,appliance/electronics
+std_hub,lon126_front_neutral,5,000010117.jpg,appliance/electronics
+std_hub,lon126_front_smiling,1,000018715.jpg,vehicle
+std_hub,lon126_front_smiling,2,000007601.jpg,appliance/electronics
+std_hub,lon126_front_smiling,3,000016146.jpg,building
+std_hub,lon126_front_smiling,4,000004778.jpg,household object
+std_hub,lon126_front_smiling,5,000009732.jpg,clothing/accessory
+std_hub,lon091_front_neutral,1,000021896.jpg,clothing/accessory
+std_hub,lon091_front_neutral,2,000006126.jpg,appliance/electronics
+std_hub,lon091_front_neutral,3,000007733.jpg,appliance/electronics
+std_hub,lon091_front_neutral,4,000007740.jpg,appliance/electronics
+std_hub,lon091_front_neutral,5,000003945.jpg,appliance/electronics
+std_hub,lon091_front_smiling,1,000007736.jpg,household object
+std_hub,lon091_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_hub,lon091_front_smiling,3,000018715.jpg,vehicle
+std_hub,lon091_front_smiling,4,000015262.jpg,clothing/accessory
+std_hub,lon091_front_smiling,5,000016917.jpg,vehicle
+std_hub,lon045_front_neutral,1,000023394.jpg,infrastructure/outdoor
+std_hub,lon045_front_neutral,2,000011223.jpg,appliance/electronics
+std_hub,lon045_front_neutral,3,000016217.jpg,building
+std_hub,lon045_front_neutral,4,000006449.jpg,household object
+std_hub,lon045_front_neutral,5,000005536.jpg,appliance/electronics
+std_hub,lon045_front_smiling,1,000016217.jpg,building
+std_hub,lon045_front_smiling,2,000014966.jpg,appliance/electronics
+std_hub,lon045_front_smiling,3,000023394.jpg,infrastructure/outdoor
+std_hub,lon045_front_smiling,4,000011070.jpg,appliance/electronics
+std_hub,lon045_front_smiling,5,000004778.jpg,household object
+std_hub,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+std_hub,lon141_front_neutral,2,000003642.jpg,household object
+std_hub,lon141_front_neutral,3,000005257.jpg,building
+std_hub,lon141_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_hub,lon141_front_neutral,5,000002845.jpg,infrastructure/outdoor
+std_hub,lon141_front_smiling,1,000023394.jpg,infrastructure/outdoor
+std_hub,lon141_front_smiling,2,000005674.jpg,appliance/electronics
+std_hub,lon141_front_smiling,3,000006449.jpg,household object
+std_hub,lon141_front_smiling,4,000005642.jpg,appliance/electronics
+std_hub,lon141_front_smiling,5,000016217.jpg,building
+std_hub,lon107_front_neutral,1,000016917.jpg,vehicle
+std_hub,lon107_front_neutral,2,000027017.jpg,appliance/electronics
+std_hub,lon107_front_neutral,3,000002845.jpg,infrastructure/outdoor
+std_hub,lon107_front_neutral,4,000009732.jpg,clothing/accessory
+std_hub,lon107_front_neutral,5,000005850.jpg,appliance/electronics
+std_hub,lon107_front_smiling,1,000009972.jpg,appliance/electronics
+std_hub,lon107_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_hub,lon107_front_smiling,3,000001119.jpg,infrastructure/outdoor
+std_hub,lon107_front_smiling,4,000006128.jpg,appliance/electronics
+std_hub,lon107_front_smiling,5,000004119.jpg,appliance/electronics
+std_hub,lon014_front_neutral,1,000009234.jpg,household object
+std_hub,lon014_front_neutral,2,000009995.jpg,household object
+std_hub,lon014_front_neutral,3,000011223.jpg,appliance/electronics
+std_hub,lon014_front_neutral,4,000010117.jpg,appliance/electronics
+std_hub,lon014_front_neutral,5,000006449.jpg,household object
+std_hub,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_hub,lon014_front_smiling,2,000006128.jpg,appliance/electronics
+std_hub,lon014_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_hub,lon014_front_smiling,4,000000589.jpg,building
+std_hub,lon014_front_smiling,5,000008392.jpg,clothing/accessory
+std_hub,lon031_three_neutral,1,000024592.jpg,building
+std_hub,lon031_three_neutral,2,000003029.jpg,building
+std_hub,lon031_three_neutral,3,000016146.jpg,building
+std_hub,lon031_three_neutral,4,000021913.jpg,household object
+std_hub,lon031_three_neutral,5,000019081.jpg,appliance/electronics
+std_hub,lon031_three_smiling,1,000003029.jpg,building
+std_hub,lon031_three_smiling,2,000024592.jpg,building
+std_hub,lon031_three_smiling,3,000016146.jpg,building
+std_hub,lon031_three_smiling,4,000004935.jpg,household object
+std_hub,lon031_three_smiling,5,000021894.jpg,household object
+std_hub,lon042_three_neutral,1,000024592.jpg,building
+std_hub,lon042_three_neutral,2,000003029.jpg,building
+std_hub,lon042_three_neutral,3,000016146.jpg,building
+std_hub,lon042_three_neutral,4,000019081.jpg,appliance/electronics
+std_hub,lon042_three_neutral,5,000021894.jpg,household object
+std_hub,lon042_three_smiling,1,000024592.jpg,building
+std_hub,lon042_three_smiling,2,000003029.jpg,building
+std_hub,lon042_three_smiling,3,000016146.jpg,building
+std_hub,lon042_three_smiling,4,000019081.jpg,appliance/electronics
+std_hub,lon042_three_smiling,5,000021894.jpg,household object
+std_hub,lon012_three_neutral,1,000003029.jpg,building
+std_hub,lon012_three_neutral,2,000024592.jpg,building
+std_hub,lon012_three_neutral,3,000016146.jpg,building
+std_hub,lon012_three_neutral,4,000021894.jpg,household object
+std_hub,lon012_three_neutral,5,000016618.jpg,building
+std_hub,lon012_three_smiling,1,000024592.jpg,building
+std_hub,lon012_three_smiling,2,000003029.jpg,building
+std_hub,lon012_three_smiling,3,000016146.jpg,building
+std_hub,lon012_three_smiling,4,000004935.jpg,household object
+std_hub,lon012_three_smiling,5,000021894.jpg,household object
+raw,lon128_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon128_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon128_front_neutral,3,000001306.jpg,household object
+raw,lon128_front_neutral,4,000009364.jpg,appliance/electronics
+raw,lon128_front_neutral,5,000005642.jpg,appliance/electronics
+raw,lon128_front_smiling,1,000001306.jpg,household object
+raw,lon128_front_smiling,2,000005674.jpg,appliance/electronics
+raw,lon128_front_smiling,3,000005257.jpg,building
+raw,lon128_front_smiling,4,000004778.jpg,household object
+raw,lon128_front_smiling,5,000023394.jpg,infrastructure/outdoor
+raw,lon043_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon043_front_neutral,2,000006449.jpg,household object
+raw,lon043_front_neutral,3,000005642.jpg,appliance/electronics
+raw,lon043_front_neutral,4,000010117.jpg,appliance/electronics
+raw,lon043_front_neutral,5,000005674.jpg,appliance/electronics
+raw,lon043_front_smiling,1,000023394.jpg,infrastructure/outdoor
+raw,lon043_front_smiling,2,000005674.jpg,appliance/electronics
+raw,lon043_front_smiling,3,000010117.jpg,appliance/electronics
+raw,lon043_front_smiling,4,000005642.jpg,appliance/electronics
+raw,lon043_front_smiling,5,000001306.jpg,household object
+raw,lon022_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon022_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon022_front_neutral,3,000001306.jpg,household object
+raw,lon022_front_neutral,4,000009364.jpg,appliance/electronics
+raw,lon022_front_neutral,5,000005642.jpg,appliance/electronics
+raw,lon022_front_smiling,1,000023394.jpg,infrastructure/outdoor
+raw,lon022_front_smiling,2,000001306.jpg,household object
+raw,lon022_front_smiling,3,000005642.jpg,appliance/electronics
+raw,lon022_front_smiling,4,000004778.jpg,household object
+raw,lon022_front_smiling,5,000005674.jpg,appliance/electronics
+raw,lon006_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon006_front_neutral,2,000005642.jpg,appliance/electronics
+raw,lon006_front_neutral,3,000005674.jpg,appliance/electronics
+raw,lon006_front_neutral,4,000006449.jpg,household object
+raw,lon006_front_neutral,5,000010117.jpg,appliance/electronics
+raw,lon006_front_smiling,1,000023394.jpg,infrastructure/outdoor
+raw,lon006_front_smiling,2,000006449.jpg,household object
+raw,lon006_front_smiling,3,000005642.jpg,appliance/electronics
+raw,lon006_front_smiling,4,000005536.jpg,appliance/electronics
+raw,lon006_front_smiling,5,000005674.jpg,appliance/electronics
+raw,lon129_front_neutral,1,000005674.jpg,appliance/electronics
+raw,lon129_front_neutral,2,000001306.jpg,household object
+raw,lon129_front_neutral,3,000005257.jpg,building
+raw,lon129_front_neutral,4,000009732.jpg,clothing/accessory
+raw,lon129_front_neutral,5,000005642.jpg,appliance/electronics
+raw,lon129_front_smiling,1,000005257.jpg,building
+raw,lon129_front_smiling,2,000004778.jpg,household object
+raw,lon129_front_smiling,3,000001306.jpg,household object
+raw,lon129_front_smiling,4,000005674.jpg,appliance/electronics
+raw,lon129_front_smiling,5,000007735.jpg,infrastructure/outdoor
+raw,lon018_front_neutral,1,000005674.jpg,appliance/electronics
+raw,lon018_front_neutral,2,000005642.jpg,appliance/electronics
+raw,lon018_front_neutral,3,000001306.jpg,household object
+raw,lon018_front_neutral,4,000023394.jpg,infrastructure/outdoor
+raw,lon018_front_neutral,5,000010117.jpg,appliance/electronics
+raw,lon018_front_smiling,1,000005674.jpg,appliance/electronics
+raw,lon018_front_smiling,2,000001306.jpg,household object
+raw,lon018_front_smiling,3,000005642.jpg,appliance/electronics
+raw,lon018_front_smiling,4,000005257.jpg,building
+raw,lon018_front_smiling,5,000002845.jpg,infrastructure/outdoor
+raw,lon126_front_neutral,1,000001306.jpg,household object
+raw,lon126_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon126_front_neutral,3,000010117.jpg,appliance/electronics
+raw,lon126_front_neutral,4,000005642.jpg,appliance/electronics
+raw,lon126_front_neutral,5,000023394.jpg,infrastructure/outdoor
+raw,lon126_front_smiling,1,000001306.jpg,household object
+raw,lon126_front_smiling,2,000005257.jpg,building
+raw,lon126_front_smiling,3,000004778.jpg,household object
+raw,lon126_front_smiling,4,000005674.jpg,appliance/electronics
+raw,lon126_front_smiling,5,000005642.jpg,appliance/electronics
+raw,lon091_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon091_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon091_front_neutral,3,000009364.jpg,appliance/electronics
+raw,lon091_front_neutral,4,000005642.jpg,appliance/electronics
+raw,lon091_front_neutral,5,000001306.jpg,household object
+raw,lon091_front_smiling,1,000005674.jpg,appliance/electronics
+raw,lon091_front_smiling,2,000001306.jpg,household object
+raw,lon091_front_smiling,3,000023394.jpg,infrastructure/outdoor
+raw,lon091_front_smiling,4,000004778.jpg,household object
+raw,lon091_front_smiling,5,000005642.jpg,appliance/electronics
+raw,lon045_front_neutral,1,000023394.jpg,infrastructure/outdoor
+raw,lon045_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon045_front_neutral,3,000005642.jpg,appliance/electronics
+raw,lon045_front_neutral,4,000001306.jpg,household object
+raw,lon045_front_neutral,5,000009364.jpg,appliance/electronics
+raw,lon045_front_smiling,1,000023394.jpg,infrastructure/outdoor
+raw,lon045_front_smiling,2,000001306.jpg,household object
+raw,lon045_front_smiling,3,000005674.jpg,appliance/electronics
+raw,lon045_front_smiling,4,000005642.jpg,appliance/electronics
+raw,lon045_front_smiling,5,000010117.jpg,appliance/electronics
+raw,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+raw,lon141_front_neutral,2,000023394.jpg,infrastructure/outdoor
+raw,lon141_front_neutral,3,000001306.jpg,household object
+raw,lon141_front_neutral,4,000009364.jpg,appliance/electronics
+raw,lon141_front_neutral,5,000005642.jpg,appliance/electronics
+raw,lon141_front_smiling,1,000023394.jpg,infrastructure/outdoor
+raw,lon141_front_smiling,2,000005674.jpg,appliance/electronics
+raw,lon141_front_smiling,3,000001306.jpg,household object
+raw,lon141_front_smiling,4,000005642.jpg,appliance/electronics
+raw,lon141_front_smiling,5,000010117.jpg,appliance/electronics
+raw,lon107_front_neutral,1,000005674.jpg,appliance/electronics
+raw,lon107_front_neutral,2,000001306.jpg,household object
+raw,lon107_front_neutral,3,000005642.jpg,appliance/electronics
+raw,lon107_front_neutral,4,000002845.jpg,infrastructure/outdoor
+raw,lon107_front_neutral,5,000005257.jpg,building
+raw,lon107_front_smiling,1,000004778.jpg,household object
+raw,lon107_front_smiling,2,000001306.jpg,household object
+raw,lon107_front_smiling,3,000005642.jpg,appliance/electronics
+raw,lon107_front_smiling,4,000005674.jpg,appliance/electronics
+raw,lon107_front_smiling,5,000005257.jpg,building
+raw,lon014_front_neutral,1,000010117.jpg,appliance/electronics
+raw,lon014_front_neutral,2,000005674.jpg,appliance/electronics
+raw,lon014_front_neutral,3,000005642.jpg,appliance/electronics
+raw,lon014_front_neutral,4,000001306.jpg,household object
+raw,lon014_front_neutral,5,000006449.jpg,household object
+raw,lon014_front_smiling,1,000001306.jpg,household object
+raw,lon014_front_smiling,2,000005642.jpg,appliance/electronics
+raw,lon014_front_smiling,3,000005674.jpg,appliance/electronics
+raw,lon014_front_smiling,4,000004778.jpg,household object
+raw,lon014_front_smiling,5,000010117.jpg,appliance/electronics
+raw,lon031_three_neutral,1,000003029.jpg,building
+raw,lon031_three_neutral,2,000016146.jpg,building
+raw,lon031_three_neutral,3,000021894.jpg,household object
+raw,lon031_three_neutral,4,000009732.jpg,clothing/accessory
+raw,lon031_three_neutral,5,000024592.jpg,building
+raw,lon031_three_smiling,1,000003029.jpg,building
+raw,lon031_three_smiling,2,000016146.jpg,building
+raw,lon031_three_smiling,3,000021894.jpg,household object
+raw,lon031_three_smiling,4,000004935.jpg,household object
+raw,lon031_three_smiling,5,000009732.jpg,clothing/accessory
+raw,lon042_three_neutral,1,000003029.jpg,building
+raw,lon042_three_neutral,2,000016146.jpg,building
+raw,lon042_three_neutral,3,000024592.jpg,building
+raw,lon042_three_neutral,4,000021894.jpg,household object
+raw,lon042_three_neutral,5,000009732.jpg,clothing/accessory
+raw,lon042_three_smiling,1,000003029.jpg,building
+raw,lon042_three_smiling,2,000024592.jpg,building
+raw,lon042_three_smiling,3,000016146.jpg,building
+raw,lon042_three_smiling,4,000021894.jpg,household object
+raw,lon042_three_smiling,5,000009732.jpg,clothing/accessory
+raw,lon012_three_neutral,1,000003029.jpg,building
+raw,lon012_three_neutral,2,000016146.jpg,building
+raw,lon012_three_neutral,3,000021894.jpg,household object
+raw,lon012_three_neutral,4,000009732.jpg,clothing/accessory
+raw,lon012_three_neutral,5,000024592.jpg,building
+raw,lon012_three_smiling,1,000003029.jpg,building
+raw,lon012_three_smiling,2,000004935.jpg,household object
+raw,lon012_three_smiling,3,000021894.jpg,household object
+raw,lon012_three_smiling,4,000016146.jpg,building
+raw,lon012_three_smiling,5,000009732.jpg,clothing/accessory
+centered,lon128_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon128_front_neutral,2,000003945.jpg,appliance/electronics
+centered,lon128_front_neutral,3,000023394.jpg,infrastructure/outdoor
+centered,lon128_front_neutral,4,000010117.jpg,appliance/electronics
+centered,lon128_front_neutral,5,000004778.jpg,household object
+centered,lon128_front_smiling,1,000004778.jpg,household object
+centered,lon128_front_smiling,2,000005674.jpg,appliance/electronics
+centered,lon128_front_smiling,3,000005257.jpg,building
+centered,lon128_front_smiling,4,000003945.jpg,appliance/electronics
+centered,lon128_front_smiling,5,000018872.jpg,appliance/electronics
+centered,lon043_front_neutral,1,000003945.jpg,appliance/electronics
+centered,lon043_front_neutral,2,000006449.jpg,household object
+centered,lon043_front_neutral,3,000006126.jpg,appliance/electronics
+centered,lon043_front_neutral,4,000021896.jpg,clothing/accessory
+centered,lon043_front_neutral,5,000010117.jpg,appliance/electronics
+centered,lon043_front_smiling,1,000003945.jpg,appliance/electronics
+centered,lon043_front_smiling,2,000005223.jpg,appliance/electronics
+centered,lon043_front_smiling,3,000006126.jpg,appliance/electronics
+centered,lon043_front_smiling,4,000018872.jpg,appliance/electronics
+centered,lon043_front_smiling,5,000021896.jpg,clothing/accessory
+centered,lon022_front_neutral,1,000003945.jpg,appliance/electronics
+centered,lon022_front_neutral,2,000005674.jpg,appliance/electronics
+centered,lon022_front_neutral,3,000018872.jpg,appliance/electronics
+centered,lon022_front_neutral,4,000023394.jpg,infrastructure/outdoor
+centered,lon022_front_neutral,5,000005223.jpg,appliance/electronics
+centered,lon022_front_smiling,1,000003945.jpg,appliance/electronics
+centered,lon022_front_smiling,2,000004778.jpg,household object
+centered,lon022_front_smiling,3,000005223.jpg,appliance/electronics
+centered,lon022_front_smiling,4,000023394.jpg,infrastructure/outdoor
+centered,lon022_front_smiling,5,000007735.jpg,infrastructure/outdoor
+centered,lon006_front_neutral,1,000003945.jpg,appliance/electronics
+centered,lon006_front_neutral,2,000005674.jpg,appliance/electronics
+centered,lon006_front_neutral,3,000006126.jpg,appliance/electronics
+centered,lon006_front_neutral,4,000006449.jpg,household object
+centered,lon006_front_neutral,5,000005642.jpg,appliance/electronics
+centered,lon006_front_smiling,1,000003945.jpg,appliance/electronics
+centered,lon006_front_smiling,2,000008392.jpg,clothing/accessory
+centered,lon006_front_smiling,3,000006449.jpg,household object
+centered,lon006_front_smiling,4,000005536.jpg,appliance/electronics
+centered,lon006_front_smiling,5,000021896.jpg,clothing/accessory
+centered,lon129_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon129_front_neutral,2,000007735.jpg,infrastructure/outdoor
+centered,lon129_front_neutral,3,000005257.jpg,building
+centered,lon129_front_neutral,4,000018872.jpg,appliance/electronics
+centered,lon129_front_neutral,5,000020787.jpg,household object
+centered,lon129_front_smiling,1,000007735.jpg,infrastructure/outdoor
+centered,lon129_front_smiling,2,000001119.jpg,infrastructure/outdoor
+centered,lon129_front_smiling,3,000005257.jpg,building
+centered,lon129_front_smiling,4,000004778.jpg,household object
+centered,lon129_front_smiling,5,000020787.jpg,household object
+centered,lon018_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon018_front_neutral,2,000003945.jpg,appliance/electronics
+centered,lon018_front_neutral,3,000018872.jpg,appliance/electronics
+centered,lon018_front_neutral,4,000005642.jpg,appliance/electronics
+centered,lon018_front_neutral,5,000005223.jpg,appliance/electronics
+centered,lon018_front_smiling,1,000005674.jpg,appliance/electronics
+centered,lon018_front_smiling,2,000018872.jpg,appliance/electronics
+centered,lon018_front_smiling,3,000003945.jpg,appliance/electronics
+centered,lon018_front_smiling,4,000007735.jpg,infrastructure/outdoor
+centered,lon018_front_smiling,5,000005642.jpg,appliance/electronics
+centered,lon126_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon126_front_neutral,2,000018872.jpg,appliance/electronics
+centered,lon126_front_neutral,3,000010117.jpg,appliance/electronics
+centered,lon126_front_neutral,4,000003945.jpg,appliance/electronics
+centered,lon126_front_neutral,5,000005257.jpg,building
+centered,lon126_front_smiling,1,000004778.jpg,household object
+centered,lon126_front_smiling,2,000007735.jpg,infrastructure/outdoor
+centered,lon126_front_smiling,3,000005257.jpg,building
+centered,lon126_front_smiling,4,000005674.jpg,appliance/electronics
+centered,lon126_front_smiling,5,000018872.jpg,appliance/electronics
+centered,lon091_front_neutral,1,000003945.jpg,appliance/electronics
+centered,lon091_front_neutral,2,000005674.jpg,appliance/electronics
+centered,lon091_front_neutral,3,000018872.jpg,appliance/electronics
+centered,lon091_front_neutral,4,000007733.jpg,appliance/electronics
+centered,lon091_front_neutral,5,000023394.jpg,infrastructure/outdoor
+centered,lon091_front_smiling,1,000007735.jpg,infrastructure/outdoor
+centered,lon091_front_smiling,2,000003945.jpg,appliance/electronics
+centered,lon091_front_smiling,3,000005674.jpg,appliance/electronics
+centered,lon091_front_smiling,4,000004778.jpg,household object
+centered,lon091_front_smiling,5,000020787.jpg,household object
+centered,lon045_front_neutral,1,000003945.jpg,appliance/electronics
+centered,lon045_front_neutral,2,000005674.jpg,appliance/electronics
+centered,lon045_front_neutral,3,000023394.jpg,infrastructure/outdoor
+centered,lon045_front_neutral,4,000005642.jpg,appliance/electronics
+centered,lon045_front_neutral,5,000010117.jpg,appliance/electronics
+centered,lon045_front_smiling,1,000003945.jpg,appliance/electronics
+centered,lon045_front_smiling,2,000005674.jpg,appliance/electronics
+centered,lon045_front_smiling,3,000004778.jpg,household object
+centered,lon045_front_smiling,4,000023394.jpg,infrastructure/outdoor
+centered,lon045_front_smiling,5,000005642.jpg,appliance/electronics
+centered,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon141_front_neutral,2,000003945.jpg,appliance/electronics
+centered,lon141_front_neutral,3,000018872.jpg,appliance/electronics
+centered,lon141_front_neutral,4,000005642.jpg,appliance/electronics
+centered,lon141_front_neutral,5,000010117.jpg,appliance/electronics
+centered,lon141_front_smiling,1,000005674.jpg,appliance/electronics
+centered,lon141_front_smiling,2,000003945.jpg,appliance/electronics
+centered,lon141_front_smiling,3,000023394.jpg,infrastructure/outdoor
+centered,lon141_front_smiling,4,000005642.jpg,appliance/electronics
+centered,lon141_front_smiling,5,000018872.jpg,appliance/electronics
+centered,lon107_front_neutral,1,000005674.jpg,appliance/electronics
+centered,lon107_front_neutral,2,000018872.jpg,appliance/electronics
+centered,lon107_front_neutral,3,000003945.jpg,appliance/electronics
+centered,lon107_front_neutral,4,000005257.jpg,building
+centered,lon107_front_neutral,5,000020787.jpg,household object
+centered,lon107_front_smiling,1,000007735.jpg,infrastructure/outdoor
+centered,lon107_front_smiling,2,000004778.jpg,household object
+centered,lon107_front_smiling,3,000003945.jpg,appliance/electronics
+centered,lon107_front_smiling,4,000005257.jpg,building
+centered,lon107_front_smiling,5,000005674.jpg,appliance/electronics
+centered,lon014_front_neutral,1,000010117.jpg,appliance/electronics
+centered,lon014_front_neutral,2,000005674.jpg,appliance/electronics
+centered,lon014_front_neutral,3,000005642.jpg,appliance/electronics
+centered,lon014_front_neutral,4,000003945.jpg,appliance/electronics
+centered,lon014_front_neutral,5,000005257.jpg,building
+centered,lon014_front_smiling,1,000007735.jpg,infrastructure/outdoor
+centered,lon014_front_smiling,2,000005674.jpg,appliance/electronics
+centered,lon014_front_smiling,3,000004778.jpg,household object
+centered,lon014_front_smiling,4,000005642.jpg,appliance/electronics
+centered,lon014_front_smiling,5,000003945.jpg,appliance/electronics
+centered,lon031_three_neutral,1,000003029.jpg,building
+centered,lon031_three_neutral,2,000016146.jpg,building
+centered,lon031_three_neutral,3,000021894.jpg,household object
+centered,lon031_three_neutral,4,000009732.jpg,clothing/accessory
+centered,lon031_three_neutral,5,000024592.jpg,building
+centered,lon031_three_smiling,1,000003029.jpg,building
+centered,lon031_three_smiling,2,000021894.jpg,household object
+centered,lon031_three_smiling,3,000016146.jpg,building
+centered,lon031_three_smiling,4,000009732.jpg,clothing/accessory
+centered,lon031_three_smiling,5,000004935.jpg,household object
+centered,lon042_three_neutral,1,000003029.jpg,building
+centered,lon042_three_neutral,2,000024592.jpg,building
+centered,lon042_three_neutral,3,000016146.jpg,building
+centered,lon042_three_neutral,4,000021894.jpg,household object
+centered,lon042_three_neutral,5,000009732.jpg,clothing/accessory
+centered,lon042_three_smiling,1,000003029.jpg,building
+centered,lon042_three_smiling,2,000024592.jpg,building
+centered,lon042_three_smiling,3,000016146.jpg,building
+centered,lon042_three_smiling,4,000021894.jpg,household object
+centered,lon042_three_smiling,5,000009732.jpg,clothing/accessory
+centered,lon012_three_neutral,1,000003029.jpg,building
+centered,lon012_three_neutral,2,000016146.jpg,building
+centered,lon012_three_neutral,3,000021894.jpg,household object
+centered,lon012_three_neutral,4,000009732.jpg,clothing/accessory
+centered,lon012_three_neutral,5,000024592.jpg,building
+centered,lon012_three_smiling,1,000003029.jpg,building
+centered,lon012_three_smiling,2,000021894.jpg,household object
+centered,lon012_three_smiling,3,000004935.jpg,household object
+centered,lon012_three_smiling,4,000009732.jpg,clothing/accessory
+centered,lon012_three_smiling,5,000016146.jpg,building
+standardized,lon128_front_neutral,1,000016217.jpg,building
+standardized,lon128_front_neutral,2,000023394.jpg,infrastructure/outdoor
+standardized,lon128_front_neutral,3,000005271.jpg,appliance/electronics
+standardized,lon128_front_neutral,4,000005238.jpg,appliance/electronics
+standardized,lon128_front_neutral,5,000011223.jpg,appliance/electronics
+standardized,lon128_front_smiling,1,000004778.jpg,household object
+standardized,lon128_front_smiling,2,000005238.jpg,appliance/electronics
+standardized,lon128_front_smiling,3,000005257.jpg,building
+standardized,lon128_front_smiling,4,000005271.jpg,appliance/electronics
+standardized,lon128_front_smiling,5,000007601.jpg,appliance/electronics
+standardized,lon043_front_neutral,1,000024538.jpg,appliance/electronics
+standardized,lon043_front_neutral,2,000001750.jpg,clothing/accessory
+standardized,lon043_front_neutral,3,000011223.jpg,appliance/electronics
+standardized,lon043_front_neutral,4,000021896.jpg,clothing/accessory
+standardized,lon043_front_neutral,5,000006126.jpg,appliance/electronics
+standardized,lon043_front_smiling,1,000006126.jpg,appliance/electronics
+standardized,lon043_front_smiling,2,000021896.jpg,clothing/accessory
+standardized,lon043_front_smiling,3,000004496.jpg,building
+standardized,lon043_front_smiling,4,000019973.jpg,building
+standardized,lon043_front_smiling,5,000005886.jpg,appliance/electronics
+standardized,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+standardized,lon022_front_neutral,2,000023394.jpg,infrastructure/outdoor
+standardized,lon022_front_neutral,3,000009577.jpg,appliance/electronics
+standardized,lon022_front_neutral,4,000003945.jpg,appliance/electronics
+standardized,lon022_front_neutral,5,000006126.jpg,appliance/electronics
+standardized,lon022_front_smiling,1,000027990.jpg,building
+standardized,lon022_front_smiling,2,000000717.jpg,building
+standardized,lon022_front_smiling,3,000005590.jpg,household object
+standardized,lon022_front_smiling,4,000004778.jpg,household object
+standardized,lon022_front_smiling,5,000019050.jpg,household object
+standardized,lon006_front_neutral,1,000021896.jpg,clothing/accessory
+standardized,lon006_front_neutral,2,000006126.jpg,appliance/electronics
+standardized,lon006_front_neutral,3,000006449.jpg,household object
+standardized,lon006_front_neutral,4,000001750.jpg,clothing/accessory
+standardized,lon006_front_neutral,5,000009355.jpg,appliance/electronics
+standardized,lon006_front_smiling,1,000024538.jpg,appliance/electronics
+standardized,lon006_front_smiling,2,000005119.jpg,household object
+standardized,lon006_front_smiling,3,000001750.jpg,clothing/accessory
+standardized,lon006_front_smiling,4,000008392.jpg,clothing/accessory
+standardized,lon006_front_smiling,5,000006449.jpg,household object
+standardized,lon129_front_neutral,1,000009732.jpg,clothing/accessory
+standardized,lon129_front_neutral,2,000001119.jpg,infrastructure/outdoor
+standardized,lon129_front_neutral,3,000016917.jpg,vehicle
+standardized,lon129_front_neutral,4,000005257.jpg,building
+standardized,lon129_front_neutral,5,000007735.jpg,infrastructure/outdoor
+standardized,lon129_front_smiling,1,000001119.jpg,infrastructure/outdoor
+standardized,lon129_front_smiling,2,000007735.jpg,infrastructure/outdoor
+standardized,lon129_front_smiling,3,000009972.jpg,appliance/electronics
+standardized,lon129_front_smiling,4,000006128.jpg,appliance/electronics
+standardized,lon129_front_smiling,5,000004119.jpg,appliance/electronics
+standardized,lon018_front_neutral,1,000008392.jpg,clothing/accessory
+standardized,lon018_front_neutral,2,000005642.jpg,appliance/electronics
+standardized,lon018_front_neutral,3,000009979.jpg,appliance/electronics
+standardized,lon018_front_neutral,4,000005574.jpg,appliance/electronics
+standardized,lon018_front_neutral,5,000012425.jpg,appliance/electronics
+standardized,lon018_front_smiling,1,000007735.jpg,infrastructure/outdoor
+standardized,lon018_front_smiling,2,000009979.jpg,appliance/electronics
+standardized,lon018_front_smiling,3,000005574.jpg,appliance/electronics
+standardized,lon018_front_smiling,4,000004119.jpg,appliance/electronics
+standardized,lon018_front_smiling,5,000009732.jpg,clothing/accessory
+standardized,lon126_front_neutral,1,000009732.jpg,clothing/accessory
+standardized,lon126_front_neutral,2,000018872.jpg,appliance/electronics
+standardized,lon126_front_neutral,3,000010117.jpg,appliance/electronics
+standardized,lon126_front_neutral,4,000001306.jpg,household object
+standardized,lon126_front_neutral,5,000005674.jpg,appliance/electronics
+standardized,lon126_front_smiling,1,000004778.jpg,household object
+standardized,lon126_front_smiling,2,000005257.jpg,building
+standardized,lon126_front_smiling,3,000007601.jpg,appliance/electronics
+standardized,lon126_front_smiling,4,000009732.jpg,clothing/accessory
+standardized,lon126_front_smiling,5,000018715.jpg,vehicle
+standardized,lon091_front_neutral,1,000003945.jpg,appliance/electronics
+standardized,lon091_front_neutral,2,000007733.jpg,appliance/electronics
+standardized,lon091_front_neutral,3,000007740.jpg,appliance/electronics
+standardized,lon091_front_neutral,4,000021896.jpg,clothing/accessory
+standardized,lon091_front_neutral,5,000006126.jpg,appliance/electronics
+standardized,lon091_front_smiling,1,000007735.jpg,infrastructure/outdoor
+standardized,lon091_front_smiling,2,000007736.jpg,household object
+standardized,lon091_front_smiling,3,000016917.jpg,vehicle
+standardized,lon091_front_smiling,4,000015262.jpg,clothing/accessory
+standardized,lon091_front_smiling,5,000001119.jpg,infrastructure/outdoor
+standardized,lon045_front_neutral,1,000023394.jpg,infrastructure/outdoor
+standardized,lon045_front_neutral,2,000006449.jpg,household object
+standardized,lon045_front_neutral,3,000005536.jpg,appliance/electronics
+standardized,lon045_front_neutral,4,000011223.jpg,appliance/electronics
+standardized,lon045_front_neutral,5,000016217.jpg,building
+standardized,lon045_front_smiling,1,000023394.jpg,infrastructure/outdoor
+standardized,lon045_front_smiling,2,000016217.jpg,building
+standardized,lon045_front_smiling,3,000004778.jpg,household object
+standardized,lon045_front_smiling,4,000003945.jpg,appliance/electronics
+standardized,lon045_front_smiling,5,000005674.jpg,appliance/electronics
+standardized,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+standardized,lon141_front_neutral,2,000003642.jpg,household object
+standardized,lon141_front_neutral,3,000023394.jpg,infrastructure/outdoor
+standardized,lon141_front_neutral,4,000005257.jpg,building
+standardized,lon141_front_neutral,5,000010117.jpg,appliance/electronics
+standardized,lon141_front_smiling,1,000023394.jpg,infrastructure/outdoor
+standardized,lon141_front_smiling,2,000005674.jpg,appliance/electronics
+standardized,lon141_front_smiling,3,000003945.jpg,appliance/electronics
+standardized,lon141_front_smiling,4,000006449.jpg,household object
+standardized,lon141_front_smiling,5,000005642.jpg,appliance/electronics
+standardized,lon107_front_neutral,1,000016917.jpg,vehicle
+standardized,lon107_front_neutral,2,000027017.jpg,appliance/electronics
+standardized,lon107_front_neutral,3,000005674.jpg,appliance/electronics
+standardized,lon107_front_neutral,4,000002845.jpg,infrastructure/outdoor
+standardized,lon107_front_neutral,5,000015025.jpg,appliance/electronics
+standardized,lon107_front_smiling,1,000007735.jpg,infrastructure/outdoor
+standardized,lon107_front_smiling,2,000001119.jpg,infrastructure/outdoor
+standardized,lon107_front_smiling,3,000004778.jpg,household object
+standardized,lon107_front_smiling,4,000006128.jpg,appliance/electronics
+standardized,lon107_front_smiling,5,000009972.jpg,appliance/electronics
+standardized,lon014_front_neutral,1,000011223.jpg,appliance/electronics
+standardized,lon014_front_neutral,2,000009234.jpg,household object
+standardized,lon014_front_neutral,3,000010117.jpg,appliance/electronics
+standardized,lon014_front_neutral,4,000006449.jpg,household object
+standardized,lon014_front_neutral,5,000009995.jpg,household object
+standardized,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+standardized,lon014_front_smiling,2,000007735.jpg,infrastructure/outdoor
+standardized,lon014_front_smiling,3,000006128.jpg,appliance/electronics
+standardized,lon014_front_smiling,4,000008392.jpg,clothing/accessory
+standardized,lon014_front_smiling,5,000000589.jpg,building
+standardized,lon031_three_neutral,1,000024592.jpg,building
+standardized,lon031_three_neutral,2,000003029.jpg,building
+standardized,lon031_three_neutral,3,000016146.jpg,building
+standardized,lon031_three_neutral,4,000021894.jpg,household object
+standardized,lon031_three_neutral,5,000021913.jpg,household object
+standardized,lon031_three_smiling,1,000003029.jpg,building
+standardized,lon031_three_smiling,2,000024592.jpg,building
+standardized,lon031_three_smiling,3,000016146.jpg,building
+standardized,lon031_three_smiling,4,000021894.jpg,household object
+standardized,lon031_three_smiling,5,000004935.jpg,household object
+standardized,lon042_three_neutral,1,000024592.jpg,building
+standardized,lon042_three_neutral,2,000003029.jpg,building
+standardized,lon042_three_neutral,3,000016146.jpg,building
+standardized,lon042_three_neutral,4,000021894.jpg,household object
+standardized,lon042_three_neutral,5,000019081.jpg,appliance/electronics
+standardized,lon042_three_smiling,1,000024592.jpg,building
+standardized,lon042_three_smiling,2,000003029.jpg,building
+standardized,lon042_three_smiling,3,000016146.jpg,building
+standardized,lon042_three_smiling,4,000021894.jpg,household object
+standardized,lon042_three_smiling,5,000019081.jpg,appliance/electronics
+standardized,lon012_three_neutral,1,000003029.jpg,building
+standardized,lon012_three_neutral,2,000024592.jpg,building
+standardized,lon012_three_neutral,3,000016146.jpg,building
+standardized,lon012_three_neutral,4,000021894.jpg,household object
+standardized,lon012_three_neutral,5,000009732.jpg,clothing/accessory
+standardized,lon012_three_smiling,1,000024592.jpg,building
+standardized,lon012_three_smiling,2,000003029.jpg,building
+standardized,lon012_three_smiling,3,000016146.jpg,building
+standardized,lon012_three_smiling,4,000004935.jpg,household object
+standardized,lon012_three_smiling,5,000021894.jpg,household object
+std_mouth,lon128_front_neutral,1,000016217.jpg,building
+std_mouth,lon128_front_neutral,2,000006449.jpg,household object
+std_mouth,lon128_front_neutral,3,000023394.jpg,infrastructure/outdoor
+std_mouth,lon128_front_neutral,4,000010117.jpg,appliance/electronics
+std_mouth,lon128_front_neutral,5,000005674.jpg,appliance/electronics
+std_mouth,lon128_front_smiling,1,000004778.jpg,household object
+std_mouth,lon128_front_smiling,2,000005257.jpg,building
+std_mouth,lon128_front_smiling,3,000005238.jpg,appliance/electronics
+std_mouth,lon128_front_smiling,4,000005271.jpg,appliance/electronics
+std_mouth,lon128_front_smiling,5,000017367.jpg,household object
+std_mouth,lon043_front_neutral,1,000024538.jpg,appliance/electronics
+std_mouth,lon043_front_neutral,2,000011223.jpg,appliance/electronics
+std_mouth,lon043_front_neutral,3,000010117.jpg,appliance/electronics
+std_mouth,lon043_front_neutral,4,000006126.jpg,appliance/electronics
+std_mouth,lon043_front_neutral,5,000021896.jpg,clothing/accessory
+std_mouth,lon043_front_smiling,1,000019973.jpg,building
+std_mouth,lon043_front_smiling,2,000006126.jpg,appliance/electronics
+std_mouth,lon043_front_smiling,3,000005850.jpg,appliance/electronics
+std_mouth,lon043_front_smiling,4,000004496.jpg,building
+std_mouth,lon043_front_smiling,5,000021896.jpg,clothing/accessory
+std_mouth,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+std_mouth,lon022_front_neutral,2,000018872.jpg,appliance/electronics
+std_mouth,lon022_front_neutral,3,000023394.jpg,infrastructure/outdoor
+std_mouth,lon022_front_neutral,4,000010117.jpg,appliance/electronics
+std_mouth,lon022_front_neutral,5,000005850.jpg,appliance/electronics
+std_mouth,lon022_front_smiling,1,000004778.jpg,household object
+std_mouth,lon022_front_smiling,2,000027990.jpg,building
+std_mouth,lon022_front_smiling,3,000005590.jpg,household object
+std_mouth,lon022_front_smiling,4,000000717.jpg,building
+std_mouth,lon022_front_smiling,5,000007735.jpg,infrastructure/outdoor
+std_mouth,lon006_front_neutral,1,000021896.jpg,clothing/accessory
+std_mouth,lon006_front_neutral,2,000006126.jpg,appliance/electronics
+std_mouth,lon006_front_neutral,3,000009355.jpg,appliance/electronics
+std_mouth,lon006_front_neutral,4,000001750.jpg,clothing/accessory
+std_mouth,lon006_front_neutral,5,000010117.jpg,appliance/electronics
+std_mouth,lon006_front_smiling,1,000024538.jpg,appliance/electronics
+std_mouth,lon006_front_smiling,2,000005119.jpg,household object
+std_mouth,lon006_front_smiling,3,000008392.jpg,clothing/accessory
+std_mouth,lon006_front_smiling,4,000006271.jpg,clothing/accessory
+std_mouth,lon006_front_smiling,5,000003945.jpg,appliance/electronics
+std_mouth,lon129_front_neutral,1,000007735.jpg,infrastructure/outdoor
+std_mouth,lon129_front_neutral,2,000005257.jpg,building
+std_mouth,lon129_front_neutral,3,000001119.jpg,infrastructure/outdoor
+std_mouth,lon129_front_neutral,4,000016917.jpg,vehicle
+std_mouth,lon129_front_neutral,5,000009732.jpg,clothing/accessory
+std_mouth,lon129_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_mouth,lon129_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_mouth,lon129_front_smiling,3,000009972.jpg,appliance/electronics
+std_mouth,lon129_front_smiling,4,000004778.jpg,household object
+std_mouth,lon129_front_smiling,5,000016057.jpg,building
+std_mouth,lon018_front_neutral,1,000005850.jpg,appliance/electronics
+std_mouth,lon018_front_neutral,2,000012425.jpg,appliance/electronics
+std_mouth,lon018_front_neutral,3,000005574.jpg,appliance/electronics
+std_mouth,lon018_front_neutral,4,000003945.jpg,appliance/electronics
+std_mouth,lon018_front_neutral,5,000000477.jpg,appliance/electronics
+std_mouth,lon018_front_smiling,1,000018872.jpg,appliance/electronics
+std_mouth,lon018_front_smiling,2,000005850.jpg,appliance/electronics
+std_mouth,lon018_front_smiling,3,000000477.jpg,appliance/electronics
+std_mouth,lon018_front_smiling,4,000004119.jpg,appliance/electronics
+std_mouth,lon018_front_smiling,5,000009732.jpg,clothing/accessory
+std_mouth,lon126_front_neutral,1,000018872.jpg,appliance/electronics
+std_mouth,lon126_front_neutral,2,000009732.jpg,clothing/accessory
+std_mouth,lon126_front_neutral,3,000005223.jpg,appliance/electronics
+std_mouth,lon126_front_neutral,4,000001306.jpg,household object
+std_mouth,lon126_front_neutral,5,000010117.jpg,appliance/electronics
+std_mouth,lon126_front_smiling,1,000004778.jpg,household object
+std_mouth,lon126_front_smiling,2,000006128.jpg,appliance/electronics
+std_mouth,lon126_front_smiling,3,000007601.jpg,appliance/electronics
+std_mouth,lon126_front_smiling,4,000007735.jpg,infrastructure/outdoor
+std_mouth,lon126_front_smiling,5,000018715.jpg,vehicle
+std_mouth,lon091_front_neutral,1,000007733.jpg,appliance/electronics
+std_mouth,lon091_front_neutral,2,000021896.jpg,clothing/accessory
+std_mouth,lon091_front_neutral,3,000006126.jpg,appliance/electronics
+std_mouth,lon091_front_neutral,4,000007740.jpg,appliance/electronics
+std_mouth,lon091_front_neutral,5,000003945.jpg,appliance/electronics
+std_mouth,lon091_front_smiling,1,000007736.jpg,household object
+std_mouth,lon091_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_mouth,lon091_front_smiling,3,000015262.jpg,clothing/accessory
+std_mouth,lon091_front_smiling,4,000001119.jpg,infrastructure/outdoor
+std_mouth,lon091_front_smiling,5,000004778.jpg,household object
+std_mouth,lon045_front_neutral,1,000006449.jpg,household object
+std_mouth,lon045_front_neutral,2,000023394.jpg,infrastructure/outdoor
+std_mouth,lon045_front_neutral,3,000010117.jpg,appliance/electronics
+std_mouth,lon045_front_neutral,4,000016217.jpg,building
+std_mouth,lon045_front_neutral,5,000003945.jpg,appliance/electronics
+std_mouth,lon045_front_smiling,1,000016217.jpg,building
+std_mouth,lon045_front_smiling,2,000004778.jpg,household object
+std_mouth,lon045_front_smiling,3,000003945.jpg,appliance/electronics
+std_mouth,lon045_front_smiling,4,000023394.jpg,infrastructure/outdoor
+std_mouth,lon045_front_smiling,5,000008392.jpg,clothing/accessory
+std_mouth,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+std_mouth,lon141_front_neutral,2,000010117.jpg,appliance/electronics
+std_mouth,lon141_front_neutral,3,000006449.jpg,household object
+std_mouth,lon141_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_mouth,lon141_front_neutral,5,000018872.jpg,appliance/electronics
+std_mouth,lon141_front_smiling,1,000006449.jpg,household object
+std_mouth,lon141_front_smiling,2,000023394.jpg,infrastructure/outdoor
+std_mouth,lon141_front_smiling,3,000005674.jpg,appliance/electronics
+std_mouth,lon141_front_smiling,4,000010117.jpg,appliance/electronics
+std_mouth,lon141_front_smiling,5,000003945.jpg,appliance/electronics
+std_mouth,lon107_front_neutral,1,000016917.jpg,vehicle
+std_mouth,lon107_front_neutral,2,000005850.jpg,appliance/electronics
+std_mouth,lon107_front_neutral,3,000005574.jpg,appliance/electronics
+std_mouth,lon107_front_neutral,4,000005674.jpg,appliance/electronics
+std_mouth,lon107_front_neutral,5,000002845.jpg,infrastructure/outdoor
+std_mouth,lon107_front_smiling,1,000004778.jpg,household object
+std_mouth,lon107_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_mouth,lon107_front_smiling,3,000001119.jpg,infrastructure/outdoor
+std_mouth,lon107_front_smiling,4,000009972.jpg,appliance/electronics
+std_mouth,lon107_front_smiling,5,000016057.jpg,building
+std_mouth,lon014_front_neutral,1,000009234.jpg,household object
+std_mouth,lon014_front_neutral,2,000011223.jpg,appliance/electronics
+std_mouth,lon014_front_neutral,3,000010117.jpg,appliance/electronics
+std_mouth,lon014_front_neutral,4,000006449.jpg,household object
+std_mouth,lon014_front_neutral,5,000008392.jpg,clothing/accessory
+std_mouth,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_mouth,lon014_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_mouth,lon014_front_smiling,3,000004935.jpg,household object
+std_mouth,lon014_front_smiling,4,000008392.jpg,clothing/accessory
+std_mouth,lon014_front_smiling,5,000004778.jpg,household object
+std_mouth,lon031_three_neutral,1,000003029.jpg,building
+std_mouth,lon031_three_neutral,2,000024592.jpg,building
+std_mouth,lon031_three_neutral,3,000021894.jpg,household object
+std_mouth,lon031_three_neutral,4,000016146.jpg,building
+std_mouth,lon031_three_neutral,5,000021913.jpg,household object
+std_mouth,lon031_three_smiling,1,000003029.jpg,building
+std_mouth,lon031_three_smiling,2,000024592.jpg,building
+std_mouth,lon031_three_smiling,3,000016146.jpg,building
+std_mouth,lon031_three_smiling,4,000021894.jpg,household object
+std_mouth,lon031_three_smiling,5,000021913.jpg,household object
+std_mouth,lon042_three_neutral,1,000003029.jpg,building
+std_mouth,lon042_three_neutral,2,000024592.jpg,building
+std_mouth,lon042_three_neutral,3,000019081.jpg,appliance/electronics
+std_mouth,lon042_three_neutral,4,000016146.jpg,building
+std_mouth,lon042_three_neutral,5,000021894.jpg,household object
+std_mouth,lon042_three_smiling,1,000003029.jpg,building
+std_mouth,lon042_three_smiling,2,000024592.jpg,building
+std_mouth,lon042_three_smiling,3,000016146.jpg,building
+std_mouth,lon042_three_smiling,4,000019081.jpg,appliance/electronics
+std_mouth,lon042_three_smiling,5,000021913.jpg,household object
+std_mouth,lon012_three_neutral,1,000003029.jpg,building
+std_mouth,lon012_three_neutral,2,000024592.jpg,building
+std_mouth,lon012_three_neutral,3,000016146.jpg,building
+std_mouth,lon012_three_neutral,4,000021894.jpg,household object
+std_mouth,lon012_three_neutral,5,000009732.jpg,clothing/accessory
+std_mouth,lon012_three_smiling,1,000024592.jpg,building
+std_mouth,lon012_three_smiling,2,000003029.jpg,building
+std_mouth,lon012_three_smiling,3,000004935.jpg,household object
+std_mouth,lon012_three_smiling,4,000016146.jpg,building
+std_mouth,lon012_three_smiling,5,000021894.jpg,household object
+std_balanced,lon128_front_neutral,1,000023394.jpg,infrastructure/outdoor
+std_balanced,lon128_front_neutral,2,000005238.jpg,appliance/electronics
+std_balanced,lon128_front_neutral,3,000016217.jpg,building
+std_balanced,lon128_front_neutral,4,000005271.jpg,appliance/electronics
+std_balanced,lon128_front_neutral,5,000005674.jpg,appliance/electronics
+std_balanced,lon128_front_smiling,1,000004778.jpg,household object
+std_balanced,lon128_front_smiling,2,000005238.jpg,appliance/electronics
+std_balanced,lon128_front_smiling,3,000005271.jpg,appliance/electronics
+std_balanced,lon128_front_smiling,4,000005257.jpg,building
+std_balanced,lon128_front_smiling,5,000012453.jpg,household object
+std_balanced,lon043_front_neutral,1,000024538.jpg,appliance/electronics
+std_balanced,lon043_front_neutral,2,000021896.jpg,clothing/accessory
+std_balanced,lon043_front_neutral,3,000006126.jpg,appliance/electronics
+std_balanced,lon043_front_neutral,4,000009355.jpg,appliance/electronics
+std_balanced,lon043_front_neutral,5,000001750.jpg,clothing/accessory
+std_balanced,lon043_front_smiling,1,000006126.jpg,appliance/electronics
+std_balanced,lon043_front_smiling,2,000021896.jpg,clothing/accessory
+std_balanced,lon043_front_smiling,3,000011060.jpg,clothing/accessory
+std_balanced,lon043_front_smiling,4,000004496.jpg,building
+std_balanced,lon043_front_smiling,5,000022125.jpg,appliance/electronics
+std_balanced,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+std_balanced,lon022_front_neutral,2,000023394.jpg,infrastructure/outdoor
+std_balanced,lon022_front_neutral,3,000009577.jpg,appliance/electronics
+std_balanced,lon022_front_neutral,4,000010117.jpg,appliance/electronics
+std_balanced,lon022_front_neutral,5,000001750.jpg,clothing/accessory
+std_balanced,lon022_front_smiling,1,000027990.jpg,building
+std_balanced,lon022_front_smiling,2,000004778.jpg,household object
+std_balanced,lon022_front_smiling,3,000000717.jpg,building
+std_balanced,lon022_front_smiling,4,000007736.jpg,household object
+std_balanced,lon022_front_smiling,5,000005223.jpg,appliance/electronics
+std_balanced,lon006_front_neutral,1,000021896.jpg,clothing/accessory
+std_balanced,lon006_front_neutral,2,000006126.jpg,appliance/electronics
+std_balanced,lon006_front_neutral,3,000009355.jpg,appliance/electronics
+std_balanced,lon006_front_neutral,4,000024538.jpg,appliance/electronics
+std_balanced,lon006_front_neutral,5,000011060.jpg,clothing/accessory
+std_balanced,lon006_front_smiling,1,000024538.jpg,appliance/electronics
+std_balanced,lon006_front_smiling,2,000008392.jpg,clothing/accessory
+std_balanced,lon006_front_smiling,3,000005119.jpg,household object
+std_balanced,lon006_front_smiling,4,000006126.jpg,appliance/electronics
+std_balanced,lon006_front_smiling,5,000009234.jpg,household object
+std_balanced,lon129_front_neutral,1,000001119.jpg,infrastructure/outdoor
+std_balanced,lon129_front_neutral,2,000016917.jpg,vehicle
+std_balanced,lon129_front_neutral,3,000009732.jpg,clothing/accessory
+std_balanced,lon129_front_neutral,4,000007735.jpg,infrastructure/outdoor
+std_balanced,lon129_front_neutral,5,000009979.jpg,appliance/electronics
+std_balanced,lon129_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_balanced,lon129_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_balanced,lon129_front_smiling,3,000009972.jpg,appliance/electronics
+std_balanced,lon129_front_smiling,4,000006128.jpg,appliance/electronics
+std_balanced,lon129_front_smiling,5,000004119.jpg,appliance/electronics
+std_balanced,lon018_front_neutral,1,000005850.jpg,appliance/electronics
+std_balanced,lon018_front_neutral,2,000005574.jpg,appliance/electronics
+std_balanced,lon018_front_neutral,3,000000477.jpg,appliance/electronics
+std_balanced,lon018_front_neutral,4,000012425.jpg,appliance/electronics
+std_balanced,lon018_front_neutral,5,000008392.jpg,clothing/accessory
+std_balanced,lon018_front_smiling,1,000005850.jpg,appliance/electronics
+std_balanced,lon018_front_smiling,2,000004119.jpg,appliance/electronics
+std_balanced,lon018_front_smiling,3,000005574.jpg,appliance/electronics
+std_balanced,lon018_front_smiling,4,000007735.jpg,infrastructure/outdoor
+std_balanced,lon018_front_smiling,5,000000477.jpg,appliance/electronics
+std_balanced,lon126_front_neutral,1,000009732.jpg,clothing/accessory
+std_balanced,lon126_front_neutral,2,000018872.jpg,appliance/electronics
+std_balanced,lon126_front_neutral,3,000010117.jpg,appliance/electronics
+std_balanced,lon126_front_neutral,4,000001306.jpg,household object
+std_balanced,lon126_front_neutral,5,000005223.jpg,appliance/electronics
+std_balanced,lon126_front_smiling,1,000004778.jpg,household object
+std_balanced,lon126_front_smiling,2,000005257.jpg,building
+std_balanced,lon126_front_smiling,3,000005271.jpg,appliance/electronics
+std_balanced,lon126_front_smiling,4,000006128.jpg,appliance/electronics
+std_balanced,lon126_front_smiling,5,000007735.jpg,infrastructure/outdoor
+std_balanced,lon091_front_neutral,1,000007733.jpg,appliance/electronics
+std_balanced,lon091_front_neutral,2,000003945.jpg,appliance/electronics
+std_balanced,lon091_front_neutral,3,000007740.jpg,appliance/electronics
+std_balanced,lon091_front_neutral,4,000021896.jpg,clothing/accessory
+std_balanced,lon091_front_neutral,5,000001750.jpg,clothing/accessory
+std_balanced,lon091_front_smiling,1,000007735.jpg,infrastructure/outdoor
+std_balanced,lon091_front_smiling,2,000015262.jpg,clothing/accessory
+std_balanced,lon091_front_smiling,3,000007736.jpg,household object
+std_balanced,lon091_front_smiling,4,000001119.jpg,infrastructure/outdoor
+std_balanced,lon091_front_smiling,5,000004778.jpg,household object
+std_balanced,lon045_front_neutral,1,000023394.jpg,infrastructure/outdoor
+std_balanced,lon045_front_neutral,2,000011223.jpg,appliance/electronics
+std_balanced,lon045_front_neutral,3,000005674.jpg,appliance/electronics
+std_balanced,lon045_front_neutral,4,000010117.jpg,appliance/electronics
+std_balanced,lon045_front_neutral,5,000003945.jpg,appliance/electronics
+std_balanced,lon045_front_smiling,1,000004778.jpg,household object
+std_balanced,lon045_front_smiling,2,000023394.jpg,infrastructure/outdoor
+std_balanced,lon045_front_smiling,3,000003945.jpg,appliance/electronics
+std_balanced,lon045_front_smiling,4,000001306.jpg,household object
+std_balanced,lon045_front_smiling,5,000005674.jpg,appliance/electronics
+std_balanced,lon141_front_neutral,1,000005674.jpg,appliance/electronics
+std_balanced,lon141_front_neutral,2,000005257.jpg,building
+std_balanced,lon141_front_neutral,3,000003642.jpg,household object
+std_balanced,lon141_front_neutral,4,000010117.jpg,appliance/electronics
+std_balanced,lon141_front_neutral,5,000023394.jpg,infrastructure/outdoor
+std_balanced,lon141_front_smiling,1,000023394.jpg,infrastructure/outdoor
+std_balanced,lon141_front_smiling,2,000005674.jpg,appliance/electronics
+std_balanced,lon141_front_smiling,3,000003945.jpg,appliance/electronics
+std_balanced,lon141_front_smiling,4,000010117.jpg,appliance/electronics
+std_balanced,lon141_front_smiling,5,000005642.jpg,appliance/electronics
+std_balanced,lon107_front_neutral,1,000016917.jpg,vehicle
+std_balanced,lon107_front_neutral,2,000015025.jpg,appliance/electronics
+std_balanced,lon107_front_neutral,3,000005850.jpg,appliance/electronics
+std_balanced,lon107_front_neutral,4,000005674.jpg,appliance/electronics
+std_balanced,lon107_front_neutral,5,000002845.jpg,infrastructure/outdoor
+std_balanced,lon107_front_smiling,1,000007735.jpg,infrastructure/outdoor
+std_balanced,lon107_front_smiling,2,000001119.jpg,infrastructure/outdoor
+std_balanced,lon107_front_smiling,3,000004778.jpg,household object
+std_balanced,lon107_front_smiling,4,000004119.jpg,appliance/electronics
+std_balanced,lon107_front_smiling,5,000006128.jpg,appliance/electronics
+std_balanced,lon014_front_neutral,1,000011223.jpg,appliance/electronics
+std_balanced,lon014_front_neutral,2,000009234.jpg,household object
+std_balanced,lon014_front_neutral,3,000006449.jpg,household object
+std_balanced,lon014_front_neutral,4,000010117.jpg,appliance/electronics
+std_balanced,lon014_front_neutral,5,000005257.jpg,building
+std_balanced,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_balanced,lon014_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_balanced,lon014_front_smiling,3,000008392.jpg,clothing/accessory
+std_balanced,lon014_front_smiling,4,000006128.jpg,appliance/electronics
+std_balanced,lon014_front_smiling,5,000014966.jpg,appliance/electronics
+std_balanced,lon031_three_neutral,1,000003029.jpg,building
+std_balanced,lon031_three_neutral,2,000024592.jpg,building
+std_balanced,lon031_three_neutral,3,000021913.jpg,household object
+std_balanced,lon031_three_neutral,4,000016960.jpg,appliance/electronics
+std_balanced,lon031_three_neutral,5,000017367.jpg,household object
+std_balanced,lon031_three_smiling,1,000003029.jpg,building
+std_balanced,lon031_three_smiling,2,000024592.jpg,building
+std_balanced,lon031_three_smiling,3,000016146.jpg,building
+std_balanced,lon031_three_smiling,4,000021913.jpg,household object
+std_balanced,lon031_three_smiling,5,000004935.jpg,household object
+std_balanced,lon042_three_neutral,1,000003029.jpg,building
+std_balanced,lon042_three_neutral,2,000024592.jpg,building
+std_balanced,lon042_three_neutral,3,000016146.jpg,building
+std_balanced,lon042_three_neutral,4,000021913.jpg,household object
+std_balanced,lon042_three_neutral,5,000019081.jpg,appliance/electronics
+std_balanced,lon042_three_smiling,1,000003029.jpg,building
+std_balanced,lon042_three_smiling,2,000024592.jpg,building
+std_balanced,lon042_three_smiling,3,000016146.jpg,building
+std_balanced,lon042_three_smiling,4,000021913.jpg,household object
+std_balanced,lon042_three_smiling,5,000019081.jpg,appliance/electronics
+std_balanced,lon012_three_neutral,1,000003029.jpg,building
+std_balanced,lon012_three_neutral,2,000024592.jpg,building
+std_balanced,lon012_three_neutral,3,000016146.jpg,building
+std_balanced,lon012_three_neutral,4,000021894.jpg,household object
+std_balanced,lon012_three_neutral,5,000016960.jpg,appliance/electronics
+std_balanced,lon012_three_smiling,1,000024592.jpg,building
+std_balanced,lon012_three_smiling,2,000003029.jpg,building
+std_balanced,lon012_three_smiling,3,000017367.jpg,household object
+std_balanced,lon012_three_smiling,4,000016146.jpg,building
+std_balanced,lon012_three_smiling,5,000004935.jpg,household object
+std_expression,lon128_front_neutral,1,000010117.jpg,appliance/electronics
+std_expression,lon128_front_neutral,2,000016217.jpg,building
+std_expression,lon128_front_neutral,3,000006449.jpg,household object
+std_expression,lon128_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_expression,lon128_front_neutral,5,000002641.jpg,appliance/electronics
+std_expression,lon128_front_smiling,1,000004778.jpg,household object
+std_expression,lon128_front_smiling,2,000005257.jpg,building
+std_expression,lon128_front_smiling,3,000005238.jpg,appliance/electronics
+std_expression,lon128_front_smiling,4,000005271.jpg,appliance/electronics
+std_expression,lon128_front_smiling,5,000016057.jpg,building
+std_expression,lon043_front_neutral,1,000010117.jpg,appliance/electronics
+std_expression,lon043_front_neutral,2,000024538.jpg,appliance/electronics
+std_expression,lon043_front_neutral,3,000006126.jpg,appliance/electronics
+std_expression,lon043_front_neutral,4,000009355.jpg,appliance/electronics
+std_expression,lon043_front_neutral,5,000005850.jpg,appliance/electronics
+std_expression,lon043_front_smiling,1,000005850.jpg,appliance/electronics
+std_expression,lon043_front_smiling,2,000010117.jpg,appliance/electronics
+std_expression,lon043_front_smiling,3,000024538.jpg,appliance/electronics
+std_expression,lon043_front_smiling,4,000006126.jpg,appliance/electronics
+std_expression,lon043_front_smiling,5,000022125.jpg,appliance/electronics
+std_expression,lon022_front_neutral,1,000026231.jpg,appliance/electronics
+std_expression,lon022_front_neutral,2,000005850.jpg,appliance/electronics
+std_expression,lon022_front_neutral,3,000018872.jpg,appliance/electronics
+std_expression,lon022_front_neutral,4,000010117.jpg,appliance/electronics
+std_expression,lon022_front_neutral,5,000012090.jpg,household object
+std_expression,lon022_front_smiling,1,000004778.jpg,household object
+std_expression,lon022_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_expression,lon022_front_smiling,3,000007736.jpg,household object
+std_expression,lon022_front_smiling,4,000006128.jpg,appliance/electronics
+std_expression,lon022_front_smiling,5,000027990.jpg,building
+std_expression,lon006_front_neutral,1,000010117.jpg,appliance/electronics
+std_expression,lon006_front_neutral,2,000009355.jpg,appliance/electronics
+std_expression,lon006_front_neutral,3,000005850.jpg,appliance/electronics
+std_expression,lon006_front_neutral,4,000006126.jpg,appliance/electronics
+std_expression,lon006_front_neutral,5,000021896.jpg,clothing/accessory
+std_expression,lon006_front_smiling,1,000008392.jpg,clothing/accessory
+std_expression,lon006_front_smiling,2,000006271.jpg,clothing/accessory
+std_expression,lon006_front_smiling,3,000024538.jpg,appliance/electronics
+std_expression,lon006_front_smiling,4,000003945.jpg,appliance/electronics
+std_expression,lon006_front_smiling,5,000006504.jpg,household object
+std_expression,lon129_front_neutral,1,000007735.jpg,infrastructure/outdoor
+std_expression,lon129_front_neutral,2,000005257.jpg,building
+std_expression,lon129_front_neutral,3,000020787.jpg,household object
+std_expression,lon129_front_neutral,4,000008392.jpg,clothing/accessory
+std_expression,lon129_front_neutral,5,000015262.jpg,clothing/accessory
+std_expression,lon129_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_expression,lon129_front_smiling,2,000009972.jpg,appliance/electronics
+std_expression,lon129_front_smiling,3,000007736.jpg,household object
+std_expression,lon129_front_smiling,4,000017367.jpg,household object
+std_expression,lon129_front_smiling,5,000016057.jpg,building
+std_expression,lon018_front_neutral,1,000005850.jpg,appliance/electronics
+std_expression,lon018_front_neutral,2,000012425.jpg,appliance/electronics
+std_expression,lon018_front_neutral,3,000000477.jpg,appliance/electronics
+std_expression,lon018_front_neutral,4,000005574.jpg,appliance/electronics
+std_expression,lon018_front_neutral,5,000003945.jpg,appliance/electronics
+std_expression,lon018_front_smiling,1,000005257.jpg,building
+std_expression,lon018_front_smiling,2,000022125.jpg,appliance/electronics
+std_expression,lon018_front_smiling,3,000018872.jpg,appliance/electronics
+std_expression,lon018_front_smiling,4,000003945.jpg,appliance/electronics
+std_expression,lon018_front_smiling,5,000006504.jpg,household object
+std_expression,lon126_front_neutral,1,000018872.jpg,appliance/electronics
+std_expression,lon126_front_neutral,2,000005223.jpg,appliance/electronics
+std_expression,lon126_front_neutral,3,000009732.jpg,clothing/accessory
+std_expression,lon126_front_neutral,4,000005850.jpg,appliance/electronics
+std_expression,lon126_front_neutral,5,000010117.jpg,appliance/electronics
+std_expression,lon126_front_smiling,1,000004778.jpg,household object
+std_expression,lon126_front_smiling,2,000006128.jpg,appliance/electronics
+std_expression,lon126_front_smiling,3,000007735.jpg,infrastructure/outdoor
+std_expression,lon126_front_smiling,4,000007736.jpg,household object
+std_expression,lon126_front_smiling,5,000005271.jpg,appliance/electronics
+std_expression,lon091_front_neutral,1,000005850.jpg,appliance/electronics
+std_expression,lon091_front_neutral,2,000009355.jpg,appliance/electronics
+std_expression,lon091_front_neutral,3,000006126.jpg,appliance/electronics
+std_expression,lon091_front_neutral,4,000021896.jpg,clothing/accessory
+std_expression,lon091_front_neutral,5,000007733.jpg,appliance/electronics
+std_expression,lon091_front_smiling,1,000007736.jpg,household object
+std_expression,lon091_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_expression,lon091_front_smiling,3,000015262.jpg,clothing/accessory
+std_expression,lon091_front_smiling,4,000001119.jpg,infrastructure/outdoor
+std_expression,lon091_front_smiling,5,000018715.jpg,vehicle
+std_expression,lon045_front_neutral,1,000010117.jpg,appliance/electronics
+std_expression,lon045_front_neutral,2,000006449.jpg,household object
+std_expression,lon045_front_neutral,3,000016217.jpg,building
+std_expression,lon045_front_neutral,4,000023394.jpg,infrastructure/outdoor
+std_expression,lon045_front_neutral,5,000003945.jpg,appliance/electronics
+std_expression,lon045_front_smiling,1,000008392.jpg,clothing/accessory
+std_expression,lon045_front_smiling,2,000003945.jpg,appliance/electronics
+std_expression,lon045_front_smiling,3,000004778.jpg,household object
+std_expression,lon045_front_smiling,4,000016217.jpg,building
+std_expression,lon045_front_smiling,5,000007735.jpg,infrastructure/outdoor
+std_expression,lon141_front_neutral,1,000010117.jpg,appliance/electronics
+std_expression,lon141_front_neutral,2,000006449.jpg,household object
+std_expression,lon141_front_neutral,3,000018872.jpg,appliance/electronics
+std_expression,lon141_front_neutral,4,000005674.jpg,appliance/electronics
+std_expression,lon141_front_neutral,5,000023394.jpg,infrastructure/outdoor
+std_expression,lon141_front_smiling,1,000010117.jpg,appliance/electronics
+std_expression,lon141_front_smiling,2,000006449.jpg,household object
+std_expression,lon141_front_smiling,3,000003945.jpg,appliance/electronics
+std_expression,lon141_front_smiling,4,000016217.jpg,building
+std_expression,lon141_front_smiling,5,000023394.jpg,infrastructure/outdoor
+std_expression,lon107_front_neutral,1,000005850.jpg,appliance/electronics
+std_expression,lon107_front_neutral,2,000005574.jpg,appliance/electronics
+std_expression,lon107_front_neutral,3,000022125.jpg,appliance/electronics
+std_expression,lon107_front_neutral,4,000024626.jpg,appliance/electronics
+std_expression,lon107_front_neutral,5,000005811.jpg,household object
+std_expression,lon107_front_smiling,1,000016057.jpg,building
+std_expression,lon107_front_smiling,2,000009972.jpg,appliance/electronics
+std_expression,lon107_front_smiling,3,000004778.jpg,household object
+std_expression,lon107_front_smiling,4,000017367.jpg,household object
+std_expression,lon107_front_smiling,5,000007736.jpg,household object
+std_expression,lon014_front_neutral,1,000009234.jpg,household object
+std_expression,lon014_front_neutral,2,000008392.jpg,clothing/accessory
+std_expression,lon014_front_neutral,3,000005257.jpg,building
+std_expression,lon014_front_neutral,4,000011223.jpg,appliance/electronics
+std_expression,lon014_front_neutral,5,000010117.jpg,appliance/electronics
+std_expression,lon014_front_smiling,1,000001119.jpg,infrastructure/outdoor
+std_expression,lon014_front_smiling,2,000007735.jpg,infrastructure/outdoor
+std_expression,lon014_front_smiling,3,000015262.jpg,clothing/accessory
+std_expression,lon014_front_smiling,4,000004935.jpg,household object
+std_expression,lon014_front_smiling,5,000007601.jpg,appliance/electronics
+std_expression,lon031_three_neutral,1,000003029.jpg,building
+std_expression,lon031_three_neutral,2,000021894.jpg,household object
+std_expression,lon031_three_neutral,3,000019081.jpg,appliance/electronics
+std_expression,lon031_three_neutral,4,000005809.jpg,appliance/electronics
+std_expression,lon031_three_neutral,5,000009732.jpg,clothing/accessory
+std_expression,lon031_three_smiling,1,000003029.jpg,building
+std_expression,lon031_three_smiling,2,000016146.jpg,building
+std_expression,lon031_three_smiling,3,000021913.jpg,household object
+std_expression,lon031_three_smiling,4,000021894.jpg,household object
+std_expression,lon031_three_smiling,5,000009732.jpg,clothing/accessory
+std_expression,lon042_three_neutral,1,000003029.jpg,building
+std_expression,lon042_three_neutral,2,000019081.jpg,appliance/electronics
+std_expression,lon042_three_neutral,3,000016146.jpg,building
+std_expression,lon042_three_neutral,4,000021894.jpg,household object
+std_expression,lon042_three_neutral,5,000005809.jpg,appliance/electronics
+std_expression,lon042_three_smiling,1,000003029.jpg,building
+std_expression,lon042_three_smiling,2,000016146.jpg,building
+std_expression,lon042_three_smiling,3,000019081.jpg,appliance/electronics
+std_expression,lon042_three_smiling,4,000024592.jpg,building
+std_expression,lon042_three_smiling,5,000021913.jpg,household object
+std_expression,lon012_three_neutral,1,000003029.jpg,building
+std_expression,lon012_three_neutral,2,000021894.jpg,household object
+std_expression,lon012_three_neutral,3,000016146.jpg,building
+std_expression,lon012_three_neutral,4,000009732.jpg,clothing/accessory
+std_expression,lon012_three_neutral,5,000005809.jpg,appliance/electronics
+std_expression,lon012_three_smiling,1,000024592.jpg,building
+std_expression,lon012_three_smiling,2,000003029.jpg,building
+std_expression,lon012_three_smiling,3,000017367.jpg,household object
+std_expression,lon012_three_smiling,4,000005257.jpg,building
+std_expression,lon012_three_smiling,5,000005238.jpg,appliance/electronics
+clip_dc,lon128_front_neutral,1,000003642.jpg,household object
+clip_dc,lon128_front_neutral,2,000026514.jpg,appliance/electronics
+clip_dc,lon128_front_neutral,3,000007736.jpg,household object
+clip_dc,lon128_front_neutral,4,000011223.jpg,appliance/electronics
+clip_dc,lon128_front_neutral,5,000009972.jpg,appliance/electronics
+clip_dc,lon128_front_smiling,1,000011223.jpg,appliance/electronics
+clip_dc,lon128_front_smiling,2,000026514.jpg,appliance/electronics
+clip_dc,lon128_front_smiling,3,000009972.jpg,appliance/electronics
+clip_dc,lon128_front_smiling,4,000007736.jpg,household object
+clip_dc,lon128_front_smiling,5,000003642.jpg,household object
+clip_dc,lon043_front_neutral,1,000005656.jpg,household object
+clip_dc,lon043_front_neutral,2,000002845.jpg,infrastructure/outdoor
+clip_dc,lon043_front_neutral,3,000004119.jpg,appliance/electronics
+clip_dc,lon043_front_neutral,4,000016960.jpg,appliance/electronics
+clip_dc,lon043_front_neutral,5,000009234.jpg,household object
+clip_dc,lon043_front_smiling,1,000005656.jpg,household object
+clip_dc,lon043_front_smiling,2,000019050.jpg,household object
+clip_dc,lon043_front_smiling,3,000016217.jpg,building
+clip_dc,lon043_front_smiling,4,000026543.jpg,building
+clip_dc,lon043_front_smiling,5,000009912.jpg,appliance/electronics
+clip_dc,lon022_front_neutral,1,000007740.jpg,appliance/electronics
+clip_dc,lon022_front_neutral,2,000005590.jpg,household object
+clip_dc,lon022_front_neutral,3,000004778.jpg,household object
+clip_dc,lon022_front_neutral,4,000007733.jpg,appliance/electronics
+clip_dc,lon022_front_neutral,5,000009979.jpg,appliance/electronics
+clip_dc,lon022_front_smiling,1,000007740.jpg,appliance/electronics
+clip_dc,lon022_front_smiling,2,000005590.jpg,household object
+clip_dc,lon022_front_smiling,3,000004778.jpg,household object
+clip_dc,lon022_front_smiling,4,000007733.jpg,appliance/electronics
+clip_dc,lon022_front_smiling,5,000005674.jpg,appliance/electronics
+clip_dc,lon006_front_neutral,1,000016199.jpg,household object
+clip_dc,lon006_front_neutral,2,000024491.jpg,appliance/electronics
+clip_dc,lon006_front_neutral,3,000006449.jpg,household object
+clip_dc,lon006_front_neutral,4,000009577.jpg,appliance/electronics
+clip_dc,lon006_front_neutral,5,000006504.jpg,household object
+clip_dc,lon006_front_smiling,1,000016199.jpg,household object
+clip_dc,lon006_front_smiling,2,000009577.jpg,appliance/electronics
+clip_dc,lon006_front_smiling,3,000023394.jpg,infrastructure/outdoor
+clip_dc,lon006_front_smiling,4,000006449.jpg,household object
+clip_dc,lon006_front_smiling,5,000026543.jpg,building
+clip_dc,lon129_front_neutral,1,000006031.jpg,appliance/electronics
+clip_dc,lon129_front_neutral,2,000024491.jpg,appliance/electronics
+clip_dc,lon129_front_neutral,3,000005238.jpg,appliance/electronics
+clip_dc,lon129_front_neutral,4,000005656.jpg,household object
+clip_dc,lon129_front_neutral,5,000006865.jpg,appliance/electronics
+clip_dc,lon129_front_smiling,1,000005238.jpg,appliance/electronics
+clip_dc,lon129_front_smiling,2,000015865.jpg,clothing/accessory
+clip_dc,lon129_front_smiling,3,000005656.jpg,household object
+clip_dc,lon129_front_smiling,4,000016199.jpg,household object
+clip_dc,lon129_front_smiling,5,000015025.jpg,appliance/electronics
+clip_dc,lon018_front_neutral,1,000002185.jpg,building
+clip_dc,lon018_front_neutral,2,000016618.jpg,building
+clip_dc,lon018_front_neutral,3,000027049.jpg,building
+clip_dc,lon018_front_neutral,4,000016146.jpg,building
+clip_dc,lon018_front_neutral,5,000005536.jpg,appliance/electronics
+clip_dc,lon018_front_smiling,1,000002185.jpg,building
+clip_dc,lon018_front_smiling,2,000005536.jpg,appliance/electronics
+clip_dc,lon018_front_smiling,3,000006128.jpg,appliance/electronics
+clip_dc,lon018_front_smiling,4,000009234.jpg,household object
+clip_dc,lon018_front_smiling,5,000009912.jpg,appliance/electronics
+clip_dc,lon126_front_neutral,1,000005656.jpg,household object
+clip_dc,lon126_front_neutral,2,000012425.jpg,appliance/electronics
+clip_dc,lon126_front_neutral,3,000021896.jpg,clothing/accessory
+clip_dc,lon126_front_neutral,4,000021899.jpg,clothing/accessory
+clip_dc,lon126_front_neutral,5,000015139.jpg,appliance/electronics
+clip_dc,lon126_front_smiling,1,000015865.jpg,clothing/accessory
+clip_dc,lon126_front_smiling,2,000005656.jpg,household object
+clip_dc,lon126_front_smiling,3,000012425.jpg,appliance/electronics
+clip_dc,lon126_front_smiling,4,000016199.jpg,household object
+clip_dc,lon126_front_smiling,5,000006177.jpg,building
+clip_dc,lon091_front_neutral,1,000005656.jpg,household object
+clip_dc,lon091_front_neutral,2,000027082.jpg,building
+clip_dc,lon091_front_neutral,3,000010397.jpg,appliance/electronics
+clip_dc,lon091_front_neutral,4,000012425.jpg,appliance/electronics
+clip_dc,lon091_front_neutral,5,000011625.jpg,household object
+clip_dc,lon091_front_smiling,1,000018715.jpg,vehicle
+clip_dc,lon091_front_smiling,2,000004100.jpg,appliance/electronics
+clip_dc,lon091_front_smiling,3,000011625.jpg,household object
+clip_dc,lon091_front_smiling,4,000027082.jpg,building
+clip_dc,lon091_front_smiling,5,000019096.jpg,clothing/accessory
+clip_dc,lon045_front_neutral,1,000019096.jpg,clothing/accessory
+clip_dc,lon045_front_neutral,2,000008392.jpg,clothing/accessory
+clip_dc,lon045_front_neutral,3,000009732.jpg,clothing/accessory
+clip_dc,lon045_front_neutral,4,000006271.jpg,clothing/accessory
+clip_dc,lon045_front_neutral,5,000018715.jpg,vehicle
+clip_dc,lon045_front_smiling,1,000018715.jpg,vehicle
+clip_dc,lon045_front_smiling,2,000019096.jpg,clothing/accessory
+clip_dc,lon045_front_smiling,3,000006864.jpg,vehicle
+clip_dc,lon045_front_smiling,4,000026231.jpg,appliance/electronics
+clip_dc,lon045_front_smiling,5,000009972.jpg,appliance/electronics
+clip_dc,lon141_front_neutral,1,000005535.jpg,appliance/electronics
+clip_dc,lon141_front_neutral,2,000008392.jpg,clothing/accessory
+clip_dc,lon141_front_neutral,3,000005642.jpg,appliance/electronics
+clip_dc,lon141_front_neutral,4,000007736.jpg,household object
+clip_dc,lon141_front_neutral,5,000006864.jpg,vehicle
+clip_dc,lon141_front_smiling,1,000006864.jpg,vehicle
+clip_dc,lon141_front_smiling,2,000007736.jpg,household object
+clip_dc,lon141_front_smiling,3,000005642.jpg,appliance/electronics
+clip_dc,lon141_front_smiling,4,000005590.jpg,household object
+clip_dc,lon141_front_smiling,5,000009995.jpg,household object
+clip_dc,lon107_front_neutral,1,000012425.jpg,appliance/electronics
+clip_dc,lon107_front_neutral,2,000006177.jpg,building
+clip_dc,lon107_front_neutral,3,000016217.jpg,building
+clip_dc,lon107_front_neutral,4,000006449.jpg,household object
+clip_dc,lon107_front_neutral,5,000009973.jpg,appliance/electronics
+clip_dc,lon107_front_smiling,1,000006177.jpg,building
+clip_dc,lon107_front_smiling,2,000015865.jpg,clothing/accessory
+clip_dc,lon107_front_smiling,3,000012425.jpg,appliance/electronics
+clip_dc,lon107_front_smiling,4,000005257.jpg,building
+clip_dc,lon107_front_smiling,5,000009973.jpg,appliance/electronics
+clip_dc,lon014_front_neutral,1,000021899.jpg,clothing/accessory
+clip_dc,lon014_front_neutral,2,000027177.jpg,appliance/electronics
+clip_dc,lon014_front_neutral,3,000010397.jpg,appliance/electronics
+clip_dc,lon014_front_neutral,4,000009732.jpg,clothing/accessory
+clip_dc,lon014_front_neutral,5,000005642.jpg,appliance/electronics
+clip_dc,lon014_front_smiling,1,000005032.jpg,appliance/electronics
+clip_dc,lon014_front_smiling,2,000021899.jpg,clothing/accessory
+clip_dc,lon014_front_smiling,3,000005257.jpg,building
+clip_dc,lon014_front_smiling,4,000012068.jpg,building
+clip_dc,lon014_front_smiling,5,000015865.jpg,clothing/accessory
+clip_dc,lon031_three_neutral,1,000009234.jpg,household object
+clip_dc,lon031_three_neutral,2,000009937.jpg,appliance/electronics
+clip_dc,lon031_three_neutral,3,000006128.jpg,appliance/electronics
+clip_dc,lon031_three_neutral,4,000007601.jpg,appliance/electronics
+clip_dc,lon031_three_neutral,5,000009912.jpg,appliance/electronics
+clip_dc,lon031_three_smiling,1,000019096.jpg,clothing/accessory
+clip_dc,lon031_three_smiling,2,000021913.jpg,household object
+clip_dc,lon031_three_smiling,3,000009912.jpg,appliance/electronics
+clip_dc,lon031_three_smiling,4,000009234.jpg,household object
+clip_dc,lon031_three_smiling,5,000006128.jpg,appliance/electronics
+clip_dc,lon042_three_neutral,1,000008392.jpg,clothing/accessory
+clip_dc,lon042_three_neutral,2,000011223.jpg,appliance/electronics
+clip_dc,lon042_three_neutral,3,000005535.jpg,appliance/electronics
+clip_dc,lon042_three_neutral,4,000006864.jpg,vehicle
+clip_dc,lon042_three_neutral,5,000010117.jpg,appliance/electronics
+clip_dc,lon042_three_smiling,1,000008392.jpg,clothing/accessory
+clip_dc,lon042_three_smiling,2,000009912.jpg,appliance/electronics
+clip_dc,lon042_three_smiling,3,000011223.jpg,appliance/electronics
+clip_dc,lon042_three_smiling,4,000005535.jpg,appliance/electronics
+clip_dc,lon042_three_smiling,5,000009234.jpg,household object
+clip_dc,lon012_three_neutral,1,000007664.jpg,clothing/accessory
+clip_dc,lon012_three_neutral,2,000019096.jpg,clothing/accessory
+clip_dc,lon012_three_neutral,3,000006271.jpg,clothing/accessory
+clip_dc,lon012_three_neutral,4,000001750.jpg,clothing/accessory
+clip_dc,lon012_three_neutral,5,000008392.jpg,clothing/accessory
+clip_dc,lon012_three_smiling,1,000019096.jpg,clothing/accessory
+clip_dc,lon012_three_smiling,2,000024659.jpg,household object
+clip_dc,lon012_three_smiling,3,000007664.jpg,clothing/accessory
+clip_dc,lon012_three_smiling,4,000007740.jpg,appliance/electronics
+clip_dc,lon012_three_smiling,5,000000477.jpg,appliance/electronics

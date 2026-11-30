@@ -1,0 +1,73 @@
+file,clip_category,Emotion?,Amusing?,Accident or design?
+000026587.jpg,appliance/electronics,Neutral,No,Accident
+000019690.jpg,appliance/electronics,Neutral,No,Design
+000009912.jpg,appliance/electronics,Neutral,No,Accident
+000005896.jpg,appliance/electronics,Sad,Somewhat,Design
+000005535.jpg,appliance/electronics,Surprised,Somewhat,Accident
+000027177.jpg,appliance/electronics,Neutral,No,Accident
+000005294.jpg,appliance/electronics,Neutral,No,Accident
+000009979.jpg,appliance/electronics,Neutral,No,Accident
+000027761.jpg,art/drawing/toy,Happy,No,Design
+000006630.jpg,art/drawing/toy,Neutral,Somewhat,Design
+000005042.jpg,art/drawing/toy,Happy,Yes,Design
+000007527.jpg,art/drawing/toy,Happy,Somewhat,Design
+000021831.jpg,art/drawing/toy,Neutral,No,Design
+000006604.jpg,art/drawing/toy,Happy,Yes,Design
+000005704.jpg,art/drawing/toy,Sad,Somewhat,Design
+000011838.jpg,art/drawing/toy,Neutral,No,Design
+000016057.jpg,building,Neutral,No,Accident
+000002911.jpg,building,Neutral,No,Accident
+000018634.jpg,building,Neutral,No,Accident
+000012068.jpg,building,Neutral,No,Accident
+000013231.jpg,building,Surprised,No,Design
+000002185.jpg,building,Surprised,No,Accident
+000016610.jpg,building,Happy,Yes,Accident
+000018282.jpg,building,Neutral,No,Design
+000009513.jpg,clothing/accessory,Neutral,No,Accident
+000017871.jpg,clothing/accessory,Happy,No,Design
+000008177.jpg,clothing/accessory,Neutral,No,Accident
+000007664.jpg,clothing/accessory,Happy,Somewhat,Accident
+000006271.jpg,clothing/accessory,Surprised,No,Accident
+000015262.jpg,clothing/accessory,Happy,No,Accident
+000014424.jpg,clothing/accessory,Happy,No,Design
+000015629.jpg,clothing/accessory,Neutral,No,Design
+000013802.jpg,food,Neutral,No,Accident
+000001015.jpg,food,Neutral,No,Design
+000022558.jpg,food,Happy,No,Design
+000013793.jpg,food,Neutral,No,Accident
+000024627.jpg,food,Neutral,No,Design
+000021662.jpg,food,Happy,No,Design
+000004955.jpg,food,Neutral,No,Design
+000008817.jpg,food,Happy,No,Design
+000005045.jpg,household object,Neutral,Yes,Design
+000022721.jpg,household object,Happy,No,Design
+000023548.jpg,household object,Neutral,No,Design
+000005607.jpg,household object,Happy,Somewhat,Accident
+000021894.jpg,household object,Neutral,No,Accident
+000009234.jpg,household object,Neutral,No,Accident
+000019534.jpg,household object,Surprised,No,Accident
+000004935.jpg,household object,Happy,Yes,Accident
+000005316.jpg,infrastructure/outdoor,Happy,Somewhat,Design
+000007525.jpg,infrastructure/outdoor,Happy,Somewhat,Accident
+000012272.jpg,infrastructure/outdoor,Neutral,No,Design
+000018263.jpg,infrastructure/outdoor,Surprised,No,Design
+000007735.jpg,infrastructure/outdoor,Happy,Somewhat,Accident
+000011363.jpg,infrastructure/outdoor,Happy,No,Design
+000016937.jpg,infrastructure/outdoor,Neutral,No,Accident
+000012840.jpg,infrastructure/outdoor,Scared,No,Design
+000001546.jpg,natural,Neutral,No,Accident
+000002876.jpg,natural,Neutral,No,Accident
+000025615.jpg,natural,Neutral,No,Accident
+000023913.jpg,natural,Neutral,No,Accident
+000017856.jpg,natural,Neutral,No,Accident
+000017025.jpg,natural,Neutral,No,Accident
+000017179.jpg,natural,Neutral,No,Accident
+000013540.jpg,natural,Neutral,No,Accident
+000018715.jpg,vehicle,Happy,No,Accident
+000010731.jpg,vehicle,Happy,Yes,Design
+000006872.jpg,vehicle,Neutral,No,Design
+000016270.jpg,vehicle,Neutral,No,Design
+000016917.jpg,vehicle,Neutral,No,Accident
+000027735.jpg,vehicle,Happy,No,Design
+000003276.jpg,vehicle,Happy,No,Design
+000021300.jpg,vehicle,Neutral,No,Design

@@ -1,0 +1,5 @@
+# Private query photos / consent records (never commit)
+data_manifest/queries_private.csv
+# Bulky per-query contact sheets and annotation sheets (regenerable; mostly Faces in Things web images)
+figures/phase1/sheets/
+figures/phase1/sheets_dc/

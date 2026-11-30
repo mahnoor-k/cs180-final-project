@@ -1,0 +1,42 @@
+name: phase1_retrieval
+seed: 0
+k: 5
+domain_center: true   # also evaluate every feature method with per-domain mean removal (+dc)
+# feature methods: name -> [variant, descriptor]   (variants/descriptors: scripts/extract_features.py)
+methods:
+  pix16:            [ctx_rgb, pix16]
+  pix32:            [ctx_rgb, pix32]
+  pix64:            [ctx_rgb, pix64]
+  hog:              [ctx_rgb, hog]
+  edge_global:      [ctx_rgb, edge_global]
+  edge_pyr:         [ctx_rgb, edge_pyr]
+  gabor:            [ctx_rgb, gabor]
+  clip:             [ctx_rgb, clip]
+  dino_cls:         [ctx_rgb, dino_cls]
+  dino_mean:        [ctx_rgb, dino_mean]
+  dino_spatial:     [ctx_rgb, dino_spatial]
+  dino_b7_spatial:  [ctx_rgb, dino_b7_spatial]
+  vgg_r4_gap:       [ctx_rgb, vgg_r4_gap]
+  vgg_r5_gap:       [ctx_rgb, vgg_r5_gap]
+  vgg_r4_spatial:   [ctx_rgb, vgg_r4_spatial]
+  vgg_r5_spatial:   [ctx_rgb, vgg_r5_spatial]
+  vgg_gram:         [ctx_rgb, vgg_gram_r1-3]
+  fit_retina_mnet:  [full_rgb, fit_retina_mobilenet]   # Baseline H (WIDER FACE weights; see RELATED_WORK.md)
+  fit_retina_r50:   [full_rgb, fit_retina_resnet50]
+  # ablations
+  clip_gray:              [ctx_gray, clip]
+  dino_spatial_gray:      [ctx_gray, dino_spatial]
+  dino_cls_gray:          [ctx_gray, dino_cls]
+  clip_letterbox:         [letterbox_rgb, clip]
+  dino_spatial_letterbox: [letterbox_rgb, dino_spatial]
+  hog_letterbox:          [letterbox_rgb, hog]
+  pix32_letterbox:        [letterbox_rgb, pix32]
+  clip_full:              [full_rgb, clip]
+  dino_spatial_full:      [full_rgb, dino_spatial]
+  hog_full:               [full_rgb, hog]
+  pix32_full:             [full_rgb, pix32]
+# methods shown in the per-query contact sheets (rows), in order
+sheet_methods: [random_amusing, expr_amusing, pix32, hog, edge_pyr, gabor, vgg_r4_spatial, vgg_gram, clip, dino_cls,
+                dino_spatial, dino_b7_spatial, fit_retina_r50]
+sheet_methods_dc: [expr_amusing, pix32+dc, hog+dc, edge_pyr+dc, gabor+dc, vgg_r4_spatial+dc, clip+dc, dino_cls+dc,
+                   dino_spatial+dc, dino_b7_spatial+dc, fit_retina_mnet+dc, fit_retina_r50+dc]

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Look Like a Toaster</title>
+<style>
+  :root { --bg:#fbf7f0; --ink:#1d1b18; --ink2:#6b655c; --card:#ffffff; --line:#e7e0d4; --accent:#e4572e; --accent2:#2e86ab; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { text-align:center; padding:28px 16px 8px; }
+  h1 { font-size:clamp(30px,5vw,52px); margin:0; letter-spacing:-0.02em; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--ink2); margin:6px 0 0; font-size:18px; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  .actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:18px 0; }
+  button, .btn { border:0; border-radius:999px; padding:12px 22px; font-size:16px; font-weight:600; cursor:pointer;
+    background:var(--ink); color:white; }
+  button.secondary, .btn.secondary { background:white; color:var(--ink); border:1.5px solid var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  #file { display:none; }
+  .stage { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; position:relative; }
+  .panel h3 { margin:2px 4px 10px; font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink2); }
+  .frame { position:relative; width:100%; aspect-ratio:1/1; background:#f1ece3; border-radius:12px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; }
+  .frame img, .frame video, .frame canvas.photo { max-width:100%; max-height:100%; display:block; }
+  .frame canvas.overlay { position:absolute; pointer-events:none; }
+  .placeholder { color:var(--ink2); text-align:center; padding:20px; }
+  .badge { position:absolute; top:22px; left:22px; background:var(--accent); color:white; padding:4px 12px;
+    border-radius:999px; font-weight:700; font-size:14px; z-index:2; }
+  .caption { margin:8px 4px 0; color:var(--ink2); font-size:14px; min-height:20px; }
+  .alts { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:18px; }
+  .alt { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px; cursor:pointer; }
+  .alt .frame { aspect-ratio:1/1; }
+  .alt.active { outline:3px solid var(--accent); }
+  .msg { text-align:center; color:var(--accent); font-weight:600; min-height:24px; margin:8px; }
+  details { margin-top:26px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 16px; }
+  summary { cursor:pointer; font-weight:600; color:var(--ink2); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px 24px; margin:12px 0; }
+  label { font-size:14px; color:var(--ink2); display:block; }
+  select, input[type=range] { width:100%; margin-top:4px; }
+  .small { font-size:13px; color:var(--ink2); }
+  pre { font-size:12px; background:#f6f2ea; padding:8px; border-radius:8px; overflow:auto; }
+  footer { text-align:center; color:var(--ink2); font-size:13px; padding:24px 16px 40px; }
+  a { color:var(--accent2); }
+  @media (max-width:720px) { .stage { grid-template-columns:1fr; } .alts { grid-template-columns:repeat(3,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>You Look Like a <span>Toaster</span></h1>
+  <p class="sub">Find your doppelgänger in the real world.</p>
+</header>
+<main>
+  <div class="actions">
+    <button id="btnUpload">Upload a selfie</button>
+    <button id="btnCam" class="secondary">Use webcam</button>
+    <button id="btnSnap" class="secondary" style="display:none">Take photo</button>
+    <button id="btnLive" class="secondary" style="display:none">Live mode: off</button>
+    <button id="btnExample" class="secondary">Try an example photo</button>
+    <input type="file" id="file" accept="image/*">
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="stage">
+    <div class="panel"><h3>You</h3>
+      <div class="frame" id="youFrame"><div class="placeholder">Upload a roughly frontal photo<br>or use your webcam.</div></div>
+      <div class="caption" id="youCap"></div>
+    </div>
+    <div class="panel"><h3>Your object doppelgänger</h3>
+      <div class="frame" id="topFrame"><div class="placeholder">Your closest match appears here.</div></div>
+      <div class="caption" id="topCap"></div>
+    </div>
+  </div>
+  <div class="alts" id="alts"></div>
+
+  <details id="adv">
+    <summary>Advanced / research</summary>
+    <div class="grid2">
+      <div><label>Retrieval method
+        <select id="method">
+          <option value="standardized">Geometry: domain-standardized (default)</option>
+          <option value="centered">Geometry: domain-centered</option>
+          <option value="raw">Geometry: raw</option>
+          <option value="clip_dc">CLIP + domain centring (Phase 1 baseline)</option>
+        </select></label></div>
+      <div><label>Feature weighting
+        <select id="weights">
+          <option value="mouth">Mouth-emphasized (default)</option>
+          <option value="uniform">Uniform</option>
+          <option value="balanced">Balanced eyes + mouth</option>
+          <option value="expression">Expression-sensitive</option>
+        </select></label></div>
+      <div><label>Amusement preference <span id="amuseVal">0</span>
+        <input type="range" id="amuse" min="0" max="1" step="0.1" value="0"></label>
+        <div class="small">Only reranks the 25 geometrically closest objects.</div></div>
+      <div><label>Category diversity <span id="divVal">0</span>
+        <input type="range" id="diversity" min="0" max="1" step="0.1" value="0"></label></div>
+      <div><label><input type="checkbox" id="hub" checked> Hub correction (fewer repeated objects)</label>
+        <label><input type="checkbox" id="overlay"> Show landmark overlays</label>
+        <label><input type="checkbox" id="showSource"> Show object sources</label></div>
+    </div>
+    <pre id="debug" class="small"></pre>
+  </details>
+</main>
+<footer>
+  Photos are processed in memory on this computer and never stored. Matching compares only the positions of eyes and
+  mouth, not identity or appearance.<br>
+  Objects: <a href="https://github.com/mhamilton723/FacesInThings">Faces in Things</a> (Hamilton et al., ECCV 2024).
+  · <a href="/annotate">annotation tool</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastBlob = null, lastResult = null, lastSelfie = null, stream = null, live = false, liveTimer = null, pending = false;
+let exampleId = null, examples = [], exIdx = 0;
+let liveTop = null, liveCandidate = null, liveCount = 0;
+const COLORS = {le:"#ff3b30", re:"#ff3b30", ml:"#00c2ff", mr:"#00c2ff", mu:"#ffd60a", md:"#ffd60a", mc:"#ffd60a"};
+
+function params() {
+  return new URLSearchParams({method:$("method").value, weights:$("weights").value,
+    amuse:$("amuse").value, diversity:$("diversity").value, hub:$("hub").checked ? 0.5 : 0}).toString();
+}
+function msg(t) { $("msg").textContent = t || ""; }
+
+function drawPoints(frame, img, natW, natH, pts, box) {
+  frame.querySelectorAll("canvas.overlay").forEach(c => c.remove());
+  const showPts = $("overlay").checked;
+  if (!showPts && !box) return;
+  const c = document.createElement("canvas"); c.className = "overlay";
+  const r = img.getBoundingClientRect(), fr = frame.getBoundingClientRect();
+  c.width = r.width; c.height = r.height; c.style.left = (r.left - fr.left) + "px"; c.style.top = (r.top - fr.top) + "px";
+  const g = c.getContext("2d"), sx = r.width / natW, sy = r.height / natH;
+  if (box) { g.strokeStyle = "rgba(228,87,46,.9)"; g.lineWidth = 2; g.strokeRect(box[0]*sx, box[1]*sy, box[2]*sx, box[3]*sy); }
+  for (const [k, p] of Object.entries(showPts && pts ? pts : {})) {
+    if (!p || !COLORS[k]) continue;
+    g.fillStyle = COLORS[k]; g.strokeStyle = "black"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(p[0]*sx, p[1]*sy, 5, 0, 7); g.fill(); g.stroke();
+  }
+  frame.appendChild(c);
+}
+
+function showImage(frame, src, onload) {
+  frame.innerHTML = "";
+  const img = new Image(); img.src = src; img.onload = () => onload && onload(img);
+  frame.appendChild(img); return img;
+}
+
+function describe(m) {
+  const cat = m.category ? m.category.replace("/", " / ") : "object";
+  return `${cat}` + ($("showSource").checked && m.source_url ? ` · <a href="${m.source_url}" target="_blank" rel="noopener">source</a>` : "");
+}
+
+function render(res, selfieURL) {
+  lastResult = res; if (selfieURL) lastSelfie = selfieURL; else selfieURL = live ? null : lastSelfie;
+  if (selfieURL) showImage($("youFrame"), selfieURL, img => drawPoints($("youFrame"), img, res.width, res.height,
+      {le:res.face.le, re:res.face.re, ml:res.face.ml, mr:res.face.mr, mu:res.face.mu, md:res.face.md}, null));
+  $("youCap").textContent = (res.n_faces > 1 ? `${res.n_faces} faces found; using the largest. ` : "") +
+    (exampleId ? "Example photo: Face Research Lab London Set (DeBruine & Jones 2017), CC BY 4.0." : "");
+  selectMatch(0);
+  const alts = $("alts"); alts.innerHTML = "";
+  res.matches.forEach((m, i) => {
+    const d = document.createElement("div"); d.className = "alt" + (i === 0 ? " active" : "");
+    d.innerHTML = `<div class="frame"></div><div class="caption">${i === 0 ? "Closest match" : "Alternative " + i}</div>`;
+    showImage(d.querySelector(".frame"), m.url, img => drawPoints(d.querySelector(".frame"), img, 512, 512, m.points, m.box));
+    d.onclick = () => { selectMatch(i); [...alts.children].forEach((c, j) => c.classList.toggle("active", j === i)); };
+    alts.appendChild(d);
+  });
+  $("debug").textContent = JSON.stringify({method:$("method").value, weights:$("weights").value, ms:res.ms,
+    gallery_size:res.gallery_size, features:res.features,
+    matches:res.matches.map(m => ({file:m.file, dist:+m.resemblance_dist.toFixed(3), amusement:m.amusement, status:m.status}))}, null, 1);
+}
+
+function selectMatch(i) {
+  const m = lastResult.matches[i]; if (!m) return;
+  const f = $("topFrame");
+  showImage(f, m.url, img => drawPoints(f, img, 512, 512, m.points, m.box));
+  const b = document.createElement("div"); b.className = "badge"; b.textContent = i === 0 ? "Closest match" : `Alternative ${i}`;
+  f.appendChild(b);
+  $("topCap").innerHTML = describe(m);
+}
+
+async function submit(blob, selfieURL) {
+  if (pending) return null; pending = true;
+  try {
+    const fd = new FormData(); fd.append("photo", blob, "photo.jpg");
+    const r = await fetch("/api/match?" + params(), {method:"POST", body:fd});
+    const res = await r.json();
+    if (!res.ok) { msg(res.message); return null; }
+    msg(""); if (selfieURL !== undefined) render(res, selfieURL);
+    return res;
+  } catch (e) { msg("Something went wrong talking to the server."); return null; }
+  finally { pending = false; }
+}
+
+async function runExample(id) {
+  if (!examples.length) examples = await (await fetch("/example/list")).json();
+  id = id || examples[exIdx++ % examples.length];
+  const b = await (await fetch("/example/" + id)).blob();
+  stopCam(); exampleId = id; lastBlob = b; msg("Looking for a doppelgänger…");
+  await submit(b, URL.createObjectURL(b));
+}
+$("btnExample").onclick = () => runExample();
+fetch("/api/config").then(r => r.json()).then(c => {
+  if (!c.examples) $("btnExample").style.display = "none";
+  if (!c.clip) { const o = document.querySelector('#method option[value="clip_dc"]'); o.disabled = true;
+    o.textContent += " (needs Phase 1 feature cache)"; }
+}).catch(() => {});
+const qp = new URLSearchParams(location.search);
+if (qp.get("example")) { if (qp.get("overlay") === "1") $("overlay").checked = true; runExample(qp.get("example")); }
+
+$("btnUpload").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  stopCam(); exampleId = null; lastBlob = f; msg("Looking for your doppelgänger…");
+  await submit(f, URL.createObjectURL(f)); e.target.value = "";
+};
+
+async function startCam() {
+  try { stream = await navigator.mediaDevices.getUserMedia({video:{width:960, height:720, facingMode:"user"}}); }
+  catch (e) { msg("Could not open the webcam (permission denied or not available)."); return; }
+  const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = stream;
+  v.style.transform = "scaleX(-1)"; $("youFrame").innerHTML = ""; $("youFrame").appendChild(v);
+  $("btnSnap").style.display = ""; $("btnLive").style.display = ""; $("btnCam").textContent = "Stop webcam";
+}
+function stopCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; setLive(false);
+  $("btnSnap").style.display = "none"; $("btnLive").style.display = "none"; $("btnCam").textContent = "Use webcam";
+}
+function grab() {
+  const v = $("youFrame").querySelector("video"); if (!v || !v.videoWidth) return null;
+  const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  const g = c.getContext("2d"); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(v, 0, 0);  // what the user sees
+  return c;
+}
+$("btnCam").onclick = () => stream ? stopCam() : startCam();
+$("btnSnap").onclick = () => {
+  const c = grab(); if (!c) return; setLive(false);
+  c.toBlob(async b => { lastBlob = b; const url = c.toDataURL("image/jpeg", .92); stopCam(); await submit(b, url); }, "image/jpeg", .92);
+};
+
+// Live mode: query ~2x per second; the shown top match only changes after the same new winner appears twice in a row.
+function setLive(on) {
+  live = on; $("btnLive").textContent = "Live mode: " + (on ? "on" : "off");
+  clearInterval(liveTimer); liveTop = null; liveCandidate = null; liveCount = 0;
+  if (on) liveTimer = setInterval(liveStep, 500);
+}
+$("btnLive").onclick = () => setLive(!live);
+async function liveStep() {
+  if (pending || !stream) return;
+  const c = grab(); if (!c) return;
+  c.toBlob(async b => {
+    const res = await submit(b); if (!res) return;
+    const top = res.matches[0] && res.matches[0].file;
+    if (top === liveCandidate) liveCount++; else { liveCandidate = top; liveCount = 1; }
+    if (liveTop === null || (top !== liveTop && liveCount >= 2)) {
+      liveTop = top; render(res, null);
+    }
+  }, "image/jpeg", .8);
+}
+
+["method", "weights", "amuse", "diversity", "hub", "overlay", "showSource"].forEach(id => $(id).addEventListener("change", async () => {
+  $("amuseVal").textContent = $("amuse").value; $("divVal").textContent = $("diversity").value;
+  if (["overlay", "showSource"].includes(id)) { if (lastResult) render(lastResult, null); return; }
+  if (lastBlob && !live) await submit(lastBlob, undefined).then(res => res && render(res, null));
+}));
+</script>
+</body>
+</html>

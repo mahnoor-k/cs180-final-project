@@ -1,0 +1,50 @@
+{
+  "mean": [
+    0.8496201236225049,
+    0.03946646737220726,
+    0.015172299412080936,
+    1.062530965775741,
+    -0.0008373045168881617,
+    -0.018354095325520386,
+    0.33186948897273105,
+    0.4515764375578031,
+    1.1755461900914708
+  ],
+  "std": [
+    0.09241362599332059,
+    0.06281397606253081,
+    0.05904361064665986,
+    0.06778323999053179,
+    0.02859295171620871,
+    0.15764822746721108,
+    0.039018958825048945,
+    0.022323657728944832,
+    0.04933180508202312
+  ],
+  "n": [
+    174,
+    174,
+    174,
+    174,
+    174,
+    174,
+    174,
+    174,
+    174
+  ],
+  "features": [
+    "mouth_width",
+    "mouth_open",
+    "curvature",
+    "eye_mouth",
+    "mouth_offset",
+    "mouth_tilt",
+    "eye_open",
+    "eye_spacing",
+    "face_aspect"
+  ],
+  "n_images": 174,
+  "n_participants": 87,
+  "source": "London Set frontal neutral+smiling, participants disjoint from queries (human_ref.csv)",
+  "landmarker": "MediaPipe Face Landmarker float16 (mediapipe 1.2.3)"
+}

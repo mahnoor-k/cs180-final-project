@@ -1,0 +1,102 @@
+{
+  "archive_sha256": "c06b15e752738bc8761e84309e7f7c516949c48408288e06778f38b1967a32c2",
+  "images_on_disk": 4827,
+  "metadata_rows": 4537,
+  "images_without_metadata": 290,
+  "metadata_rows_without_image": 0,
+  "total_face_boxes": 6032,
+  "images_multi_box": 650,
+  "image_size_counts": {
+    "512x512": 4537
+  },
+  "near_duplicate_pairs": 1,
+  "flag_counts": {
+    "": 2794,
+    "['Interesting']": 1724,
+    "['NSFW']": 16,
+    "['Duplicate']": 3
+  },
+  "in_gallery": 4512,
+  "excluded": {
+    "no_face_or_missing": 5,
+    "nsfw": 16,
+    "duplicate_flag": 3,
+    "near_duplicate": 1
+  },
+  "box_area_frac_quantiles": {
+    "0.05": 0.0123,
+    "0.25": 0.0442,
+    "0.5": 0.0991,
+    "0.75": 0.1903,
+    "0.95": 0.4085
+  },
+  "white_pad_frac_quantiles": {
+    "0.25": 0.221,
+    "0.5": 0.25,
+    "0.75": 0.332,
+    "0.95": 0.454
+  },
+  "frac_images_with_white_padding_gt_5pct": 0.8529865549922857,
+  "dist::Is there a face?": {
+    "Yes": 4014,
+    "Several": 518,
+    "NA": 4,
+    "No": 1
+  },
+  "dist::Hard to spot?": {
+    "Easy": 2735,
+    "Medium": 942,
+    "Hard": 815,
+    "NA": 45
+  },
+  "dist::Accident or design?": {
+    "Accident": 2524,
+    "Design": 1989,
+    "NA": 24
+  },
+  "dist::Emotion?": {
+    "Neutral": 2357,
+    "Happy": 1216,
+    "Surprised": 317,
+    "Scared": 268,
+    "Angry": 160,
+    "Sad": 151,
+    "Disgusted": 39,
+    "Other": 22,
+    "NA": 7
+  },
+  "dist::Person or creature?": {
+    "Animal": 1036,
+    "Other": 759,
+    "Human-Adult": 729,
+    "Cartoon": 700,
+    "Robot": 579,
+    "Alien": 335,
+    "Human-Old": 216,
+    "Human-Young": 169,
+    "NA": 14
+  },
+  "dist::Amusing?": {
+    "No": 3215,
+    "Somewhat": 1090,
+    "Yes": 224,
+    "NA": 8
+  },
+  "dist::Common?": {
+    "Uncommon": 2021,
+    "Common": 1967,
+    "Somewhat": 534,
+    "NA": 15
+  },
+  "dist::clip_category": {
+    "natural": 1601,
+    "food": 1448,
+    "household object": 502,
+    "appliance/electronics": 336,
+    "art/drawing/toy": 256,
+    "building": 154,
+    "clothing/accessory": 92,
+    "infrastructure/outdoor": 78,
+    "vehicle": 70
+  }
+}

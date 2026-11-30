@@ -1,0 +1,11 @@
+clip_category,Easy,Hard,Medium,All
+appliance/electronics,193,12,126,331
+art/drawing/toy,242,3,10,255
+building,91,7,55,153
+clothing/accessory,62,4,23,89
+food,1258,21,151,1430
+household object,369,12,115,496
+infrastructure/outdoor,66,1,10,77
+natural,388,744,434,1566
+vehicle,48,5,17,70
+All,2717,809,941,4467

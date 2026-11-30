@@ -1,0 +1,241 @@
+file,object_type,p_object,top_exclusion,p_top_exclusion,curation_score,Accident or design?,Hard to spot?,Amusing?,Emotion?,clip_category
+000005271.jpg,outlet/switch,0.9996477,emoji,0.0002945305,1.6496476769447328,Accident,Easy,Yes,Happy,appliance/electronics
+000016610.jpg,door/window,0.99939054,emoji,0.0005942229,1.6493905425071718,Accident,Easy,Yes,Happy,building
+000005030.jpg,bag/backpack,0.9588475,mask,0.024542943,1.6088475227355958,Accident,Easy,Yes,Angry,clothing/accessory
+000007736.jpg,tool/hardware,0.9374836,human face,0.031804115,1.587483608722687,Accident,Easy,Yes,Happy,household object
+000005032.jpg,outlet/switch,0.9138612,emoji,0.08565126,1.5638612151145936,Accident,Easy,Yes,Happy,appliance/electronics
+000005581.jpg,washing machine/appliance,0.97925943,meme/text,0.0072003417,1.5292594313621521,Accident,Medium,Yes,Disgusted,appliance/electronics
+000010724.jpg,car/vehicle,0.87555397,emoji,0.11000284,1.5255539655685426,Accident,Easy,Yes,Other,vehicle
+000024491.jpg,outlet/switch,0.9999557,animal,1.1885202e-05,1.524955713748932,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000005811.jpg,plumbing,0.99994016,fruit/vegetable,2.681616e-05,1.5249401569366456,Accident,Easy,Somewhat,Happy,household object
+000006053.jpg,bag/backpack,0.99969834,emoji,0.0001124708,1.5246983408927919,Accident,Easy,Somewhat,Neutral,clothing/accessory
+000005170.jpg,bag/backpack,0.9994968,fruit/vegetable,0.0001290273,1.5244968175888063,Accident,Easy,Somewhat,Neutral,clothing/accessory
+000022007.jpg,plumbing,0.99935675,emoji,0.00028091864,1.5243567466735841,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000005164.jpg,plumbing,0.9992756,human face,0.0002197961,1.5242756247520448,Accident,Easy,Somewhat,Neutral,household object
+000005698.jpg,furniture,0.9986914,caricature,0.00043762737,1.5236913800239564,Accident,Easy,Somewhat,Happy,household object
+000016228.jpg,house/building,0.9952762,fruit/vegetable,0.0035669298,1.5202762126922609,Accident,Easy,Somewhat,Neutral,building
+000006014.jpg,bag/backpack,0.9918954,meme/text,0.0034306336,1.516895377635956,Accident,Easy,Somewhat,Sad,clothing/accessory
+000005238.jpg,electronics,0.8665439,emoji,0.09888531,1.5165438890457155,Accident,Easy,Yes,Happy,appliance/electronics
+000005227.jpg,furniture,0.991528,toy,0.0029413186,1.5165279746055604,Accident,Easy,Somewhat,Surprised,household object
+000007929.jpg,bag/backpack,0.9890271,emoji,0.004465375,1.5140270829200746,Accident,Easy,Somewhat,Happy,clothing/accessory
+000005029.jpg,outlet/switch,0.9878665,emoji,0.009124955,1.512866520881653,Accident,Easy,Somewhat,Happy,appliance/electronics
+000015865.jpg,bag/backpack,0.9871714,caricature,0.006680445,1.5121714115142824,Accident,Easy,Somewhat,Happy,clothing/accessory
+000005642.jpg,outlet/switch,0.9854754,animal,0.0059030154,1.5104754209518434,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000025422.jpg,outlet/switch,0.9826099,emoji,0.012566226,1.5076099276542665,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000007525.jpg,plumbing,0.9816589,emoji,0.0053490708,1.5066588759422304,Accident,Easy,Somewhat,Happy,infrastructure/outdoor
+000006414.jpg,washing machine/appliance,0.9546125,toy,0.024515284,1.5046124935150147,Accident,Medium,Yes,Surprised,appliance/electronics
+000005850.jpg,outlet/switch,0.9785745,emoji,0.018220857,1.5035745143890382,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000007664.jpg,bag/backpack,0.9756105,emoji,0.0094017945,1.5006104946136476,Accident,Easy,Somewhat,Happy,clothing/accessory
+000007601.jpg,plumbing,0.9614788,emoji,0.017766302,1.4864788293838502,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000005899.jpg,outlet/switch,0.9611579,emoji,0.034535054,1.4861579179763795,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000005582.jpg,container/packaging,0.9593346,animal,0.012917679,1.4843346118927003,Accident,Easy,Somewhat,Neutral,household object
+000005893.jpg,tool/hardware,0.9582248,human face,0.018794715,1.4832247734069826,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000007927.jpg,tool/hardware,0.95264566,emoji,0.024669379,1.4776456594467164,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000024592.jpg,door/window,0.8236142,emoji,0.058617022,1.4736141800880433,Accident,Easy,Yes,Scared,building
+000005533.jpg,outlet/switch,0.9484563,emoji,0.018660573,1.4734562873840333,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000005111.jpg,outlet/switch,0.9298524,toy,0.0423343,1.4548524260520936,Accident,Easy,Somewhat,Surprised,appliance/electronics
+000007733.jpg,plumbing,0.7923196,emoji,0.17281635,1.4423195958137514,Accident,Easy,Yes,Scared,appliance/electronics
+000005590.jpg,container/packaging,0.90435743,meme/text,0.032386556,1.429357433319092,Accident,Easy,Somewhat,Scared,household object
+000024626.jpg,outlet/switch,0.9994762,toy,0.00025670524,1.424476194381714,Accident,Medium,Somewhat,Neutral,appliance/electronics
+000005397.jpg,plumbing,0.99885845,emoji,0.000387951,1.4238584518432618,Accident,Medium,Somewhat,Surprised,household object
+000006264.jpg,plumbing,0.99830157,emoji,0.0011669172,1.4233015656471253,Accident,Medium,Somewhat,Neutral,household object
+000006809.jpg,sign/street,0.9981787,emoji,0.001288367,1.4231787204742432,Accident,Medium,Somewhat,Neutral,infrastructure/outdoor
+000011060.jpg,bag/backpack,0.9968775,toy,0.0017282796,1.4218774914741517,Accident,Medium,Somewhat,Neutral,clothing/accessory
+000010397.jpg,tool/hardware,0.9862617,emoji,0.008498094,1.4112617254257203,Accident,Medium,Somewhat,Scared,appliance/electronics
+000005774.jpg,outlet/switch,0.983973,toy,0.0049328757,1.4089730262756348,Accident,Medium,Somewhat,Disgusted,vehicle
+000012836.jpg,tool/hardware,0.9838102,emoji,0.013818895,1.4088101863861084,Accident,Medium,Somewhat,Scared,appliance/electronics
+000006436.jpg,electronics,0.97965705,emoji,0.008115814,1.4046570539474488,Accident,Medium,Somewhat,Neutral,appliance/electronics
+000007654.jpg,car/vehicle,0.9791812,toy,0.010726083,1.404181170463562,Accident,Medium,Somewhat,Scared,vehicle
+000003030.jpg,furniture,0.97675914,fruit/vegetable,0.008714386,1.401759135723114,Accident,Medium,Somewhat,Happy,household object
+000010125.jpg,bag/backpack,0.9762098,emoji,0.011194567,1.401209819316864,Accident,Medium,Somewhat,Happy,clothing/accessory
+000009712.jpg,outlet/switch,0.9999475,emoji,2.903776e-05,1.399947488307953,Accident,Easy,No,Neutral,appliance/electronics
+000016960.jpg,outlet/switch,0.9998426,emoji,7.474661e-05,1.3998425841331483,Accident,Easy,No,Scared,appliance/electronics
+000009364.jpg,outlet/switch,0.9998023,toy,7.4254196e-05,1.3998022913932802,Accident,Easy,No,Neutral,appliance/electronics
+000016466.jpg,outlet/switch,0.9997701,emoji,0.00020434175,1.3997701048851015,Accident,Easy,No,Neutral,appliance/electronics
+000003642.jpg,plumbing,0.9997615,fruit/vegetable,0.00011169955,1.3997615218162538,Accident,Easy,No,Neutral,household object
+000015025.jpg,plumbing,0.99974626,toy,5.041394e-05,1.3997462630271913,Accident,Easy,No,Neutral,appliance/electronics
+000009491.jpg,plumbing,0.9997295,fruit/vegetable,8.369085e-05,1.3997295141220094,Accident,Easy,No,Neutral,household object
+000004823.jpg,plumbing,0.99969083,food art,7.848033e-05,1.3996908307075502,Accident,Easy,No,Neutral,household object
+000018408.jpg,plumbing,0.99968845,emoji,0.00014539114,1.3996884465217592,Accident,Easy,,Neutral,household object
+000027177.jpg,plumbing,0.9995098,human face,0.00019830148,1.3995098114013673,Accident,Easy,No,Neutral,appliance/electronics
+000027017.jpg,plumbing,0.9994135,emoji,0.00037239693,1.3994134902954103,Accident,Easy,No,Neutral,appliance/electronics
+000027636.jpg,plumbing,0.99937147,caricature,0.00030266435,1.3993714690208436,Accident,Easy,No,Neutral,household object
+000026231.jpg,outlet/switch,0.9991647,emoji,0.00036662348,1.3991647005081178,Accident,Easy,No,Neutral,appliance/electronics
+000008481.jpg,outlet/switch,0.99908376,fruit/vegetable,0.000316417,1.3990837574005128,Accident,Easy,No,Neutral,appliance/electronics
+000019997.jpg,container/packaging,0.9987951,fruit/vegetable,0.00057403225,1.3987950921058656,Accident,Easy,No,Sad,household object
+000013259.jpg,plumbing,0.99845546,emoji,0.0011038191,1.3984554648399354,Accident,Easy,No,Neutral,appliance/electronics
+000021894.jpg,plumbing,0.9980429,emoji,0.0009232581,1.3980428814888002,Accident,Easy,No,Neutral,household object
+000026514.jpg,outlet/switch,0.99790835,emoji,0.0013803263,1.3979083538055421,Accident,Easy,No,Neutral,appliance/electronics
+000008784.jpg,plumbing,0.99757624,emoji,0.0013051621,1.3975762367248536,Accident,Easy,No,Neutral,appliance/electronics
+000014597.jpg,plumbing,0.99752724,emoji,0.000962466,1.3975272417068483,Accident,Easy,No,Surprised,household object
+000009543.jpg,plumbing,0.99695903,emoji,0.0015961912,1.3969590306282045,Accident,Easy,No,Neutral,household object
+000018557.jpg,plumbing,0.9969422,emoji,0.0013783544,1.3969422221183778,Accident,Easy,No,Neutral,appliance/electronics
+000005294.jpg,plumbing,0.9968139,emoji,0.0013572415,1.3968138933181764,Accident,Easy,No,Neutral,appliance/electronics
+000004100.jpg,plumbing,0.9959366,animal,0.0016541197,1.3959365725517274,Accident,Easy,No,Surprised,appliance/electronics
+000003603.jpg,plumbing,0.99590933,emoji,0.0025127737,1.395909333229065,Accident,Easy,No,Neutral,household object
+000022204.jpg,plumbing,0.9958223,emoji,0.0032911305,1.395822310447693,Accident,Easy,No,Neutral,household object
+000018840.jpg,outlet/switch,0.9944487,emoji,0.004558851,1.3944487214088441,Accident,Easy,No,Surprised,appliance/electronics
+000000361.jpg,tool/hardware,0.99432564,emoji,0.0050636474,1.394325637817383,Accident,Easy,No,Neutral,appliance/electronics
+000018883.jpg,house/building,0.9939399,meme/text,0.0021790375,1.3939398765563966,Accident,Easy,No,Surprised,building
+000005574.jpg,electronics,0.8684394,emoji,0.07209702,1.3934393763542177,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000017945.jpg,outlet/switch,0.99339855,emoji,0.002094108,1.3933985471725465,Accident,Easy,No,Surprised,appliance/electronics
+000011223.jpg,plumbing,0.99327207,human face,0.00464019,1.3932720661163331,Accident,Easy,No,Neutral,appliance/electronics
+000003029.jpg,house/building,0.99182737,animal,0.0030872168,1.3918273687362672,Accident,Easy,No,Neutral,building
+000009680.jpg,door/window,0.99152935,emoji,0.004603837,1.3915293455123903,Accident,Easy,No,Neutral,appliance/electronics
+000012090.jpg,plumbing,0.9913494,emoji,0.003500517,1.3913493990898134,Accident,Easy,No,Scared,household object
+000018347.jpg,house/building,0.99076843,caricature,0.004452061,1.3907684326171876,Accident,Easy,No,Neutral,building
+000002185.jpg,house/building,0.99058306,emoji,0.0035430852,1.3905830621719362,Accident,Easy,No,Surprised,building
+000001722.jpg,outlet/switch,0.9892785,toy,0.004524917,1.3892784953117372,Accident,Easy,No,Neutral,household object
+000002911.jpg,door/window,0.9888985,emoji,0.0053519667,1.388898515701294,Accident,Easy,No,Neutral,building
+000010117.jpg,plumbing,0.9873533,emoji,0.006328219,1.3873533248901369,Accident,Easy,No,Surprised,appliance/electronics
+000016146.jpg,door/window,0.9860552,fruit/vegetable,0.0034352588,1.3860551953315736,Accident,Easy,No,Neutral,building
+000005589.jpg,plumbing,0.9593623,emoji,0.03897098,1.3843623280525208,Accident,Medium,Somewhat,Happy,household object
+000000589.jpg,house/building,0.9842422,emoji,0.010805788,1.3842422008514406,Accident,Easy,No,Neutral,building
+000002641.jpg,outlet/switch,0.98416716,emoji,0.0074165286,1.3841671586036683,Accident,Easy,No,Neutral,appliance/electronics
+000019358.jpg,furniture,0.9838143,emoji,0.010116498,1.383814299106598,Accident,Easy,No,Neutral,household object
+000026587.jpg,outlet/switch,0.98260623,emoji,0.017276628,1.3826062321662904,Accident,Easy,No,Neutral,appliance/electronics
+000005223.jpg,washing machine/appliance,0.9562011,emoji,0.03685739,1.3812010765075684,Accident,Medium,Somewhat,Surprised,appliance/electronics
+000005564.jpg,outlet/switch,0.8560963,toy,0.0854188,1.3810963273048402,Accident,Easy,Somewhat,Neutral,household object
+000011271.jpg,house/building,0.98010874,emoji,0.0067731645,1.3801087379455568,Accident,Easy,No,Neutral,building
+000004119.jpg,door/window,0.97935456,emoji,0.018842747,1.3793545603752138,Accident,Easy,No,Neutral,appliance/electronics
+000009972.jpg,tool/hardware,0.97778654,emoji,0.00754867,1.3777865409851076,Accident,Easy,No,Neutral,appliance/electronics
+000006128.jpg,door/window,0.952095,meme/text,0.0147599755,1.3770949721336365,Accident,Medium,Somewhat,Neutral,appliance/electronics
+000009738.jpg,car/vehicle,0.976334,emoji,0.019484853,1.3763339757919313,Accident,Easy,No,Neutral,household object
+000016024.jpg,house/building,0.9745919,emoji,0.01886736,1.374591910839081,Accident,Easy,No,Happy,building
+000004496.jpg,house/building,0.97335327,caricature,0.016187228,1.3733532667160036,Accident,Easy,No,Neutral,building
+000000832.jpg,house/building,0.9733193,emoji,0.007738755,1.3733192920684816,Accident,Easy,No,Neutral,building
+000007740.jpg,outlet/switch,0.94805074,emoji,0.05138235,1.3730507373809815,Accident,Medium,Somewhat,Scared,appliance/electronics
+000006177.jpg,door/window,0.9476146,caricature,0.023411747,1.37261461019516,Accident,Medium,Somewhat,Neutral,building
+000023394.jpg,sign/street,0.9724334,fruit/vegetable,0.011346316,1.372433388233185,Accident,Easy,No,Neutral,infrastructure/outdoor
+000019981.jpg,outlet/switch,0.97195923,mask,0.008861448,1.3719592332839967,Accident,Easy,No,Neutral,building
+000009979.jpg,washing machine/appliance,0.9715238,emoji,0.009527079,1.3715238213539125,Accident,Easy,No,Neutral,appliance/electronics
+000025689.jpg,sign/street,0.9714161,animal,0.0077962456,1.3714161157608034,Accident,Easy,No,Neutral,natural
+000003945.jpg,outlet/switch,0.9443217,emoji,0.035400804,1.3693216919898987,Accident,Medium,Somewhat,Neutral,appliance/electronics
+000017680.jpg,house/building,0.9685077,emoji,0.024025805,1.3685077071189882,Accident,Easy,No,Surprised,building
+000011070.jpg,outlet/switch,0.96596944,emoji,0.031772032,1.3659694433212282,Accident,Easy,No,Neutral,appliance/electronics
+000024538.jpg,outlet/switch,0.9641071,toy,0.023999797,1.364107096195221,Accident,Easy,No,Neutral,appliance/electronics
+000017377.jpg,house/building,0.9635893,rock,0.021330161,1.3635893106460573,Accident,Easy,No,Neutral,building
+000021488.jpg,clothing/shoes,0.93721116,emoji,0.031655625,1.3622111558914185,Accident,Medium,Somewhat,Scared,appliance/electronics
+000009577.jpg,outlet/switch,0.9603665,animal,0.016263105,1.360366487503052,Accident,Easy,No,Neutral,appliance/electronics
+000015841.jpg,bag/backpack,0.95706785,animal,0.020582914,1.3570678472518922,Accident,Easy,No,Neutral,household object
+000006262.jpg,clothing/shoes,0.93154603,emoji,0.0259956,1.3565460324287415,Accident,Medium,Somewhat,Surprised,clothing/accessory
+000005674.jpg,washing machine/appliance,0.8308571,emoji,0.12928638,1.3558570981025697,Accident,Easy,Somewhat,Happy,appliance/electronics
+000024631.jpg,plumbing,0.92944795,emoji,0.050899338,1.3544479489326477,Accident,Medium,Somewhat,Surprised,household object
+000000477.jpg,outlet/switch,0.9538554,emoji,0.04051348,1.3538553953170778,Accident,Easy,No,Happy,appliance/electronics
+000006865.jpg,car/vehicle,0.8027061,emoji,0.1729111,1.3527061223983765,Accident,Medium,Yes,Surprised,appliance/electronics
+000003884.jpg,washing machine/appliance,0.95164204,emoji,0.023588855,1.3516420364379884,Accident,Easy,No,Neutral,appliance/electronics
+000005886.jpg,outlet/switch,0.82608694,animal,0.10322918,1.3510869383811952,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000004615.jpg,house/building,0.9477396,caricature,0.024185184,1.347739601135254,Accident,Easy,No,Neutral,building
+000000725.jpg,outlet/switch,0.9469459,food art,0.020212429,1.346945905685425,Accident,Easy,No,Neutral,appliance/electronics
+000013628.jpg,electronics,0.8215012,fruit/vegetable,0.08482075,1.3465011954307557,Accident,Easy,Somewhat,Surprised,household object
+000006126.jpg,outlet/switch,0.91926974,animal,0.03492687,1.3442697405815125,Accident,Medium,Somewhat,Surprised,appliance/electronics
+000027071.jpg,tool/hardware,0.94374126,emoji,0.054766,1.343741261959076,Accident,Easy,No,Happy,appliance/electronics
+000000717.jpg,house/building,0.9436611,caricature,0.026352799,1.3436610937118532,Accident,Easy,No,Happy,building
+000001750.jpg,bag/backpack,0.9434828,emoji,0.050519995,1.34348281621933,Accident,Easy,No,Neutral,clothing/accessory
+000010365.jpg,bag/backpack,0.9434683,emoji,0.01875909,1.3434682726860048,Accident,Easy,No,Neutral,clothing/accessory
+000011625.jpg,container/packaging,0.81625086,emoji,0.10665181,1.3412508606910707,Accident,Easy,Somewhat,Happy,household object
+000019973.jpg,furniture,0.94114876,emoji,0.014584011,1.3411487579345704,Accident,Easy,No,Neutral,building
+000021895.jpg,plumbing,0.94110423,emoji,0.0532083,1.3411042332649232,Accident,Easy,No,Neutral,household object
+000007658.jpg,car/vehicle,0.9160842,emoji,0.043158345,1.3410841703414917,Accident,Medium,Somewhat,Scared,appliance/electronics
+000021899.jpg,bag/backpack,0.9409398,emoji,0.03553748,1.340939784049988,Accident,Easy,No,Neutral,clothing/accessory
+000017925.jpg,bag/backpack,0.9401952,emoji,0.047192685,1.3401952028274537,Accident,Easy,No,Neutral,clothing/accessory
+000009912.jpg,washing machine/appliance,0.93539953,emoji,0.05843413,1.3353995323181154,Accident,Easy,No,Neutral,appliance/electronics
+000006271.jpg,clothing/shoes,0.9337724,mask,0.045656182,1.333772385120392,Accident,Easy,No,Surprised,clothing/accessory
+000026543.jpg,door/window,0.9299932,emoji,0.06542251,1.3299932122230531,Accident,Easy,No,Neutral,building
+000004432.jpg,washing machine/appliance,0.9290972,emoji,0.031479135,1.3290971755981447,Accident,Easy,No,Neutral,appliance/electronics
+000006434.jpg,container/packaging,0.8995534,emoji,0.04571873,1.324553418159485,Accident,Medium,Somewhat,Happy,household object
+000018634.jpg,door/window,0.9217418,emoji,0.049875557,1.3217417836189271,Accident,Easy,No,Neutral,building
+000020820.jpg,house/building,0.9209031,emoji,0.052356318,1.3209030866622926,Accident,Easy,No,Neutral,building
+000005119.jpg,car/vehicle,0.66806483,emoji,0.31039193,1.318064832687378,Accident,Easy,Yes,Happy,household object
+000001776.jpg,furniture,0.90789217,animal,0.045661107,1.307892167568207,Accident,Easy,No,Neutral,household object
+000004582.jpg,bag/backpack,0.99991304,mask,2.79223e-05,1.2999130368232727,Accident,Medium,No,Neutral,clothing/accessory
+000015139.jpg,plumbing,0.99988043,fruit/vegetable,6.2222425e-05,1.2998804330825806,Accident,Medium,No,Surprised,appliance/electronics
+000020787.jpg,plumbing,0.9998484,fruit/vegetable,5.2178133e-05,1.2998484253883362,Accident,Medium,No,Neutral,household object
+000009995.jpg,container/packaging,0.899441,emoji,0.036092177,1.2994410037994386,Accident,Easy,No,Neutral,household object
+000009355.jpg,plumbing,0.99881977,emoji,0.0008574444,1.2988197684288025,Accident,Medium,No,Neutral,appliance/electronics
+000024659.jpg,tool/hardware,0.99736124,emoji,0.0024611924,1.2973612427711487,Accident,Medium,No,Happy,household object
+000004778.jpg,tool/hardware,0.9955189,animal,0.0019697829,1.2955189228057862,Accident,,No,Surprised,household object
+000010953.jpg,furniture,0.9452965,emoji,0.019635376,1.2952965259552003,Design,Easy,Yes,Neutral,household object
+000009732.jpg,clothing/shoes,0.99395853,emoji,0.0020112165,1.2939585328102112,Accident,Medium,No,Scared,clothing/accessory
+000020452.jpg,door/window,0.99305856,emoji,0.004163137,1.2930585622787476,Accident,Medium,No,Neutral,building
+000027049.jpg,house/building,0.992605,emoji,0.005019946,1.2926049709320069,Accident,Medium,No,Neutral,building
+000013221.jpg,bag/backpack,0.9921989,emoji,0.0041205054,1.2921988844871521,Accident,Medium,No,Neutral,clothing/accessory
+000007485.jpg,house/building,0.99203104,emoji,0.004370378,1.2920310378074646,Accident,Medium,No,Neutral,building
+000001981.jpg,tool/hardware,0.9916005,human face,0.0044146543,1.291600513458252,Accident,Medium,No,Happy,appliance/electronics
+000019096.jpg,bag/backpack,0.89152145,emoji,0.0895235,1.291521453857422,Accident,Easy,No,Neutral,clothing/accessory
+000020014.jpg,house/building,0.9901908,emoji,0.00886188,1.2901908040046692,Accident,Medium,No,Surprised,building
+000009973.jpg,washing machine/appliance,0.88879603,emoji,0.10365623,1.2887960314750673,Accident,Easy,No,Neutral,appliance/electronics
+000012693.jpg,door/window,0.98808694,human face,0.011488472,1.2880869388580323,Accident,Medium,No,Neutral,building
+000018804.jpg,furniture,0.98760885,fruit/vegetable,0.00655086,1.2876088500022889,Accident,Medium,No,Happy,household object
+000013186.jpg,washing machine/appliance,0.98584265,emoji,0.0059379544,1.2858426451683045,Accident,Medium,No,Neutral,household object
+000002621.jpg,container/packaging,0.88475394,animal,0.040683378,1.2847539424896242,Accident,Easy,No,Sad,household object
+000015630.jpg,bag/backpack,0.9841213,animal,0.005919921,1.284121322631836,Accident,Medium,No,Scared,clothing/accessory
+000016344.jpg,door/window,0.9839865,fruit/vegetable,0.008264776,1.283986496925354,Accident,Medium,No,Neutral,household object
+000027082.jpg,door/window,0.8571435,tree,0.10724415,1.282143521308899,Accident,Medium,Somewhat,Happy,building
+000021896.jpg,bag/backpack,0.75674355,emoji,0.24003088,1.2817435503005983,Accident,Easy,Somewhat,Neutral,clothing/accessory
+000016199.jpg,electronics,0.9813867,emoji,0.00704419,1.2813867211341858,Accident,Medium,No,Happy,household object
+000025393.jpg,bag/backpack,0.9793142,emoji,0.007301991,1.2793142080307007,Accident,Medium,No,Neutral,clothing/accessory
+000019050.jpg,washing machine/appliance,0.97666705,emoji,0.008723557,1.276667046546936,Accident,Medium,No,Neutral,household object
+000005960.jpg,car/vehicle,0.75072676,emoji,0.12408514,1.2757267594337465,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000016217.jpg,house/building,0.9747819,emoji,0.0097153,1.27478187084198,Accident,Medium,No,Neutral,building
+000008706.jpg,washing machine/appliance,0.9745266,emoji,0.016404955,1.274526584148407,Accident,Medium,No,Surprised,appliance/electronics
+000018172.jpg,container/packaging,0.9739387,emoji,0.009497416,1.2739387035369873,Accident,Medium,No,Surprised,infrastructure/outdoor
+000008056.jpg,furniture,0.87340856,emoji,0.10735882,1.2734085559844972,Accident,Easy,No,Neutral,household object
+000025400.jpg,washing machine/appliance,0.97209,fruit/vegetable,0.025905952,1.2720900058746338,Accident,Medium,No,Neutral,household object
+000017367.jpg,furniture,0.97066855,mask,0.007824198,1.2706685543060303,Accident,Medium,No,Scared,household object
+000008509.jpg,washing machine/appliance,0.970461,toy,0.012688538,1.2704610109329224,Accident,Medium,No,Neutral,appliance/electronics
+000001306.jpg,furniture,0.8662951,human face,0.080397494,1.266295099258423,Accident,Easy,No,Neutral,household object
+000009937.jpg,washing machine/appliance,0.96606785,fruit/vegetable,0.017600708,1.2660678505897522,Accident,Medium,No,Happy,appliance/electronics
+000012453.jpg,electronics,0.96343017,toy,0.0169564,1.2634301662445069,Accident,Medium,No,Surprised,household object
+000025936.jpg,door/window,0.9607707,animal,0.014889561,1.2607707262039185,Accident,Medium,No,Neutral,household object
+000018781.jpg,house/building,0.95987433,emoji,0.017910551,1.2598743319511414,Accident,Medium,No,Scared,building
+000008177.jpg,bag/backpack,0.85743207,mask,0.11702241,1.2574320673942567,Accident,Easy,No,Neutral,clothing/accessory
+000003201.jpg,furniture,0.9479852,emoji,0.040363874,1.2479851722717286,Accident,Medium,No,Neutral,household object
+000018653.jpg,washing machine/appliance,0.9473436,emoji,0.04070088,1.2473435878753663,Accident,Medium,No,Happy,appliance/electronics
+000014966.jpg,washing machine/appliance,0.84374195,emoji,0.09736732,1.2437419533729555,Accident,Easy,No,Happy,appliance/electronics
+000012750.jpg,door/window,0.93925244,emoji,0.036831047,1.2392524361610413,Accident,Medium,No,Neutral,building
+000005033.jpg,car/vehicle,0.8138899,rock,0.07116166,1.2388899207115174,Accident,Medium,Somewhat,Neutral,building
+000007995.jpg,car/vehicle,0.9384742,emoji,0.031371586,1.238474178314209,Accident,Medium,No,Neutral,appliance/electronics
+000006449.jpg,furniture,0.93401706,emoji,0.022540854,1.2340170621871949,Accident,Medium,No,Neutral,household object
+000004146.jpg,door/window,0.8838242,emoji,0.08507536,1.2338242292404176,Design,Easy,Yes,Scared,building
+000012425.jpg,washing machine/appliance,0.9318463,emoji,0.038081758,1.23184632062912,Accident,Medium,No,Scared,appliance/electronics
+000005809.jpg,car/vehicle,0.7048362,emoji,0.27226618,1.2298361897468568,Accident,Easy,Somewhat,Neutral,appliance/electronics
+000005831.jpg,door/window,0.7985358,tree,0.1154011,1.2235358238220215,Accident,Medium,Somewhat,Surprised,building
+000016600.jpg,bag/backpack,0.7953112,emoji,0.10332516,1.220311212539673,Accident,Medium,Somewhat,Surprised,building
+000009513.jpg,bag/backpack,0.82012457,emoji,0.1775831,1.2201245665550233,Accident,Easy,No,Neutral,clothing/accessory
+000022125.jpg,electronics,0.9175812,toy,0.04866026,1.2175812005996705,Accident,Medium,No,Happy,appliance/electronics
+000001516.jpg,door/window,0.8161764,emoji,0.13775696,1.2161764144897462,Accident,Easy,No,Neutral,building
+000016370.jpg,bag/backpack,0.98728,emoji,0.008717391,1.212280011177063,Design,Easy,Somewhat,Happy,clothing/accessory
+000005656.jpg,tool/hardware,0.8074784,emoji,0.11529705,1.207478427886963,Accident,Easy,No,Neutral,household object
+000004833.jpg,washing machine/appliance,0.9069562,emoji,0.07832989,1.2069561958312989,Accident,Medium,No,Happy,appliance/electronics
+000019099.jpg,container/packaging,0.8040408,emoji,0.10242949,1.2040407896041871,Accident,Easy,No,Neutral,household object
+000002845.jpg,sign/street,0.80232984,human face,0.10085729,1.2023298382759096,Accident,Easy,No,Neutral,infrastructure/outdoor
+000027990.jpg,door/window,0.7712652,emoji,0.125311,1.196265208721161,Accident,Medium,Somewhat,Surprised,building
+000010054.jpg,furniture,0.8962238,toy,0.03470302,1.196223783493042,Accident,Medium,No,Neutral,household object
+000025200.jpg,washing machine/appliance,0.67064387,emoji,0.3222161,1.1956438660621644,Accident,Easy,Somewhat,Happy,appliance/electronics
+000018872.jpg,electronics,0.89533263,emoji,0.078647494,1.1953326344490052,Accident,Medium,No,Sad,appliance/electronics
+000001597.jpg,car/vehicle,0.76897275,emoji,0.20284548,1.1939727544784546,Accident,Medium,Somewhat,Happy,vehicle
+000006031.jpg,car/vehicle,0.6392776,emoji,0.30254197,1.1892775774002076,Accident,Medium,Yes,Happy,appliance/electronics
+000008392.jpg,clothing/shoes,0.8855539,meme/text,0.048193038,1.1855538964271546,Accident,Medium,No,Surprised,clothing/accessory
+000015264.jpg,bag/backpack,0.87611616,emoji,0.07606321,1.176116156578064,Accident,Medium,No,Neutral,household object
+000016578.jpg,washing machine/appliance,0.8733963,food art,0.069441795,1.1733962774276734,Accident,Medium,No,Happy,appliance/electronics
+000005597.jpg,clothing/shoes,0.86979675,mask,0.11769491,1.1697967529296875,Accident,Medium,No,Neutral,clothing/accessory
+000007942.jpg,container/packaging,0.9414124,fruit/vegetable,0.039274514,1.166412389278412,Design,Easy,Somewhat,Neutral,household object
+000001119.jpg,sign/street,0.76286066,emoji,0.13917704,1.162860655784607,Accident,Easy,No,Neutral,infrastructure/outdoor
+000005257.jpg,house/building,0.63731515,emoji,0.23146787,1.1623151540756227,Accident,Easy,Somewhat,Surprised,building
+000018258.jpg,container/packaging,0.91107404,meme/text,0.024870403,1.1610740423202515,Design,Medium,Yes,Neutral,food
+000019867.jpg,door/window,0.929855,caricature,0.03970781,1.154854989051819,Design,Easy,Somewhat,Happy,infrastructure/outdoor
+000005536.jpg,electronics,0.5028056,emoji,0.48206362,1.1528055906295778,Accident,Easy,Yes,Happy,appliance/electronics
+000019060.jpg,car/vehicle,0.8527895,emoji,0.09865585,1.1527895212173462,Accident,Medium,No,Neutral,household object
+000019081.jpg,electronics,0.85268736,emoji,0.054784838,1.1526873588562012,Accident,Medium,No,Neutral,appliance/electronics
+000009942.jpg,washing machine/appliance,0.7475513,fruit/vegetable,0.18797325,1.1475513219833375,Accident,Easy,No,Neutral,appliance/electronics
+000021913.jpg,sign/street,0.74611884,emoji,0.1271904,1.1461188435554506,Accident,Easy,No,Neutral,household object
+000005695.jpg,tool/hardware,0.6200229,emoji,0.2549601,1.1450228929519655,Accident,Easy,Somewhat,Neutral,household object
+000011210.jpg,door/window,0.843385,emoji,0.074851744,1.1433849811553956,Accident,Medium,No,Surprised,building
+000010148.jpg,bag/backpack,0.73892796,meme/text,0.1571027,1.1389279603958131,Accident,Easy,No,Neutral,appliance/electronics
+000006864.jpg,car/vehicle,0.61249083,emoji,0.31503645,1.1374908328056337,Accident,Easy,Somewhat,Surprised,vehicle
+000011246.jpg,bag/backpack,0.6118631,mask,0.11641037,1.1368630766868593,Accident,Easy,Somewhat,Neutral,clothing/accessory
+000006504.jpg,washing machine/appliance,0.7112809,fruit/vegetable,0.21829306,1.136280882358551,Accident,Medium,Somewhat,Angry,household object
+000006492.jpg,tool/hardware,0.7347427,animal,0.19585322,1.1347427010536195,Accident,Easy,No,Neutral,household object
+000016618.jpg,house/building,0.8335623,emoji,0.07069136,1.1335623145103455,Accident,Medium,No,Surprised,building
+000014596.jpg,container/packaging,0.7329403,emoji,0.2206433,1.1329403162002565,Accident,Easy,No,Neutral,household object

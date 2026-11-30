@@ -1,0 +1,15 @@
+name: audit_dataset
+seed: 0
+categories:
+  building: a photo of a building, house facade, window, door or wall
+  vehicle: a photo of a car, truck, bus, train, bicycle or other vehicle
+  appliance/electronics: a photo of an appliance, electrical outlet, machine, gadget
+    or electronic device
+  household object: a photo of a household object, furniture, tool, container, cup
+    or utensil
+  clothing/accessory: a photo of clothing, a bag, a backpack, shoes or an accessory
+  food: a photo of food, fruit, vegetables, a meal or a drink
+  natural: 'a photo of nature: a tree, rock, cloud, plant, wood, ground or landscape'
+  art/drawing/toy: a drawing, cartoon, sculpture, toy, sign or decorative art object
+  infrastructure/outdoor: a photo of a street, sign, pipe, manhole, bridge or outdoor
+    structure

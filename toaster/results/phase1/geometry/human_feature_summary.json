@@ -1,0 +1,26 @@
+{
+  "('front', 'neutral')":{
+    "mouth_width":0.811,
+    "eye_mouth":1.095,
+    "mouth_offset":0.015,
+    "curvature":0.029
+  },
+  "('front', 'smiling')":{
+    "mouth_width":0.928,
+    "eye_mouth":1.063,
+    "mouth_offset":0.015,
+    "curvature":0.073
+  },
+  "('three_quarter_left', 'neutral')":{
+    "mouth_width":0.738,
+    "eye_mouth":1.504,
+    "mouth_offset":-0.147,
+    "curvature":0.039
+  },
+  "('three_quarter_left', 'smiling')":{
+    "mouth_width":0.866,
+    "eye_mouth":1.439,
+    "mouth_offset":-0.046,
+    "curvature":0.037
+  }
+}

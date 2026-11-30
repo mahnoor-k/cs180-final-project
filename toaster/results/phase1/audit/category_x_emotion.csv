@@ -1,0 +1,11 @@
+clip_category,Angry,Disgusted,Happy,Neutral,Other,Sad,Scared,Surprised,All
+appliance/electronics,4,3,80,156,2,13,19,58,335
+art/drawing/toy,11,3,101,116,1,7,5,12,256
+building,3,1,28,76,0,2,10,34,154
+clothing/accessory,1,1,31,47,0,2,3,5,90
+food,28,11,627,641,5,37,42,52,1443
+household object,12,5,194,217,2,9,29,34,502
+infrastructure/outdoor,2,2,21,33,1,0,6,13,78
+natural,97,12,106,1023,9,80,149,101,1577
+vehicle,2,1,26,27,2,0,4,8,70
+All,160,39,1214,2336,22,150,267,317,4505

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Face Annotator</title>
+<style>
+  :root { --bg:#f6f4ef; --ink:#1d1b18; --ink2:#6b655c; --line:#e0d9cc; --accent:#e4572e; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  main { display:grid; grid-template-columns:auto 340px; gap:20px; padding:16px; max-width:1100px; margin:0 auto; }
+  #wrap { position:relative; width:640px; height:640px; background:#ddd; border-radius:10px; overflow:hidden; }
+  #img, #cv { position:absolute; left:0; top:0; width:640px; height:640px; }
+  #cv { cursor:crosshair; }
+  h2 { margin:0 0 8px; font-size:18px; }
+  .pts div { padding:5px 8px; border-radius:6px; margin:2px 0; display:flex; justify-content:space-between; }
+  .pts .cur { background:#fff3ce; font-weight:600; }
+  .pts .done { color:var(--ink2); }
+  button { border:0; border-radius:8px; padding:8px 12px; margin:3px 2px; font-weight:600; cursor:pointer; background:var(--ink); color:white; }
+  button.alt { background:white; color:var(--ink); border:1px solid var(--ink); }
+  button.warn { background:var(--accent); }
+  .meta { color:var(--ink2); font-size:13px; margin:8px 0; }
+  kbd { color:var(--ink); background:white; border:1px solid var(--line); border-radius:4px; padding:0 4px; font-size:12px; }
+  select, input[type=text] { width:100%; padding:4px; margin:4px 0; }
+  .bar { height:8px; background:#e5dfd2; border-radius:4px; overflow:hidden; } .bar div { height:100%; background:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <div id="wrap"><img id="img" alt=""><canvas id="cv" width="640" height="640"></canvas></div>
+    <div class="meta" id="fileinfo"></div>
+  </div>
+  <div>
+    <h2>Object face annotator</h2>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="meta" id="counts"></div>
+    <label class="meta">Show <select id="filter">
+      <option value="proposed">Proposed (needs verification)</option><option value="todo">Not yet annotated</option>
+      <option value="verified">Verified</option><option value="rejected">Rejected</option><option value="all">All</option></select></label>
+    <div class="pts" id="pts"></div>
+    <div>
+      <button id="undo" class="alt">Undo <kbd>Z</kbd></button>
+      <button id="miss" class="alt">Mark point missing <kbd>M</kbd></button>
+      <button id="clear" class="alt">Clear all</button>
+    </div>
+    <input type="text" id="notes" placeholder="notes (optional)">
+    <div>
+      <button id="save">Verify + next <kbd>Enter</kbd></button>
+      <button id="reject" class="warn">Reject <kbd>R</kbd></button>
+      <button id="skip" class="alt">Skip <kbd>S</kbd></button>
+      <button id="prev" class="alt">Back <kbd>B</kbd></button>
+    </div>
+    <p class="meta">Click points in order; drag any point to move it. Points refer to the object's apparent face:
+      eye centres, mouth corners, and the middle of the mouth's upper and lower edge (the same point twice if the mouth
+      is a line). Mark a point missing if the object has no such part. Orange points are model/assistant proposals;
+      saving marks the item <b>verified</b>. Reject items that are not funny, not recognisable, show people, or are
+      unsuitable for a classroom demo.</p>
+  </div>
+</main>
+<script>
+const KEYS = ["le", "re", "ml", "mr", "mu", "md"];
+const LABEL = {le:"Left eye (image left)", re:"Right eye", ml:"Mouth corner, left", mr:"Mouth corner, right",
+               mu:"Mouth middle, upper edge", md:"Mouth middle, lower edge"};
+const COL = {le:"#ff3b30", re:"#ff3b30", ml:"#00c2ff", mr:"#00c2ff", mu:"#ffd60a", md:"#ffd60a"};
+const $ = id => document.getElementById(id);
+let items = [], view = [], pos = 0, pts = {}, missing = new Set(), history = [], proposed = false, drag = null;
+
+async function load() {
+  const r = await (await fetch("/api/annot/list")).json();
+  items = r.items; const c = r.counts;
+  const total = items.length, ver = (c.verified || 0) + (c.rejected || 0);
+  $("prog").style.width = (100 * ver / Math.max(total, 1)) + "%";
+  $("counts").textContent = Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(" · ") + ` · total ${total}`;
+  applyFilter();
+}
+function applyFilter() {
+  const f = $("filter").value;
+  view = items.filter(it => f === "all" || it.status === f); pos = Math.min(pos, Math.max(view.length - 1, 0)); show();
+}
+function show() {
+  const it = view[pos];
+  if (!it) { $("fileinfo").textContent = "Nothing left in this view."; $("img").src = ""; pts = {}; draw(); return; }
+  $("img").src = "/crop/" + it.file;
+  pts = {}; missing = new Set(); history = [];
+  for (const k of KEYS) if (it.points[k]) pts[k] = [it.points[k][0] * 640, it.points[k][1] * 640];
+  if (it.points.mc && !pts.mu) { pts.mu = [it.points.mc[0] * 640, it.points.mc[1] * 640]; pts.md = [...pts.mu]; }
+  proposed = it.status === "proposed";
+  $("notes").value = it.notes || "";
+  $("fileinfo").textContent = `${pos + 1} / ${view.length} · ${it.file} · status: ${it.status}`;
+  draw();
+}
+function next() { return KEYS.find(k => !pts[k] && !missing.has(k)); }
+function draw() {
+  const g = $("cv").getContext("2d"); g.clearRect(0, 0, 640, 640);
+  if (pts.ml && pts.mr) { g.strokeStyle = "rgba(0,194,255,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(...pts.ml);
+    if (pts.mu) g.lineTo(...pts.mu); g.lineTo(...pts.mr); if (pts.md) g.lineTo(...pts.md); g.closePath(); g.stroke(); }
+  if (pts.le && pts.re) { g.strokeStyle = "rgba(255,59,48,.6)"; g.beginPath(); g.moveTo(...pts.le); g.lineTo(...pts.re); g.stroke(); }
+  for (const k of KEYS) { const p = pts[k]; if (!p) continue;
+    g.fillStyle = proposed ? "#ff9500" : COL[k]; g.strokeStyle = "black"; g.lineWidth = 2;
+    g.beginPath(); g.arc(p[0], p[1], 7, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "white"; g.font = "bold 12px sans-serif"; g.fillText(k, p[0] + 9, p[1] - 9); }
+  const n = next();
+  $("pts").innerHTML = KEYS.map(k => `<div class="${k === n ? "cur" : (pts[k] || missing.has(k) ? "done" : "")}">
+    <span>${LABEL[k]}</span><span>${pts[k] ? "✓" : missing.has(k) ? "missing" : ""}</span></div>`).join("");
+}
+function at(e) { const r = $("cv").getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 640 / r.height]; }
+$("cv").onmousedown = e => {
+  const p = at(e);
+  const hit = KEYS.find(k => pts[k] && Math.hypot(pts[k][0] - p[0], pts[k][1] - p[1]) < 10);
+  if (hit) { drag = hit; history.push(JSON.stringify({pts, missing:[...missing]})); return; }
+  const k = next(); if (!k) return;
+  history.push(JSON.stringify({pts, missing:[...missing]})); pts[k] = p; proposed = false; draw();
+};
+$("cv").onmousemove = e => { if (drag) { pts[drag] = at(e); proposed = false; draw(); } };
+window.onmouseup = () => drag = null;
+function undo() { const h = history.pop(); if (!h) return; const s = JSON.parse(h); pts = s.pts; missing = new Set(s.missing); draw(); }
+function markMissing() { const k = next(); if (!k) return; history.push(JSON.stringify({pts, missing:[...missing]})); missing.add(k); draw(); }
+async function save(status) {
+  const it = view[pos]; if (!it) return;
+  const out = {}; for (const k of KEYS) out[k] = pts[k] ? [pts[k][0] / 640, pts[k][1] / 640] : null;
+  await fetch("/api/annot/save", {method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({file:it.file, status, points:out, notes:$("notes").value})});
+  it.status = status; it.points = out;
+  if ($("filter").value !== "all") { view.splice(pos, 1); } else pos++;
+  show(); load();
+}
+$("undo").onclick = undo; $("miss").onclick = markMissing;
+$("clear").onclick = () => { history.push(JSON.stringify({pts, missing:[...missing]})); pts = {}; missing = new Set(); draw(); };
+$("save").onclick = () => { if (!pts.le || !pts.re) { alert("Both eyes are needed (or reject the item)."); return; } save("verified"); };
+$("reject").onclick = () => save("rejected");
+$("skip").onclick = () => { pos = Math.min(pos + 1, view.length - 1); show(); };
+$("prev").onclick = () => { pos = Math.max(pos - 1, 0); show(); };
+$("filter").onchange = applyFilter;
+document.onkeydown = e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "z") undo(); else if (k === "m") markMissing(); else if (k === "enter") $("save").click();
+  else if (k === "r") save("rejected"); else if (k === "s") $("skip").click(); else if (k === "b") $("prev").click();
+};
+load();
+</script>
+</body>
+</html>

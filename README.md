@@ -81,3 +81,19 @@ Generative 3D models produce dead, static statues. AirPen solves this by turning
 npm test
 ```
 All 26 automated unit tests verify gesture tracking, stroke beautification, skeleton extraction, skinning weights, and 3D mesh synthesis.
+
+## You Look Like a Toaster (`toaster/`)
+
+A separate Python 3.11 project in this repository: upload a selfie and get real objects whose accidental faces have
+the same facial configuration. Quick start (no GPU or PyTorch needed):
+
+```bash
+cd toaster
+python -m venv .venv            # then activate it
+pip install -r requirements-app.txt
+python scripts/setup_data.py    # downloads the image data (~490 MB)
+python app/server.py            # http://127.0.0.1:7860
+```
+
+Details, data and licences: [toaster/README.md](toaster/README.md). Its gallery images are **classroom-only**, so keep
+this repository private.

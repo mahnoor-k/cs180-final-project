@@ -6,3 +6,16 @@ backups/
 *.log
 .DS_Store
 Thumbs.db
+
+# --- toaster/ (Python pareidolia demo): data, model caches and outputs are never committed ---
+/data/
+/cache/
+/outputs/
+__pycache__/
+*.py[cod]
+.venv/
+*.npy
+*.npz
+*.pt
+*.pth
+*.task
