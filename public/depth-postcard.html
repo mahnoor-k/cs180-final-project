@@ -1,40 +1,27 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Depth Postcard — bring one photo to life</title>
-  <link rel="stylesheet" href="css/depth-postcard.css">
-  <style>.tool-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.download{flex:initial}.primary:disabled{opacity:.42;cursor:not-allowed}#photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101719}#empty.has-preview{background:#101719bb}</style>
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Depth Postcard</title><link rel="stylesheet" href="css/depth-editor.css"><link rel="icon" href="data:,"></head>
 <body>
-  <header class="topbar"><a class="wordmark" href="/">CS180 <span>VISION LAB</span></a><a class="back" href="/">AirPen project</a></header>
-  <main>
-    <section class="hero"><p class="eyebrow">ONE PHOTO · ONE DEPTH MAP · A TINY WORLD</p><h1>Make a still moment<br><em>move.</em></h1><p class="lede">We estimate the depth in your photo, then let you drift a virtual camera through it.</p></section>
-    <section class="workspace">
-      <aside class="controls">
-        <div class="step"><span>01</span><div><h2>Choose a moment</h2><p>Photos with a clear foreground and background make the strongest postcard.</p></div></div>
-        <label class="upload"><input id="photo-input" type="file" accept="image/*"><span>＋</span><strong>Choose a photo</strong><small>JPG, PNG, or WebP · processed in this browser</small></label>
-        <div class="camera-actions"><button id="open-camera" class="quiet">Use camera</button><button id="capture" class="quiet" disabled>Capture</button></div>
-        <video id="camera-preview" autoplay muted playsinline hidden></video>
-        <button id="create" class="primary" disabled>Reveal the depth <b>↗</b></button>
-        <p id="status" role="status" aria-live="polite">Pick a photo to begin.</p>
-        <div id="tools" hidden>
-          <label class="range-label">PARALLAX STRENGTH <output id="strength-value">6%</output><input id="strength" type="range" min="0" max="16" value="6"></label>
-          <div class="tool-row"><button id="toggle-depth" class="quiet">Inspect depth map</button><button id="invert-depth" class="quiet">Flip near / far</button></div>
-          <button id="reset-view" class="quiet">Center the view</button>
-          <button id="download" class="download">Save postcard PNG <span>↓</span></button>
-          <button id="export-loop" class="download">Export 4-second motion loop <span>↗</span></button>
-        </div>
-        <details><summary>How does it work?</summary><p>A pretrained monocular depth model estimates relative near/far structure from one image. A WebGL shader shifts pixels by their depth as the camera moves. It makes a stylized parallax effect, not a measured 3D reconstruction.</p></details>
-      </aside>
-      <section class="stage-column">
-        <div class="stage-header"><div><p class="eyebrow">DEPTH POSTCARD</p><h2>Your tiny world</h2></div><span id="stage-state">AWAITING PHOTO</span></div>
-        <div class="stage" id="stage"><canvas id="scene" aria-label="Photo with interactive depth parallax"></canvas><img id="photo-preview" alt="Selected photo preview" hidden><div id="empty"><span>◌</span><strong>A window into the moment.</strong><small>After depth estimation, move over the image.</small></div><div id="loading" hidden><div class="loader"></div><strong>Reading the depth…</strong><small>First model load may take a minute.</small></div></div>
-        <div class="stage-footer"><span>MOVE POINTER TO EXPLORE</span><span>BEST WITH A NEAR SUBJECT AND A DISTANT BACKGROUND</span></div>
-      </section>
-    </section>
-    <footer><span>DEPTH POSTCARD · COMPUTER VISION PROJECT</span><span>Model runs in-browser; first download needs an internet connection.</span></footer>
-  </main>
-  <script type="module" src="js/depth-postcard.mjs"></script>
-</body>
-</html>
+<header class="topbar"><div class="brand">Depth Postcard<span>A study in stillness and movement</span></div><nav class="nav"><a href="/">AirPen</a><label class="file-button">Open photo<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label></nav></header>
+<main class="editor">
+<section class="workspace" aria-label="Photo workspace">
+<div class="toolbar"><div class="file-info"><span id="filename">No photo selected</span><span id="dimensions"></span></div><div class="view-tabs" aria-label="Preview mode"><button id="view-motion" aria-pressed="true" disabled>Motion</button><button id="view-original" aria-pressed="false" disabled>Original</button><button id="view-depth" aria-pressed="false" disabled>Depth</button></div></div>
+<div class="stage" id="stage"><canvas id="scene" aria-label="Animated depth postcard" hidden></canvas><img id="photo-preview" alt="Your selected photo" hidden>
+<div id="empty" class="empty"><svg width="50" height="42" viewBox="0 0 50 42" fill="none" aria-hidden="true"><rect x="1" y="1" width="48" height="40" rx="2" stroke="currentColor"/><path d="m2 33 13-15 10 11 8-8 16 16" stroke="currentColor"/><circle cx="35" cy="12" r="4" stroke="currentColor"/></svg><h1>A little room<br>inside a photograph.</h1><p>Open a photo. We’ll estimate its depth and give it a gentle camera move.</p><label class="file-button">Choose a photo<input id="empty-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><div class="drop-note">or drop it here. JPG, PNG, WebP. Up to 35 MB.</div></div>
+<div id="processing" class="processing" hidden><div class="processing-top"><strong id="progress-label">Preparing photo</strong><button id="cancel">Cancel</button></div><progress id="progress" max="100" aria-label="Depth model download"></progress><small id="progress-detail"></small></div></div>
+<div class="transport"><button id="play" disabled aria-label="Play motion">▶</button><input id="timeline" type="range" min="0" max="1000" value="0" disabled aria-label="Motion timeline"><span class="time">LOOP PREVIEW</span></div>
+<div class="workspace-note"><span id="stage-state">Your photo stays on this device</span><span>Move to explore. Click to set focus.</span></div>
+</section>
+<aside class="sidebar" aria-label="Motion controls">
+<section class="section"><h2>Camera movement</h2><label for="motion">Path</label><select id="motion" disabled><option value="drift">Side to side</option><option value="orbit">Small orbit</option><option value="push">Push in</option></select>
+<label class="slider-label" for="strength">Amount<output id="strength-value">1.8%</output></label><input id="strength" type="range" min="0" max="5" step="0.1" value="1.8" disabled>
+<label class="slider-label" for="duration">Loop duration<output id="duration-value">6 s</output></label><input id="duration" type="range" min="3" max="10" value="6" step="1" disabled>
+<div class="secondary-row"><button id="invert-depth" disabled>Reverse depth</button><button id="reset-view" disabled>Reset</button></div>
+<p>Keep the amount low for faces and fine edges. Click the photo to choose a depth that stays steady.</p></section>
+<section class="section"><h2>Photo depth</h2><p id="status" class="status" role="status" aria-live="polite">Open a photo to begin.</p><button id="create" hidden>Retry depth estimation</button><button id="open-camera">Use camera</button><p>The first run downloads a depth model. Later runs use the browser cache.</p></section>
+<section class="export"><h2>Export</h2><button id="export-loop" class="primary" disabled>Export motion loop</button><button id="download" disabled>Save current frame</button><button id="depth-download" disabled>Save depth map</button><p>Motion saves as WebM. Frames and depth maps save as PNG.</p></section>
+<details><summary>About this experiment</summary><p>Depth Anything V2 estimates relative distance from one photo. We shift pixels by depth to simulate a moving camera. This is a 2.5D view, not a complete 3D scene. Hidden surfaces are not reconstructed.</p><p>No photo upload, API key, or generation credits. Processing happens in this browser.</p></details>
+</aside></main>
+<dialog id="camera-dialog" class="camera-dialog"><video id="camera-preview" autoplay muted playsinline></video><div class="dialog-actions"><button id="close-camera">Cancel</button><button id="capture">Take photo</button></div></dialog>
+<script type="module" src="js/depth-editor.mjs"></script>
+</body></html>
