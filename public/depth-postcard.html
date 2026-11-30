@@ -2,26 +2,28 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Depth Postcard</title><link rel="stylesheet" href="css/depth-editor.css"><link rel="icon" href="data:,"></head>
 <body>
-<header class="topbar"><div class="brand">Depth Postcard<span>A study in stillness and movement</span></div><nav class="nav"><a href="/">AirPen</a><label class="file-button">Open photo<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label></nav></header>
+<header class="topbar"><div class="brand">Depth Postcard</div></header>
+<section class="hero"><h1>Make a still moment <em>move.</em></h1><p>Give one photo a little depth and a gentle camera move.</p></section>
 <main class="editor">
-<section class="workspace" aria-label="Photo workspace">
-<div class="toolbar"><div class="file-info"><span id="filename">No photo selected</span><span id="dimensions"></span></div><div class="view-tabs" aria-label="Preview mode"><button id="view-motion" aria-pressed="true" disabled>Motion</button><button id="view-original" aria-pressed="false" disabled>Original</button><button id="view-depth" aria-pressed="false" disabled>Depth</button></div></div>
-<div class="stage" id="stage"><canvas id="scene" aria-label="Animated depth postcard" hidden></canvas><img id="photo-preview" alt="Your selected photo" hidden>
-<div id="empty" class="empty"><svg width="50" height="42" viewBox="0 0 50 42" fill="none" aria-hidden="true"><rect x="1" y="1" width="48" height="40" rx="2" stroke="currentColor"/><path d="m2 33 13-15 10 11 8-8 16 16" stroke="currentColor"/><circle cx="35" cy="12" r="4" stroke="currentColor"/></svg><h1>A little room<br>inside a photograph.</h1><p>Open a photo. We’ll estimate its depth and give it a gentle camera move.</p><label class="file-button">Choose a photo<input id="empty-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><div class="drop-note">or drop it here. JPG, PNG, WebP. Up to 35 MB.</div></div>
-<div id="processing" class="processing" hidden><div class="processing-top"><strong id="progress-label">Preparing photo</strong><button id="cancel">Cancel</button></div><progress id="progress" max="100" aria-label="Depth model download"></progress><small id="progress-detail"></small></div></div>
-<div class="transport"><button id="play" disabled aria-label="Play motion">▶</button><input id="timeline" type="range" min="0" max="1000" value="0" disabled aria-label="Motion timeline"><span class="time">LOOP PREVIEW</span></div>
-<div class="workspace-note"><span id="stage-state">Your photo stays on this device</span><span>Move to explore. Click to set focus.</span></div>
-</section>
-<aside class="sidebar" aria-label="Motion controls">
+<aside class="sidebar" aria-label="Photo and motion controls">
+<section class="section"><h2>Choose a photo</h2><label class="file-button sidebar-upload">Choose a photo<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><button id="open-camera">Use camera</button><p id="status" class="status" role="status" aria-live="polite"></p><button id="create" hidden>Try again</button></section>
 <section class="section"><h2>Camera movement</h2><label for="motion">Path</label><select id="motion" disabled><option value="drift">Side to side</option><option value="orbit">Small orbit</option><option value="push">Push in</option></select>
 <label class="slider-label" for="strength">Amount<output id="strength-value">1.8%</output></label><input id="strength" type="range" min="0" max="5" step="0.1" value="1.8" disabled>
 <label class="slider-label" for="duration">Loop duration<output id="duration-value">6 s</output></label><input id="duration" type="range" min="3" max="10" value="6" step="1" disabled>
-<div class="secondary-row"><button id="invert-depth" disabled>Reverse depth</button><button id="reset-view" disabled>Reset</button></div>
-<p>Keep the amount low for faces and fine edges. Click the photo to choose a depth that stays steady.</p></section>
-<section class="section"><h2>Photo depth</h2><p id="status" class="status" role="status" aria-live="polite">Open a photo to begin.</p><button id="create" hidden>Retry depth estimation</button><button id="open-camera">Use camera</button><p>The first run downloads a depth model. Later runs use the browser cache.</p></section>
-<section class="export"><h2>Export</h2><button id="export-loop" class="primary" disabled>Export motion loop</button><button id="download" disabled>Save current frame</button><button id="depth-download" disabled>Save depth map</button><p>Motion saves as WebM. Frames and depth maps save as PNG.</p></section>
-<details><summary>About this experiment</summary><p>Depth Anything V2 estimates relative distance from one photo. We shift pixels by depth to simulate a moving camera. This is a 2.5D view, not a complete 3D scene. Hidden surfaces are not reconstructed.</p><p>No photo upload, API key, or generation credits. Processing happens in this browser.</p></details>
-</aside></main>
+<div class="secondary-row"><button id="invert-depth" disabled>Reverse depth</button><button id="reset-view" disabled>Reset view</button></div></section>
+<section id="depth-edit-tools" class="section" hidden><h2>Correct depth</h2><div class="depth-brush-modes"><button id="brush-closer" aria-pressed="true">Closer</button><button id="brush-farther" aria-pressed="false">Farther</button></div><label class="slider-label" for="brush-size">Brush size<output id="brush-size-value">60 px</output></label><input id="brush-size" type="range" min="12" max="180" step="2" value="60"><div class="secondary-row"><button id="depth-undo" disabled>Undo stroke</button><button id="depth-reset" disabled>Reset depth</button></div><button id="depth-compare" aria-pressed="false" disabled>Show automatic depth</button><p id="depth-edit-status" aria-live="polite">Paint white to bring an area closer, or dark to move it farther.</p></section>
+<section class="export"><h2>Export</h2><button id="export-loop" class="primary" disabled>Save video</button><button id="download" disabled>Save image</button><button id="depth-download" disabled>Save depth map</button></section>
+</aside>
+
+<section class="workspace" aria-label="Photo workspace">
+<div class="toolbar"><div class="file-info"><span id="filename">No photo selected</span><span id="dimensions"></span></div><div class="view-tabs" aria-label="Preview mode"><button id="view-motion" aria-pressed="true" disabled>Motion</button><button id="view-original" aria-pressed="false" disabled>Original</button><button id="view-depth" aria-pressed="false" disabled>Depth</button></div></div>
+<div class="stage" id="stage"><div id="brush-cursor" aria-hidden="true" hidden></div><canvas id="scene" aria-label="Animated depth postcard" hidden></canvas><img id="photo-preview" alt="Your selected photo" hidden>
+<div id="empty" class="empty"><svg width="50" height="42" viewBox="0 0 50 42" fill="none" aria-hidden="true"><rect x="1" y="1" width="48" height="40" rx="2" stroke="currentColor"/><path d="m2 33 13-15 10 11 8-8 16 16" stroke="currentColor"/><circle cx="35" cy="12" r="4" stroke="currentColor"/></svg><h2>Your photo goes here.</h2><p>Open a photo. We’ll estimate its depth and give it a gentle camera move.</p><label class="file-button">Choose a photo<input id="empty-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><div class="drop-note">or drop it here. JPG, PNG, WebP. Up to 35 MB.</div></div>
+<div id="processing" class="processing" hidden><div class="processing-top"><strong id="progress-label">Preparing photo</strong><button id="cancel">Cancel</button></div><progress id="progress" max="100" aria-label="Depth model download"></progress><small id="progress-detail"></small></div></div>
+<div class="transport"><button id="play" disabled aria-label="Play motion">▶</button><input id="timeline" type="range" min="0" max="1000" value="0" disabled aria-label="Motion timeline"><span class="time">LOOP PREVIEW</span></div>
+<div class="workspace-note"><span id="stage-state"></span><span>Move to explore. Click to set focus.</span></div>
+</section>
+</main>
 <dialog id="camera-dialog" class="camera-dialog"><video id="camera-preview" autoplay muted playsinline></video><div class="dialog-actions"><button id="close-camera">Cancel</button><button id="capture">Take photo</button></div></dialog>
 <script type="module" src="js/depth-editor.mjs"></script>
 </body></html>

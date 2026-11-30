@@ -19,6 +19,10 @@ Open [`http://localhost:8002/depth-postcard.html`](http://localhost:8002/depth-p
 
 The refined demo automatically estimates depth after a photo opens and plays a gentle camera loop. It has Original/Motion/Depth views, focus selection, camera paths, motion amount and duration controls, worker progress/cancellation, and PNG/depth/WebM exports. No API key or photo upload service is used. See [`docs/DEPTH_POSTCARD_RESEARCH.md`](docs/DEPTH_POSTCARD_RESEARCH.md) for the research, design choices and limits.
 
+## Correct a depth map
+
+After a photo finishes processing, select **Depth**. Choose **Closer** or **Farther**, adjust brush size, and drag over the map. Each stroke makes a soft relative depth adjustment; repeated strokes increase the effect. **Undo stroke** (or Ctrl/Cmd+Z) removes the last edit. **Reset depth** restores the model estimate and can itself be undone. **Show automatic depth** compares the untouched estimate with the corrections. Return to **Motion** to see the result. Exports include corrected depth; the original photo and model weights are unchanged. Edits are session-only, so download the depth map before refreshing.
+
 ## Project Structure
 
 ```text

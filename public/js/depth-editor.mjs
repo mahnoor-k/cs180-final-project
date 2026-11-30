@@ -1,3 +1,4 @@
+import {DepthBrush} from './depth-brush.mjs';
 import {fitSize,motionAt,normalizeDepth} from './depth-utils.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene');
 const gl=canvas.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true,antialias:false});
@@ -5,13 +6,16 @@ let worker=null,run=0,timer=null,ready=false,busy=false,recording=false,source=n
 let program,imageTexture,depthTexture,uniforms,frameId;
 let phase=0,lastTime=0,playing=false,view='motion',inverted=false,pointer=[0,0],focus=.5;
 let cameraStream=null;
+let depthBrush=null,brushDirection=1,paintingPointer=null,compareDepth=false;
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error);}
 function controls(){
-  for(const id of ['play','timeline','motion','strength','duration','invert-depth','reset-view','download','depth-download','export-loop','view-motion','view-depth','view-original'])$(id).disabled=!ready||recording;
+  for(const id of ['play','timeline','strength','motion','duration','invert-depth','reset-view','depth-download','download','export-loop','view-motion','view-depth','view-original'])$(id).disabled=!ready||recording;
   $('create').hidden=!source||ready||busy;$('create').disabled=busy||!gl;
   $('photo-input').disabled=recording;$('empty-file').disabled=recording;$('open-camera').disabled=recording;
   $('export-loop').disabled=!ready||recording||!window.MediaRecorder||!canvas.captureStream;
+  editControls();
 }
 function compile(type,text){const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
 function setupGL(){
@@ -62,7 +66,7 @@ function animate(now){
   lastTime=now;if(!recording){render();$('timeline').value=Math.round(phase*1000);}
   frameId=requestAnimationFrame(animate);
 }
-function setView(next){view=next;for(const v of ['motion','depth','original'])$('view-'+v).setAttribute('aria-pressed',String(v===view));render();}
+function setView(next){finishDepthStroke();view=next;editControls();for(const v of ['motion','depth','original'])$('view-'+v).setAttribute('aria-pressed',String(v===view));render();}
 function setPlaying(next){playing=next;$('play').textContent=next?'Ⅱ':'▶';$('play').setAttribute('aria-label',next?'Pause motion':'Play motion');}
 function endProcessing(){clearTimeout(timer);busy=false;$('processing').hidden=true;controls();}
 function resetWorker(){worker?.terminate();worker=null;}
@@ -82,7 +86,7 @@ function workerForRun(){
     }else if(m.type==='error')fail(m.message);
     else if(m.type==='result'){
       try{
-        const normalized=normalizeDepth(m.data,m.channels||1);depthMap={...normalized,width:m.width,height:m.height};
+        const normalized=normalizeDepth(m.data,m.channels||1);depthBrush=new DepthBrush(normalized.data,m.width,m.height);compareDepth=false;depthMap={...normalized,width:m.width,height:m.height};
         const dc=document.createElement('canvas');dc.width=m.width;dc.height=m.height;
         const pixels=new ImageData(m.width,m.height);
         for(let i=0;i<normalized.data.length;i++){pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=normalized.data[i];pixels.data[i*4+3]=255;}
@@ -103,14 +107,14 @@ function fail(message){resetWorker();endProcessing();$('photo-preview').hidden=f
 function processPhoto(){
   if(!sourceBlob||busy||recording)return;
   if(!gl){status('WebGL2 is unavailable. Try Chrome or Edge with hardware acceleration enabled.',true);return;}
-  ready=false;busy=true;const id=++run;setPlaying(false);controls();$('processing').hidden=false;$('stage-state').textContent='Preparing motion';progress('Preparing your photo');
+  finishDepthStroke();ready=false;depthBrush=null;compareDepth=false;busy=true;const id=++run;setPlaying(false);controls();$('processing').hidden=false;$('stage-state').textContent='Preparing motion';progress('Preparing your photo');
   timer=setTimeout(()=>{if(id===run){resetWorker();endProcessing();status('Processing took too long. Check your connection and retry.',true);}},180000);
   try{workerForRun().postMessage({id,blob:sourceBlob});}catch(error){fail(error.message);}
 }
 async function selectPhoto(file){
   if(!file||recording)return;
   if(file.size>35*1024*1024){status('Choose an image under 35 MB.',true);return;}
-  cancel();const id=++run;ready=false;setPlaying(false);controls();status('Opening photo…');
+  finishDepthStroke();cancel();const id=++run;ready=false;depthBrush=null;compareDepth=false;setPlaying(false);controls();status('Opening photo…');
   try{
     const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
     if(id!==run){bitmap.close();return;}
@@ -137,20 +141,77 @@ $('duration').oninput=()=>{$('duration-value').value=$('duration').value+' s';};
 $('motion').onchange=()=>{phase=0;render();};
 $('invert-depth').onclick=()=>{inverted=!inverted;$('invert-depth').textContent=inverted?'Restore depth':'Reverse depth';render();};
 $('reset-view').onclick=()=>{phase=0;pointer=[0,0];focus=.5;inverted=false;$('invert-depth').textContent='Reverse depth';$('strength').value='1.8';$('strength-value').value='1.8%';setView('motion');render();};
+$('depth-download').onclick=()=>depthMap?.canvas.toBlob(blob=>save(blob,'-depth.png'),'image/png');
 function photoPoint(e){const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height),w=canvas.width*scale,h=canvas.height*scale;const x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h;return x>=0&&x<=1&&y>=0&&y<=1?[x,y]:null;}
 canvas.onpointermove=e=>{if(!recording&&view==='motion'){const p=photoPoint(e);if(p)pointer=[(p[0]-.5)*2,-(p[1]-.5)*2];}};
 canvas.onpointerleave=()=>{pointer=[0,0];};
-canvas.onclick=e=>{if(!ready||recording)return;const p=photoPoint(e);if(p){const x=Math.min(depthMap.width-1,Math.floor(p[0]*depthMap.width)),y=Math.min(depthMap.height-1,Math.floor(p[1]*depthMap.height));focus=depthMap.data[y*depthMap.width+x]/255;status('Focus point set. That depth stays steadier as the camera moves.');render();}};
+canvas.onclick=e=>{if(!ready||recording||view==='depth')return;const p=photoPoint(e);if(p){const x=Math.min(depthMap.width-1,Math.floor(p[0]*depthMap.width)),y=Math.min(depthMap.height-1,Math.floor(p[1]*depthMap.height));focus=depthMap.data[y*depthMap.width+x]/255;status('Focus point set. That depth stays steadier as the camera moves.');render();}};
+function editControls(){
+  const visible=ready&&view==='depth';$('depth-edit-tools').hidden=!visible;
+  $('stage').classList.toggle('editing-depth',visible&&!compareDepth&&!recording);
+  $('brush-cursor').hidden=true;
+  for(const id of ['brush-closer','brush-farther','brush-size'])$(id).disabled=!visible||recording||compareDepth;
+  $('depth-undo').disabled=!ready||recording||!depthBrush?.history.length;
+  $('depth-reset').disabled=!ready||recording||!depthBrush?.changed;
+  $('depth-compare').disabled=!ready||recording||!depthBrush?.changed;
+  $('depth-compare').setAttribute('aria-pressed',String(compareDepth));
+  $('depth-compare').textContent=compareDepth?'Return to corrected depth':'Show automatic depth';
+}
+function refreshEditedDepth(){
+  if(!depthBrush||!depthMap?.canvas)return;
+  const data=compareDepth?depthBrush.original:depthBrush.data;
+  depthMap.data=data;
+  const pixels=new ImageData(depthMap.width,depthMap.height);
+  for(let i=0;i<data.length;i++){pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=data[i];pixels.data[i*4+3]=255;}
+  depthMap.canvas.getContext('2d').putImageData(pixels,0,0);
+  if(depthTexture){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,depthTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,depthMap.canvas);}
+  render();
+}
+function finishDepthStroke(cancelled=false){
+  if(paintingPointer===null)return;
+  const id=paintingPointer;paintingPointer=null;
+  if(cancelled)depthBrush?.cancel();else depthBrush?.finish();
+  if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+  refreshEditedDepth();editControls();
+}
+function brushAt(event){
+  const p=photoPoint(event);if(!p)return;
+  const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height),size=Number($('brush-size').value);
+  const rx=size/2/(canvas.width*scale)*depthMap.width,ry=size/2/(canvas.height*scale)*depthMap.height;
+  if(depthBrush.paint(p[0]*(depthMap.width-1),p[1]*(depthMap.height-1),rx,ry))refreshEditedDepth();
+}
+function cursorAt(event){
+  const p=photoPoint(event),cursor=$('brush-cursor');
+  if(!p||!ready||view!=='depth'||recording||compareDepth){cursor.hidden=true;return;}
+  const r=$('stage').getBoundingClientRect(),size=Number($('brush-size').value);cursor.style.left=(event.clientX-r.left)+'px';cursor.style.top=(event.clientY-r.top)+'px';cursor.style.width=cursor.style.height=size+'px';cursor.hidden=false;
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(!ready||recording||view!=='depth'||compareDepth||e.button!==0||paintingPointer!==null||!photoPoint(e))return;
+  e.preventDefault();setPlaying(false);pointer=[0,0];paintingPointer=e.pointerId;canvas.setPointerCapture(e.pointerId);
+  depthBrush.begin(brushDirection*(inverted?-1:1));brushAt(e);cursorAt(e);
+});
+canvas.addEventListener('pointermove',e=>{cursorAt(e);if(e.pointerId===paintingPointer)brushAt(e);});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===paintingPointer)finishDepthStroke();});
+canvas.addEventListener('pointercancel',e=>{if(e.pointerId===paintingPointer)finishDepthStroke(true);});
+canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===paintingPointer)finishDepthStroke();});
+canvas.addEventListener('pointerleave',()=>{$('brush-cursor').hidden=true;});
+for(const [id,direction] of [['brush-closer',1],['brush-farther',-1]])$(id).onclick=()=>{
+  finishDepthStroke();brushDirection=direction;$('brush-closer').setAttribute('aria-pressed',String(direction===1));$('brush-farther').setAttribute('aria-pressed',String(direction===-1));
+};
+$('brush-size').oninput=()=>{$('brush-size-value').value=$('brush-size').value+' px';};
+$('depth-undo').onclick=()=>{finishDepthStroke();depthBrush.undo();compareDepth=false;refreshEditedDepth();editControls();};
+$('depth-reset').onclick=()=>{finishDepthStroke();depthBrush.reset();compareDepth=false;refreshEditedDepth();editControls();};
+$('depth-compare').onclick=()=>{finishDepthStroke();compareDepth=!compareDepth;refreshEditedDepth();editControls();};
+document.addEventListener('keydown',e=>{if(ready&&view==='depth'&&!recording&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();$('depth-undo').click();}});
 function save(blob,suffix){if(!blob)return;const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=filename.replace(/\.[^.]+$/,'')+suffix;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $('download').onclick=()=>{render();canvas.toBlob(blob=>save(blob,'-postcard.png'),'image/png');};
-$('depth-download').onclick=()=>depthMap?.canvas.toBlob(blob=>save(blob,'-depth.png'),'image/png');
 $('export-loop').onclick=()=>{
   if(!ready||recording)return;
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime){status('Video export is unavailable in this browser. Save a frame instead.',true);return;}
-  const previous={phase,view,pointer:[...pointer],playing};recording=true;setPlaying(false);pointer=[0,0];view='motion';controls();render(0);
+  finishDepthStroke();const previous={phase,view,pointer:[...pointer],playing,compareDepth};compareDepth=false;refreshEditedDepth();recording=true;setPlaying(false);pointer=[0,0];view='motion';controls();render(0);
   const stream=canvas.captureStream(30),chunks=[];let recorder;
-  const restore=()=>{recording=false;phase=previous.phase;view=previous.view;pointer=previous.pointer;setPlaying(previous.playing);controls();setView(view);stream.getTracks().forEach(t=>t.stop());};
+  const restore=()=>{recording=false;compareDepth=previous.compareDepth;refreshEditedDepth();phase=previous.phase;view=previous.view;pointer=previous.pointer;setPlaying(previous.playing);controls();setView(view);stream.getTracks().forEach(t=>t.stop());};
   try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8_000_000});}catch(error){restore();status('Export could not start: '+error.message,true);return;}
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   let failed=false;recorder.onerror=()=>{failed=true;restore();status('Video export failed. Save a frame or try again.',true);};
