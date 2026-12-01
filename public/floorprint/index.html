@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f0e5" />
+    <meta name="description" content="Floorprint turns campus maps into room-to-room journeys. Explore a two-building UC Berkeley navigation prototype." />
+    <title>Floorprint — Find your way from room to room</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./atlas.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Floorprint home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>floorprint<span class="brand-dot">.</span></span>
+        </div>
+        <div class="topbar-center"><span class="live-dot"></span> BERKELEY CAMPUS PROTOTYPE</div>
+        <a class="top-link" href="#about">About this map <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main class="workspace">
+        <aside class="control-panel" aria-labelledby="journey-title">
+          <div class="eyebrow">AN INTERACTIVE ARCHITECTURAL ATLAS</div>
+          <h1 id="journey-title">Find the room.<br /><em>Know the way.</em></h1>
+          <p class="intro">Trace a journey from one Berkeley classroom to another, through the right building, floor, and entrance.</p>
+
+          <div class="field-stack">
+            <label class="field-label" for="fromRoom"><span class="field-index">01</span> Starting room</label>
+            <div class="select-wrap"><select id="fromRoom"></select></div>
+            <button id="swapRooms" class="swap-button" type="button" title="Swap rooms" aria-label="Swap starting and destination rooms">⇅</button>
+            <label class="field-label" for="toRoom"><span class="field-index">02</span> Destination</label>
+            <div class="select-wrap"><select id="toRoom"></select></div>
+          </div>
+
+          <fieldset class="mode-field">
+            <legend class="field-label"><span class="field-index">03</span> Travel by</legend>
+            <div class="segmented" role="radiogroup" aria-label="Floor change preference">
+              <label><input type="radio" name="travelMode" value="elevator" checked /><span><span class="mode-symbol" aria-hidden="true">▣</span> Elevator</span></label>
+              <label><input type="radio" name="travelMode" value="stairs" /><span><span class="mode-symbol" aria-hidden="true">⌁</span> Stairs</span></label>
+            </div>
+          </fieldset>
+          <button id="findRoute" class="primary-button" type="button">Show my route <span aria-hidden="true">↗</span></button>
+
+          <div class="route-summary" aria-live="polite">
+            <span class="summary-icon" aria-hidden="true">◌</span>
+            <div><strong id="routeDistance">—</strong><span id="routeSummary">Select rooms to begin</span></div>
+          </div>
+          <div class="panel-note">This is a research prototype. Indoor geometry is schematic; check the linked campus sources before using any route in person.</div>
+        </aside>
+
+        <section class="scene-panel" aria-label="Interactive three-dimensional route view">
+          <div id="scene" class="scene" role="img" aria-label="3D campus and floor map visualization"></div>
+          <div id="sceneError" class="scene-error" hidden>3D view could not start. The route steps and floor map remain available.</div>
+          <div class="scene-vignette" aria-hidden="true"></div>
+          <div class="scene-topline">
+            <div class="view-chip"><span class="chip-spark" aria-hidden="true">✦</span> <span id="viewName">CAMPUS OVERVIEW</span></div>
+            <button id="resetCamera" class="icon-button" type="button" title="Reset camera">Reset view</button>
+          </div>
+          <div class="scene-instruction">Drag to rotate · Scroll to zoom</div>
+          <div class="north-marker" aria-hidden="true">N <span>↑</span></div>
+          <div class="scene-bottom">
+            <div class="stage-detail">
+              <div class="stage-kicker" id="stageKicker">ROUTE PREVIEW</div>
+              <h2 id="stageTitle">A campus that knows its rooms.</h2>
+              <p id="stageDescription">Choose a journey and follow it from the blueprint to the building.</p>
+            </div>
+            <div class="playback">
+              <button id="playRoute" type="button" class="play-button" aria-label="Play route"><span id="playIcon" aria-hidden="true">▶</span><span id="playText">Play route</span></button>
+              <div class="playback-track"><input type="range" id="stageProgress" min="0" max="100" value="0" aria-label="Route stage progress" /><span id="stageCounter">— / —</span></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="steps-panel" aria-labelledby="steps-title">
+          <div class="steps-header"><div class="eyebrow">YOUR JOURNEY</div><h2 id="steps-title">The route</h2><p id="stepsSubtitle">Room by room, floor by floor.</p></div>
+          <div id="routeSteps" class="route-steps" aria-live="polite"></div>
+          <div class="mini-map-card">
+            <div class="mini-map-head"><span id="miniMapTitle">Floor view</span><span class="mini-map-caption">SCHEMATIC</span></div>
+            <div id="miniMap" class="mini-map" aria-label="Schematic floor map"></div>
+          </div>
+        </aside>
+      </main>
+
+      <footer id="about" class="footer">
+        <span>FLOORPRINT / CS180 EXPERIMENT</span>
+        <span>Outdoor geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · Floor references: <a href="https://live.berkeley.mt/assets/tournament-guide.pdf" target="_blank" rel="noreferrer">Berkeley Math Tournament 2026</a> · Access details: <a href="https://odac.berkeley.edu/wayfinding/maps" target="_blank" rel="noreferrer">UC Berkeley ODAC</a></span>
+      </footer>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

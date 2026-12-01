@@ -2,6 +2,10 @@
 
 Interactive webcam air painting with real-time hand tracking, stroke anomaly regularization, on-device 3D object synthesis, and **real-time 3D air-puppeteering**.
 
+## Floorprint: Berkeley room-to-room atlas
+
+This branch also includes [Floorprint](floorprint/README.md), a standalone 3D architectural atlas for navigating selected rooms in Dwinelle and Wheeler. Run `npm start` and open [http://127.0.0.1:8002/floorprint/](http://127.0.0.1:8002/floorprint/). It needs no API key. The public floor references are manually turned into schematic models; the outdoor paths come from OpenStreetMap.
+
 ## Quick Start
 
 Requires **Node.js 22** or newer. No third-party `npm install` packages are needed (built entirely on standard Node.js APIs and modern browser WebGL standards).

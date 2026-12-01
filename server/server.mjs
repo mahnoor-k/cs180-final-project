@@ -95,7 +95,7 @@ export function createApp({key='',keyProvider=()=>key,lora='',fetcher=fetch,root
         return send(200,{id:match[1],status:job.error?'FAILED':'COMPLETED',...(job.error?{error:job.error}:{asset:`/api/jobs/${match[1]}/asset`})});
       }
       if(req.method!=='GET')return send(405,{error:'Method not allowed.'});
-      let pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+      let pathname = url.pathname === '/' ? '/index.html' : ['/floorprint', '/floorprint/'].includes(url.pathname) ? '/floorprint/index.html' : url.pathname;
       const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
       let targetPath = path.join(root, safePath);
       let rel = path.relative(root, targetPath);
