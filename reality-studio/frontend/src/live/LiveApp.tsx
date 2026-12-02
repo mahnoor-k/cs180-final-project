@@ -47,7 +47,6 @@ export default function LiveApp() {
   const [text, setText] = useState('')
   const [hint, setHint] = useState(0)
 
-  useEffect(() => { void session.start() }, [])
   useEffect(() => {
     const t = setInterval(() => setHint((h) => (h + 1) % EXAMPLES.length), 3200)
     return () => clearInterval(t)
@@ -69,6 +68,15 @@ export default function LiveApp() {
       <Video stream={s.local} mirrored onVideo={(video) => { localVideo.current = video }} />
       <Video stream={s.remote} mirrored />
       <AirPenOverlay localVideo={localVideo} />
+      {!s.local && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/45 px-6 text-center">
+          <div className="max-w-sm rounded-2xl border border-white/10 bg-black/65 p-6 backdrop-blur-xl">
+            <div className="text-lg font-semibold text-white">Start Reality camera</div>
+            <p className="mt-2 text-sm text-ink-300">Allow camera access to start the live view and place AirPen objects.</p>
+            <button onClick={() => void session.retryCamera()} className="mt-4 rounded-full bg-aurum px-5 py-2.5 text-sm font-semibold text-black hover:brightness-110">Enable camera</button>
+          </div>
+        </div>
+      )}
       {pending && (
         <div className="pointer-events-none absolute inset-0 animate-fade-in bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(180,140,255,0.18))]" />
       )}
