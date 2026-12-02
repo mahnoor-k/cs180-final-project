@@ -1,0 +1,397 @@
+[
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/0-0-0-0.laz",
+    "sha256": "de09ca17386e97324d0ede1d0d2bbb4085eba236b1c0fc6b5d808047256e2309",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/1-0-1-1.laz",
+    "sha256": "16e892111a3b328436931ad4fd40e5cbdb3405e028e0345f23563296f87171f4",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/2-0-3-2.laz",
+    "sha256": "d9a1a908fc79c923b68420346a8468fe6752483b3829af6c4f05983a62ee0786",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/2-1-3-2.laz",
+    "sha256": "1d0b2a4c22e808693a3b6caa73904c6833426d7a6b02191bd0e136ca0c6ae010",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/3-1-7-4.laz",
+    "sha256": "338ffc1e3ebcda13039c9036e58de785a78ed30756074dc9e6ae90e27114d86e",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/3-2-7-4.laz",
+    "sha256": "e956fbe121ce6fbdec68264a181ce687e217533b20f4ad0e07d4721ee100b6d5",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/4-3-15-8.laz",
+    "sha256": "dd797e60494d2a102bb6dbb0ef2a61ff5896e5bf5745acfdaee90b8089f6c5cc",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/4-4-15-8.laz",
+    "sha256": "26123ad51044ee637369c2b2fd8cc9dbc09e70f143bcca164d98d107bd0b0bbf",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/5-8-31-16.laz",
+    "sha256": "d179287b5a8d8a7e661a37054a8c0eadf390f906b93e89ffea226f59ed23f65d",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/6-16-62-33.laz",
+    "sha256": "8f9636b0e4b5df710454d6cfd2c81497ab3c147bf1b0b44d828219c102043568",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept-data/6-16-63-33.laz",
+    "sha256": "e94b1dd160a31720f934b10bb784bc933cd78950677474c834dc95207bc35f88",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/0-0-0-0.laz",
+    "sha256": "b2844bd9fda3f72a3331d91c3807d30326fc83a1e6431261cefb76caca28a0e6",
+    "local_samples": 6
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/1-0-1-0.laz",
+    "sha256": "d2a91c03bf543f6f0defa943303308fd3ae84307449fecbb668446d1fc332bb9",
+    "local_samples": 32
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/2-0-2-1.laz",
+    "sha256": "c60bd88be00ac69523c4f8bdfe6df28f22df8303156cf6c3b36e43a9e9ea6d4d",
+    "local_samples": 104
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/3-0-5-3.laz",
+    "sha256": "229b3d531c6e4d63f4bcd206301e20aaec9a7a4ce2d14734be27d05235ec879d",
+    "local_samples": 464
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/3-1-5-3.laz",
+    "sha256": "661e3257b16184dbc2501e6c6b460924ddb3a0a793af085ce469933e7432f109",
+    "local_samples": 160
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/4-1-11-7.laz",
+    "sha256": "3c6ff63eedece89c5435747c6c4b1dfe4d987c68da98e5724fdc2f0686db6461",
+    "local_samples": 1885
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/4-2-11-7.laz",
+    "sha256": "da63ff508328b733c59def896d0ec62d586aeb67422fa8a742dc878c8ae9b9c5",
+    "local_samples": 771
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/5-3-23-15.laz",
+    "sha256": "992e0268e1ddd2bbfaec89f851c848f17b4685cfee23cb399d6527e0307e23b2",
+    "local_samples": 8553
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/5-4-23-15.laz",
+    "sha256": "8404c67598f69c3203debe1355401c8bb0a0f24b7c5f36bb80617798029489e8",
+    "local_samples": 3779
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/6-7-46-31.laz",
+    "sha256": "ff094db44361fd3a1a39570646265844f781679907b1d0d69c273b3d78fba0c1",
+    "local_samples": 20538
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/6-7-47-31.laz",
+    "sha256": "ab612db2b6b4071869cfb289dffeb16cf50a2eb440d2b7e211b8004d9636f941",
+    "local_samples": 19344
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/6-8-46-31.laz",
+    "sha256": "97722c6bdf3bde437c12b9fad2c1f0c85b2ffdef6c33c4143cdf31f4d83d41f5",
+    "local_samples": 8411
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/6-8-47-31.laz",
+    "sha256": "3b75e3436edf620f1f192ee8807bfd758bffa633e859a43dcf163cb50aa4a7a3",
+    "local_samples": 9559
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-14-92-62.laz",
+    "sha256": "c7fa37a5a3de65be5eb335a7caaab708e5bf678201eda6b3292d60ac48617e5a",
+    "local_samples": 3688
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-14-93-62.laz",
+    "sha256": "541b0ffbe2841a32a2f6d008a9117a8d62a577f4a8b6f73d51b33861266ec8d0",
+    "local_samples": 46990
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-14-94-62.laz",
+    "sha256": "68bf5b651c2781e59866a8d38de9ac57cf9c6bede259e9d38c9aa2b4b5d36732",
+    "local_samples": 38483
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-14-95-62.laz",
+    "sha256": "4af15a6b4ee1679de8d594065155c3510d675d62145f66ef51a489077ef208e7",
+    "local_samples": 556
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-15-92-62.laz",
+    "sha256": "85ab2f9c9fabb67383ccecbe6adc3849359df0d68de488cdbb95547b1c22e242",
+    "local_samples": 4093
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-15-93-62.laz",
+    "sha256": "d1a4b830c67dfc32e4a61c027011f0517ab8ba620b2257202fd3066463345017",
+    "local_samples": 45340
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-15-94-62.laz",
+    "sha256": "998f9fd3547b3e7c73842846ae97121ad7c5cb345b73541acc4d1e0ba37e7d4a",
+    "local_samples": 53613
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-15-95-62.laz",
+    "sha256": "0a002f6c701048506b6ffe81bbc7d0083b52d723c861a0f2937420dabba2e9cd",
+    "local_samples": 672
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-16-92-62.laz",
+    "sha256": "5978017737257c2da604682cc07f9bd41288bffab803f7219f1ef077319ebab7",
+    "local_samples": 4103
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-16-93-62.laz",
+    "sha256": "b9bb4f68b2d4f9a45940d8fc2dd37fd62573f4b9d96bd55ed0d2e1ae92e8170f",
+    "local_samples": 34456
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-16-94-62.laz",
+    "sha256": "0692fbdd8e8ee41e5da040a00c65209516e0db91b7e046362502b237f6984f86",
+    "local_samples": 44169
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/7-16-95-62.laz",
+    "sha256": "7e75d2d09281f3ff16c3560e187b5853764fe6a8f9a691b5194dc8754c297015",
+    "local_samples": 616
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-185-124.laz",
+    "sha256": "8afbf5efbdc06580f0e1088c822bc4c77983f76a8c55d4ffd3de748c3c30ee0d",
+    "local_samples": 6792
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-186-124.laz",
+    "sha256": "075baa01368accf34a492322f1cebd316e9688deaf33d45e5f5adf7e5558c2d9",
+    "local_samples": 30287
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-187-124.laz",
+    "sha256": "becebc1cf01a20ea9d7c423a4a0a1d656e60e6ebc4bbc4c352fed5bd37fc497b",
+    "local_samples": 46350
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-188-124.laz",
+    "sha256": "c42fed22594ff070ab0f7965a7cd56d675a956a08e5e7fc9966e9873f06ee998",
+    "local_samples": 36467
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-189-124.laz",
+    "sha256": "adc3616ebe29c1538fc01d7078c7668bcbadaa95542e334361c8371bade2d32e",
+    "local_samples": 37324
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-28-190-124.laz",
+    "sha256": "e19a1cd53871373de63dba41b808474fa6f2cb5d4aef8e91f69a02e9190c19a0",
+    "local_samples": 1248
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-185-124.laz",
+    "sha256": "2e1fe20a8cabcefa20b43f6a48a5660f682468bf62f86f85f76fd658e5bd1499",
+    "local_samples": 8938
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-186-124.laz",
+    "sha256": "a37ed45635fed4169393a9eb67e7084421713b6187f6877e0b7847a158dfff61",
+    "local_samples": 27317
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-187-124.laz",
+    "sha256": "755dc873d0317a2f9bb57bcd30d3c8c5e4c0f25c31588bf619e2d1c4f1cf6889",
+    "local_samples": 77400
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-188-124.laz",
+    "sha256": "e168cbf7314c7f0ac1e8087bab90dd91ac263ef2957d0fb40359ec76f208ffc1",
+    "local_samples": 46833
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-189-124.laz",
+    "sha256": "12621b27d3c8f0b644e95f8ae806144f401ce91012d474f3007609c04b7df68b",
+    "local_samples": 47870
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-29-190-124.laz",
+    "sha256": "264fcafb3f928b11e0990d8e008994e893e1d45dfe8bbd3ad8d73ca786ddd56a",
+    "local_samples": 1423
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-185-124.laz",
+    "sha256": "16f259abb3f44076de8f4d0763e598cb1b37b628223a2e0c6d0a44341201d906",
+    "local_samples": 8151
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-186-124.laz",
+    "sha256": "24d79f2c19595e9075a3568a15797a0415d5ff3f2716a4f0e2657c0f5db7d2a3",
+    "local_samples": 40237
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-187-124.laz",
+    "sha256": "f4964db546ff37bdd1daaa84d403701f3951f7b56320c08c7ad3b8884df0650b",
+    "local_samples": 53200
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-188-124.laz",
+    "sha256": "8539e8da4e03201eeb4b42e975a614aac3a29ba8ca429947a7bb1bd840400d18",
+    "local_samples": 59140
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-189-124.laz",
+    "sha256": "3d4230460277c7f14ae33f5fe904c6c16a135cef067fe0c2f8b13222c1fc2518",
+    "local_samples": 55924
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-30-190-124.laz",
+    "sha256": "d434ac8b3629933637c187db6c329a3e6715ad95757cca95b08b1e3f43e69be1",
+    "local_samples": 1463
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-185-124.laz",
+    "sha256": "1f6c92c67c34ccb8b268014f30e8da9505e712d78d845f6d60bf3b2688f9b429",
+    "local_samples": 8854
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-186-124.laz",
+    "sha256": "23fc4350ba9151f5b6a2727126b9b42ccd2b99b6503461904001a130e8d596a2",
+    "local_samples": 44574
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-187-124.laz",
+    "sha256": "bad31345c817da4a078e2a8f650f7508b8df7014010874457b89e73a6316ca69",
+    "local_samples": 65656
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-188-124.laz",
+    "sha256": "c65e71a548bd0269e5aac56560ec75178e9b7c61ef7804c9713925d58bda635d",
+    "local_samples": 48382
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-188-125.laz",
+    "sha256": "605164476d913bcf43f5f23815eeb604eedf6925b114b7213b5ab1882b84cf21",
+    "local_samples": 21057
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-189-124.laz",
+    "sha256": "2e5396b777bbf539e5130a4b27beceef0bb88bb048e7e55a503e95cd55a13669",
+    "local_samples": 52216
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-190-124.laz",
+    "sha256": "715392e50b5a33783825ab41cd7158ddf458ff4dba33c7f3d6bdcdd1bb29526e",
+    "local_samples": 1573
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-31-190-125.laz",
+    "sha256": "bdc586c9d70b2577a2bf7cb9cf417071edc253e1b6bdbab4bc4f9351139c94b6",
+    "local_samples": 0
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-185-124.laz",
+    "sha256": "fe83b545250291c0d8e009afe7d8103f3b4e010fee902250865490d5295683de",
+    "local_samples": 11647
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-186-124.laz",
+    "sha256": "e0e7e9df3aa37d1b3b7696fed0769801affbe03043534b6b850a33960a7acbcc",
+    "local_samples": 44989
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-187-124.laz",
+    "sha256": "d7edd600c54bb128e8a6a45c5b8f499ac8c168e4f072b157433030b8e5d048c8",
+    "local_samples": 51154
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-188-124.laz",
+    "sha256": "963354efc3a04c2a547b04e90d065fd40faeb4e92b62d3c480cb5b453297b8c0",
+    "local_samples": 59192
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-188-125.laz",
+    "sha256": "c8d5e904c6ee975862a5545a651d21fd7b2ea6be0efe296201925ef8c6f75f71",
+    "local_samples": 28680
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-189-124.laz",
+    "sha256": "9d4b2ce9e162db9efa9f25d8b56dc30bd7e48a79c2c1a83749d2f4c616617bf9",
+    "local_samples": 39945
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-189-125.laz",
+    "sha256": "c026de7b5797cccdb331b7874cc20c20caf3a3f4d90ef6b3fde7eeab9b8e9bef",
+    "local_samples": 36444
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-190-124.laz",
+    "sha256": "dfe2f06b3b3490c5bce88ad92b1325342490905ffdab60216a224d012663d7cc",
+    "local_samples": 8972
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-32-190-125.laz",
+    "sha256": "688482f08658505dce5ab56ef8961d1089761f2b0f8e92ae40afb2592002936a",
+    "local_samples": 996
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-185-124.laz",
+    "sha256": "b355841742e2216860221a0ace30f85b395d36bf6aa63dc3cd6a84f11fc0c597",
+    "local_samples": 6186
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-186-124.laz",
+    "sha256": "e0d6cb1ab594866c91f90ab8e22c59f6b54f7265ae9a05fff61b6bf38befded8",
+    "local_samples": 27217
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-187-124.laz",
+    "sha256": "2b9cc38d72beba0cec5f984d34b12b4e86592a782e004ec73db5884141aed2f5",
+    "local_samples": 29117
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-188-124.laz",
+    "sha256": "b85c71c9c7b031a026c3f9efa53a042f7ecab448e95e9caeacd83963930f4bfe",
+    "local_samples": 37760
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-188-125.laz",
+    "sha256": "e3604904167d9e7d51234beb91fc7126f5a9b898268bedc7189b790e1bad205c",
+    "local_samples": 4860
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-189-124.laz",
+    "sha256": "e82f0fb79b7f690d58c94529598c6d20ace809fcb6ce61f2e01d95d0da661a94",
+    "local_samples": 3840
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-189-125.laz",
+    "sha256": "e6b91ae84d8ad223831a8345eea129d18180ec5ba39e6159a2e4d1f92894804a",
+    "local_samples": 39941
+  },
+  {
+    "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept-data/8-33-190-125.laz",
+    "sha256": "14ba33b5159754ea664b352c30456761cb7e414beeaf6e7c7e529b3f5f6e38ef",
+    "local_samples": 1114
+  }
+]

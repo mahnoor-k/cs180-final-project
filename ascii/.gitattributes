@@ -1,0 +1,10 @@
+*.glyphs binary
+*.bin binary
+*.exe binary
+*.ttf binary
+*.npz binary
+*.gz binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.ico binary
