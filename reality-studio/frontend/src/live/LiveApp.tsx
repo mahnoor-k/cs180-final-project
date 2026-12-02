@@ -73,12 +73,12 @@ export default function LiveApp() {
       {(!s.local || cameraPlaybackError) && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/45 px-6 text-center">
           <div className="max-w-sm rounded-2xl border border-white/10 bg-black/65 p-6 backdrop-blur-xl">
-            <div className="text-lg font-semibold text-white">{cameraPlaybackError ? 'Camera preview stopped' : 'Start Reality camera'}</div>
-            <p className="mt-2 text-sm text-ink-300">{cameraPlaybackError || 'Allow camera access to start the live view and place AirPen objects.'}</p>
+            <div className="text-lg font-semibold text-white">{cameraPlaybackError ? 'Camera preview stopped' : s.error?.startsWith('Camera unavailable:') ? 'Camera unavailable' : 'Start Reality camera'}</div>
+            <p className="mt-2 text-sm text-ink-300">{cameraPlaybackError || (s.error?.startsWith('Camera unavailable:') ? s.error.replace('Camera unavailable: ', '') : 'Allow camera access to start the live view and place AirPen objects.')}</p>
             <button onClick={() => {
               if (localVideo.current && s.local) void localVideo.current.play().catch((error: Error) => setCameraPlaybackError(error.message))
               else void session.retryCamera()
-            }} className="mt-4 rounded-full bg-aurum px-5 py-2.5 text-sm font-semibold text-black hover:brightness-110">{s.local ? 'Resume camera preview' : 'Enable camera'}</button>
+            }} className="mt-4 rounded-full bg-aurum px-5 py-2.5 text-sm font-semibold text-black hover:brightness-110">{s.local ? 'Resume camera preview' : s.error ? 'Retry camera' : 'Enable camera'}</button>
           </div>
         </div>
       )}

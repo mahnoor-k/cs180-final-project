@@ -108,8 +108,15 @@ class LiveSession {
       setInterval(() => { if (this.openedAt) set({ seconds: this.billed + (performance.now() - this.openedAt) / 1000 }) }, 500)
     }
     try {
+      const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === 'videoinput')
+      if (!cameras.length) throw new Error('No computer or USB camera is detected. Connect or enable a webcam; phone cameras are not used.')
+      const namedCameras = cameras.filter((device) => device.label.trim())
+      if (!namedCameras.length) throw new Error('Chrome is hiding camera names. Allow localhost camera access in Chrome site settings and reload; phone cameras will not be used.')
+      const computerCameras = namedCameras.filter((device) => !/(iphone|ipad|continuity|phone)/i.test(device.label))
+      if (!computerCameras.length) throw new Error('Only a phone Continuity camera is detected. It was not opened. Connect or enable a Mac or USB webcam.')
+      const preferred = computerCameras.find((device) => /(facetime|built.?in|mac|usb|webcam)/i.test(device.label)) ?? computerCameras[0]
       const local = await navigator.mediaDevices.getUserMedia({
-        audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
+        audio: false, video: { deviceId: { exact: preferred.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
       })
       // SANA crashes on a mid-chunk resolution change; "detail" makes the browser drop frame rate instead
       local.getVideoTracks()[0].contentHint = 'detail'
