@@ -12,6 +12,7 @@ import { SanaStreamingModel } from '@reactor-models/sana-streaming/core'
 import { XmaxX21Model } from '@reactor-models/xmax-x2-1/core'
 import { create } from 'zustand'
 import { airdraw, boundsOf, drawCommand, isDrawCommand, paintSketch, useDraw, type Box, type Pose, type Pt } from './airdraw'
+import { locate } from './locate'
 
 export type Phase = 'starting' | 'camera' | 'connecting' | 'live' | 'error'
 export interface Turn { id: number; said: string; reply: string; source?: string; ignored?: boolean; sketch?: boolean }
@@ -26,6 +27,8 @@ export interface Edit {
   hand?: 'left' | 'right'
   /** being carried in a pinch: left out of the prompt */
   hidden?: boolean
+  /** a drawn creature or vehicle: the app moves it around the frame */
+  motion?: 'fly' | 'swim' | 'walk'
 }
 interface CommandResult { ignore: boolean; edits: Edit[]; prompt: string; reply: string; source?: string; use_drawing?: boolean }
 
@@ -61,6 +64,13 @@ export const useLive = create<LiveState>(() => ({
 const set = useLive.setState
 const get = useLive.getState
 const IDLE_CLOSE_MS = 60_000
+/** how often a drawn creature takes a step, and how far (percent of the frame width) */
+const WANDER_MS = 2500
+const WANDER_STEP = 10
+/** X2.1 drag points are sent at the camera's frame rate */
+const POINTER_MS = 1000 / 24
+/** each step is a quick dart and a release: X2.1 barely follows a slow drag */
+const GLIDE_MS = 800
 const GPU_WAIT_MS = 90_000
 /** Chunks between re-grounds on the camera (~1 s each). Override in dev with localStorage.rsAnchor. */
 const anchorChunks = () => Math.max(0, Number(localStorage.getItem('rsAnchor') ?? 3) || 0)
@@ -87,6 +97,15 @@ class LiveSession {
   private model: LiveModel | null = null
   private opening: Promise<LiveModel | null> | null = null
   private generating = false
+  /** edits the running X2.1 generation was started or last prompted with */
+  private rendered: { id?: string; text: string }[] = []
+  /** each wandering creature's direction of travel (radians, raw-camera frame) */
+  private heading = new Map<string, number>()
+  private wanderTurn = 0
+  /** each creature's current step, as a drag from one box centre to the next (percent, raw-camera frame) */
+  private glides = new Map<string, { from: [number, number]; to: [number, number]; t0: number }>()
+  /** drag points of the last 4 pointer ticks, oldest first */
+  private trail: { x: number; y: number }[][] = []
   private queue: Promise<void> = Promise.resolve()
   private rec: Recognition | null = null
   private wantMic = true
@@ -113,6 +132,8 @@ class LiveSession {
       else if (get().edits.length) void this.apply()
     })
     window.addEventListener('pagehide', () => void this.close())
+    setInterval(() => this.wander(), WANDER_MS)
+    setInterval(() => this.steer(), POINTER_MS)
     setInterval(() => { if (this.openedAt) set({ seconds: this.billed + (performance.now() - this.openedAt) / 1000 }) }, 500)
     try {
       const camera = await navigator.mediaDevices.getUserMedia({
@@ -263,7 +284,8 @@ class LiveSession {
   // ------------------------------------------------------------------ moving drawn objects
 
   /** Grab / put down / hold / throw away a drawn object. The edit text comes from a template, so no LLM wait. */
-  private place(req: { id: string; box?: Box; pose?: Pose; hand?: 'left' | 'right'; hidden?: boolean; remove?: boolean }) {
+  private place(req: { id: string; box?: Box; pose?: Pose; hand?: 'left' | 'right'; hidden?: boolean; remove?: boolean;
+    heading?: 'left' | 'right'; wander?: boolean }) {
     this.warm()
     this.queue = this.queue.then(async () => {
       const r = await fetch('/api/live/place', {
@@ -271,6 +293,63 @@ class LiveSession {
       }).then((x) => x.json()).catch(() => null)
       if (r?.changed) await this.setEdits(r.edits, r.prompt)
     }).catch((e) => set({ error: String(e) }))
+  }
+
+  /** A drawn creature takes one step: a smooth random walk that turns back at the frame edges. Fish keep mostly
+   *  level and walkers stay on the bottom edge. X2.1 animates wings and legs itself; the app only says where to be
+   *  and which way it faces. One creature per tick keeps prompt changes few and small. */
+  private wander() {
+    const s = get()
+    if (s.phase !== 'live' || s.busy) return
+    const movers = s.edits.filter((e) => e.motion && e.id && e.box && !e.hidden && (e.pose ?? 'placed') === 'placed'
+      && !airdraw.isBusy(e.id))
+    if (!movers.length) return
+    const e = movers[this.wanderTurn++ % movers.length]
+    const b = e.box!, id = e.id!
+    const w = b.right - b.left, h = b.bottom - b.top
+    // start from where X2.1 really drew it; a drag started on empty wall pulls a second one out of thin air
+    const seen = s.local && s.remote ? locate(s.local, s.remote, [(b.left + b.right) / 2, (b.top + b.bottom) / 2]) : null
+    let a = (this.heading.get(id) ?? (Math.random() < 0.5 ? 0 : Math.PI)) + (Math.random() - 0.5) * 1.1
+    if (e.motion === 'walk') a = Math.cos(a) >= 0 ? 0 : Math.PI
+    if (e.motion === 'swim') a = Math.atan2(Math.sin(a) * 0.35, Math.cos(a))
+    const from: [number, number] = seen ? [seen.x, seen.y] : [(b.left + b.right) / 2, (b.top + b.bottom) / 2]
+    let cx = from[0] + Math.cos(a) * WANDER_STEP
+    let cy = e.motion === 'walk' ? 97 - h / 2 : from[1] + Math.sin(a) * WANDER_STEP * (16 / 9)
+    const [x0, x1, y0, y1] = [w / 2 + 2, 98 - w / 2, h / 2 + 4, Math.max(h / 2 + 4, 80 - h / 2)]
+    if (cx < x0 || cx > x1) { a = Math.PI - a; cx = Math.min(x1, Math.max(x0, cx)) }
+    if (e.motion !== 'walk' && (cy < y0 || cy > y1)) { a = -a; cy = Math.min(y1, Math.max(y0, cy)) }
+    this.heading.set(id, a)
+    const box = { left: Math.round(cx - w / 2), right: Math.round(cx + w / 2), top: Math.round(cy - h / 2), bottom: Math.round(cy + h / 2) }
+    airdraw.shiftShape(id, (box.left - b.left) / 100, (box.top - b.top) / 100)
+    const centre = (x: Box): [number, number] => [(x.left + x.right) / 2, (x.top + x.bottom) / 2]
+    if (seen) this.glides.set(id, { from, to: centre(box), t0: performance.now() })
+    else this.glides.delete(id)
+    this.place({ id, box, heading: Math.cos(a) < 0 ? 'left' : 'right', wander: true })
+  }
+
+  /** Text alone moves a creature in jumps that X2.1's own carryover mostly ignores. Its drag channel does it
+   *  properly: every frame the app sends the last 4 positions of a point gliding along each step, and the model
+   *  drags whatever sits under the point along with it. */
+  private steer() {
+    const m = this.model
+    if (!(m instanceof XmaxX21Model) || !this.generating) return
+    const now = performance.now()
+    const pts: { x: number; y: number }[] = []
+    for (const [id, g] of this.glides) {
+      const e = get().edits.find((x) => x.id === id)
+      if (!e?.motion || e.hidden || (e.pose ?? 'placed') !== 'placed' || airdraw.isBusy(id)) { this.glides.delete(id); continue }
+      if (now - g.t0 > GLIDE_MS + 200) { this.glides.delete(id); continue }
+      const k = Math.min(1, (now - g.t0) / GLIDE_MS)
+      const at = (i: 0 | 1) => Math.min(1, Math.max(0, (g.from[i] + (g.to[i] - g.from[i]) * k) / 100))
+      pts.push({ x: at(0), y: at(1) })
+    }
+    if (!pts.length) {
+      if (this.trail.length) { this.trail = []; void m.setPointers({ frames: [[], [], [], []] }) }
+      return
+    }
+    this.trail = [...this.trail, pts].slice(-4)
+    while (this.trail.length < 4) this.trail.unshift(pts)
+    void m.setPointers({ frames: this.trail })
   }
 
   /** After a drop, ask Claude whether it landed on the person (a crown dropped on your head is now worn). */
@@ -384,6 +463,17 @@ class LiveSession {
     const m = await this.open()
     if (!m || m !== this.model) return
     if (get().prompt !== prompt) return // a newer command already superseded this one
+    // X2.1 keeps its own recent output as context, so an object dropped from the prompt (moved, thrown, rewritten)
+    // lingers as a ghost next to its new self. Anything leaving the prompt starts a fresh run; additions don't.
+    // A wandering creature's small steps are the exception: there the carryover is what makes it glide.
+    const shown = edits.filter((e) => !e.hidden)
+    const kept = (r: { id?: string; text: string }) => shown.some((e) => e.text === r.text
+      || (!!r.id && e.id === r.id && !!e.motion && (e.pose ?? 'placed') === 'placed'))
+    if (m instanceof XmaxX21Model && this.generating && !this.rendered.every(kept)) {
+      await m.reset()
+      this.generating = false
+    }
+    this.rendered = shown.map((e) => ({ id: e.id, text: e.text }))
     await m.setPrompt({ prompt })
     if (!this.generating) {
       this.generating = true

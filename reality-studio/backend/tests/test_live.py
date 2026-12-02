@@ -52,10 +52,33 @@ def test_hidden_objects_are_left_out_of_the_prompt():
 def test_place_moves_and_holds_without_an_llm():
     moved = asyncio.run(place({"edits": [HEART], "id": "d1", "box": {"left": 60, "right": 80, "top": 70, "bottom": 95}}))
     e = moved["edits"][0]
-    assert e["box"]["left"] == 60 and "bottom edge" in e["text"] and e["text"].startswith("Add a glossy red heart")
+    assert e["box"]["left"] == 60 and "bottom edge" in e["text"] and e["text"].startswith("Add a single glossy red heart")
     held = asyncio.run(place({"edits": [HEART], "id": "d1", "pose": "held", "hand": "right"}))
     assert "person's right hand" in held["edits"][0]["text"] and held["edits"][0]["pose"] == "held"
 
 
+def test_new_floating_object_gets_one_templated_place():
+    new = [{"label": "Star", "text": "Add a gold star in the center, filling the middle-right.", "what": "a gold star",
+            "floating": True}]
+    out = _carry([], new, {"left": 70, "right": 90, "top": 10, "bottom": 30}, "d3")
+    t = out[0]["text"]
+    assert t.startswith("Add a single gold star") and "upper-right" in t and "center" not in t and "floating" not in out[0]
+
+
 def test_place_text_names_the_region():
     assert "upper-left" in place_text("a star", {"left": 5, "right": 20, "top": 5, "bottom": 20}, "placed")
+
+
+def test_a_drawn_creature_moves_with_its_heading():
+    bird = dict(HEART, what="a small bluebird with its wings beating", motion="fly")
+    r = asyncio.run(place({"edits": [bird], "id": "d1", "box": {"left": 5, "right": 20, "top": 5, "bottom": 25},
+                           "heading": "left", "wander": True}))
+    t = r["edits"][0]["text"]
+    assert r["changed"] and "flying toward the left in the upper-left" in t and r["edits"][0]["motion"] == "fly"
+
+
+def test_a_wander_step_never_undoes_a_grab():
+    bird = dict(HEART, motion="fly", hidden=True)
+    r = asyncio.run(place({"edits": [bird], "id": "d1", "box": {"left": 5, "right": 20, "top": 5, "bottom": 25},
+                           "wander": True}))
+    assert not r["changed"] and r["edits"][0]["hidden"]

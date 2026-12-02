@@ -57,15 +57,41 @@ instruction that can be changed mid-stream.
   * `/api/live/warm` opens the Claude connection on page load, so the first spoken command takes about 1 s
     instead of a cold start of about 12 s.
 * **Air drawing** (`airdraw.ts`). Ink is drawn on a screen overlay only; Reactor receives the raw camera.
-  * In draw mode, MediaPipe HandLandmarker tracks one hand. The pen is the midpoint of the thumb and index tips,
-    smoothed with a One Euro filter. Pinch is the ratio of thumb–index distance to palm size, with hysteresis
-    (down below 0.28, up above 0.42); strokes under 3 points are dropped.
+  * In draw mode, MediaPipe HandLandmarker tracks up to two hands. Pinching draws. The pen is the midpoint of the
+    thumb and index tips, smoothed with a One Euro filter. The same pinch grabs objects.
+  * A pinch (`gesture.ts`) is the thumb–index gap over palm size, with hysteresis: down below 0.28, up above 0.42.
+    That alone also fires on a fist, where the thumb rests on the curled index. So a pinch additionally needs the
+    index to stay out (knuckle-to-tip over palm size ≥ 0.55 to start, ≥ 0.45 to keep), and, to start, the thumb has
+    to be nearer the index tip than the middle tip and within 0.5 palm in 3D.
+  * Thresholds come from MediaPipe landmarks on real photos (fist, OK sign, open hands, pointing, victory, thumbs-up,
+    an archery pinch), each at four rotations and mirrored: 94 hands. Index extension is 0.31–0.46 for fists and
+    0.75–0.94 for pinches. The old rule called all 8 fists a pinch; the new one calls none, and all 16 pinches still
+    count. On a fake camera playing a fist sliding across the frame, the old code drew 2 strokes and the new draws none.
+  * A pinch must hold (or end) for 2 frames in a row, so one mislocated fingertip neither starts nor breaks a line.
+    If the tracker loses the hand mid-stroke for under 180 ms (motion blur), the pen stays down.
+  * With two hands in view, a pinch in progress follows the hand nearest the pen, so a second hand can't steal the
+    stroke. An open palm on either hand finishes the sketch.
+  * The last 140 ms of each stroke is dropped, because opening the pinch drags the point (and the release is
+    confirmed a frame late). Strokes under 3 points are dropped.
+  * An open palm sends the sketch right away: all four fingers must be out (3D wrist-to-tip vs wrist-to-PIP
+    distance ratios, so it is scale-free) and held for 500 ms, with a filling ring as feedback. Otherwise the
+    sketch goes after a 1.4 s pause.
+  * We tried pointing with the index finger instead. It hid no fingertips, but felt less natural than pinching, so
+    we reverted.
   * After 1.4 s without new ink (held off while the user is speaking) the sketch settles and is sent automatically.
     Tiny sketches are dropped as accidental. The first stroke warms the Reactor session so GPU assignment overlaps
     with drawing. While Claude works the ink shimmers, then dissolves once the object appears.
   * Claude gets the snapshot with the sketch painted in as white lines with a dark edge, plus its bounding box in
     percent of the frame. It sets `use_drawing` and writes an **Add** edit for that object at that position and size,
     never mentioning the sketch.
+  * Duplicates. X2.1 sometimes rendered two copies of a drawn object. There were three causes, each with a fix:
+    1. Claude's position text could contradict itself ("center ... middle-right"), and X2.1 drew one object per
+       phrase. For a free-floating object (Claude sets `floating`), the backend now writes the text from the sketch
+       box itself, with one region phrase and "a single ...".
+    2. Naming the lamp ("catches the warm light from the lamp") turned the lamp into a second star. The prompt rules
+       now forbid naming other things in the room.
+    3. X2.1 conditions on its own recent output, so a moved or removed object lingered as a ghost. When an edit
+       leaves the prompt, `session.ts` resets and restarts the generation; additions keep the running stream.
   * Why the ink stays off Reactor's stream: the first version burned the lines into the stream and asked X2.1 to
     replace them. X2.1 preserved its input and added a metal star *beside* the sketch. Later edits ("turn it into a
     dragon") rewrite the object in place, still as an Add, because it exists only in Reactor's output.
@@ -82,6 +108,21 @@ instruction that can be changed mid-stream.
     After a gentle drop, a separate `place` call with `ask` sends Claude the snapshot and box; if the object is on the
     person, the edit becomes a worn one ("pinned on top of the person's hair"). In a paid test X2.1 moved the object
     only approximately and sometimes left a duplicate, since placement is text-driven.
+  * **Drawings come alive** (after Meta's Animated Drawings). For creatures and vehicles Claude sets `motion` (`fly`,
+    `swim` or `walk`) and puts the movement into `what` ("its wings beating"); X2.1 animates the body itself. Every
+    2.5 s `session.ts` takes one creature a step along a random walk (10% of the frame, ±0.55 rad jitter, bouncing at
+    the edges; fish stay mostly level, walkers stay on the bottom). Steering works in three parts:
+    1. Text alone failed. A moved box in the prompt moved the bird only about a third of the way, because X2.1's
+       carryover holds it in place.
+    2. X2.1's drag channel (`setPointers`) moves whatever is under a point. A first try started the drag at the
+       prompt's box, but X2.1 had drawn the bird 40% of the frame away, so the drag pulled a second bird out of the
+       empty wall.
+    3. `locate.ts` now finds the creature first: it differences the edited stream against the raw camera at 96×54,
+       removes the mean tone shift, thresholds at max(70, μ+2.5σ), erodes once (lag edges are thin), and keeps the
+       connected component with the best area / (1 + (distance/30)²). The step is a drag from there: 10% in 0.8 s at
+       24 Hz, then a release. A slow drag over the full 2.5 s moved the bird only ~25%; the quick dart moves it all
+       the way. If nothing is found, the step is text-only.
+    The prompt is rewritten with the new box and heading, and these small moves don't trigger the ghost reset.
 * **Voice.** Web Speech runs in continuous mode with interim results and auto-restart. Commands are queued, so
   "blonde hair … and a gold hoodie" spoken quickly is applied in order.
 

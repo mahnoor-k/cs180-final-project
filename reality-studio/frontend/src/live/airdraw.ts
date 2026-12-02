@@ -7,6 +7,7 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import { create } from 'zustand'
 import { sfx } from './sfx'
+import { isOpenPalm, isPinch, pinchRatio, type Landmark } from './gesture'
 
 export type Pt = [number, number]
 export type Box = { left: number; right: number; top: number; bottom: number }
@@ -32,11 +33,17 @@ export const useDraw = create<DrawState>(() => ({
 }))
 const set = useDraw.setState
 
-const PINCH_ON = 0.28
-const PINCH_OFF = 0.42
+/** opening a pinch drags the pen point a little first (and is confirmed a frame late); that much of the end is dropped */
+const LIFT_TRIM_MS = 140
+/** a pinch must be seen (or gone) this many frames in a row before the pen goes down (or up) */
+const PINCH_FRAMES = 2
+/** the tracker losing the hand this briefly mid-stroke (blur, a finger hiding the tip) doesn't lift the pen */
+const DROPOUT_MS = 180
 const MIN_STEP = 0.003
 /** pause after the last stroke before the sketch becomes real */
 const SETTLE_MS = 1400
+/** hold an open palm this long to make the sketch real right away */
+const PALM_MS = 500
 /** sketches smaller than this (fraction of frame diagonal) are treated as accidental pinches */
 const MIN_EXTENT = 0.05
 const INK = '#f2c879'
@@ -140,6 +147,14 @@ class AirDraw {
   private groups: Group[] = []
   private nextGroup = 1
   private pinching = false
+  /** consecutive frames disagreeing with `pinching` */
+  private pinchFlip = 0
+  private seenAt = 0
+  /** when an open palm (the "done" gesture) started, and where its centre is */
+  private palmSince: number | null = null
+  private palmAt: Pt | null = null
+  /** when each point of the current stroke was added */
+  private times: number[] = []
   private cursor: Pt | null = null
   private fx = new OneEuro()
   private fy = new OneEuro()
@@ -266,6 +281,17 @@ class AirDraw {
     if (text) this.labels.push({ text, at, t0: performance.now() })
   }
 
+  /** Being carried or in flight: the app must not move it. */
+  isBusy(id: string): boolean {
+    return this.grab?.id === id || this.flights.some((f) => f.id === id)
+  }
+
+  /** The object moved by itself (a drawn creature wandering): its ghost moves with it. */
+  shiftShape(id: string, dx: number, dy: number) {
+    const s = this.shapes.get(id)
+    if (s) this.shapes.set(id, shift(s, dx, dy))
+  }
+
   /** Dev/test: pinch an object at its centre, then put it down at `to`, keep it in the hand, or release with a
    *  velocity (frame sizes per second) to throw it. */
   simulate(id: string, to: Pt, opts: { hold?: boolean; velocity?: Pt } = {}) {
@@ -291,7 +317,7 @@ class AirDraw {
       try {
         const fs = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
         this.lm = await HandLandmarker.createFromOptions(fs, {
-          baseOptions: { modelAssetPath: '/mediapipe/hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 1,
+          baseOptions: { modelAssetPath: '/mediapipe/hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 2,
           minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
         })
         set({ handReady: true })
@@ -326,39 +352,88 @@ class AirDraw {
     this.lastTime = v.currentTime
     let res
     try { res = this.lm.detectForVideo(v, now) } catch { return }
-    const h = res.landmarks[0]
+    const aspect = (v.videoWidth || 16) / (v.videoHeight || 9)
+    const k = this.pickHand(res.landmarks, aspect)
+    const h = res.landmarks[k]
     if (!h) {
+      // a brief miss mid-stroke is the tracker (motion blur, a finger hiding the tip), not the user lifting the pen
+      if (this.current && now - this.seenAt < DROPOUT_MS) return
       // a fast flick often blurs the hand out of view: that counts as letting go
       if (this.grab) this.endGrab(this.cursor ?? this.grab.start, this.velocity(now))
-      this.cursor = null; this.pinching = false; this.hover = null; this.endStroke(); this.fx.reset(); this.fy.reset(); this.hist = []
+      this.cursor = null; this.pinching = false; this.pinchFlip = 0; this.hover = null; this.endStroke(); this.fx.reset(); this.fy.reset(); this.hist = []
+      this.palmSince = null
       return
     }
+    this.seenAt = now
     // MediaPipe labels hands as if the image were mirrored; the raw camera is not, so swap
-    const side = res.handedness?.[0]?.[0]?.categoryName
+    const side = res.handedness?.[k]?.[0]?.categoryName
     if (side) this.hand = side === 'Left' ? 'right' : 'left'
-    const aspect = (v.videoWidth || 16) / (v.videoHeight || 9)
-    const d = (a: number, b: number) => Math.hypot((h[a].x - h[b].x) * aspect, h[a].y - h[b].y)
-    const ratio = d(4, 8) / Math.max(1e-4, d(0, 9))
     const was = this.pinching
-    this.pinching = this.pinching ? ratio < PINCH_OFF : ratio < PINCH_ON
-    const p: Pt = [this.fx.filter((h[4].x + h[8].x) / 2, now), this.fy.filter((h[4].y + h[8].y) / 2, now)]
+    // debounce: one odd frame (a fingertip briefly mislocated) neither starts nor breaks a stroke
+    if (isPinch(h, aspect, was) !== was) {
+      if (++this.pinchFlip >= PINCH_FRAMES) { this.pinching = !was; this.pinchFlip = 0 }
+    } else this.pinchFlip = 0
+    // the pen (and the grab point) is between thumb and index tip
+    const drawing = useDraw.getState().mode && !this.grab
+    const pen: Pt = [(h[4].x + h[8].x) / 2, (h[4].y + h[8].y) / 2]
+    // the cursor jumped (other hand, or the hand came back elsewhere): don't smooth across the jump
+    if (!this.pinching && this.cursor && Math.hypot((pen[0] - this.cursor[0]) * aspect, pen[1] - this.cursor[1]) > 0.15) {
+      this.fx.reset(); this.fy.reset(); this.hist = []
+    }
+    const p: Pt = [this.fx.filter(pen[0], now), this.fy.filter(pen[1], now)]
     this.cursor = p
     this.hist.push({ t: now, p })
     while (this.hist.length && now - this.hist[0].t > 250) this.hist.shift()
 
-    if (!useDraw.getState().mode || this.grab) { this.interact(p, was, now); return }
+    if (!drawing) { this.interact(p, was, now); return }
 
-    if (!this.pinching) { this.endStroke(); return }
+    if (!this.pinching) {
+      this.endStroke(now - LIFT_TRIM_MS)
+      this.palm(res.landmarks, aspect, now)
+      return
+    }
+    this.palmSince = null
     this.lastInk = now
     if (!this.current) {
       if (!this.strokes.length) this.onStrokeStart?.()
       this.current = [p]
+      this.times = [now]
       this.strokes.push(this.current)
       set({ strokes: this.strokes.length })
       return
     }
     const last = this.current[this.current.length - 1]
-    if (Math.hypot((p[0] - last[0]) * aspect, p[1] - last[1]) > MIN_STEP) this.current.push(p)
+    if (Math.hypot((p[0] - last[0]) * aspect, p[1] - last[1]) > MIN_STEP) { this.current.push(p); this.times.push(now) }
+  }
+
+  /**
+   * Which of up to two hands to follow. Mid-pinch (drawing or carrying): the one at the pen, so a second hand
+   * entering the frame can't steal the stroke. Otherwise a hand that is pinching, else the one nearest the cursor.
+   */
+  private pickHand(hands: Landmark[][], aspect: number): number {
+    if (hands.length < 2) return hands.length - 1
+    const gap = (h: Landmark[]) => this.cursor
+      ? Math.hypot(((h[4].x + h[8].x) / 2 - this.cursor[0]) * aspect, (h[4].y + h[8].y) / 2 - this.cursor[1]) : 0
+    const best = (score: (h: Landmark[]) => number) => hands.reduce((b, h, i) => score(h) < score(hands[b]) ? i : b, 0)
+    if (this.pinching && this.cursor) return best(gap)
+    const pinched = hands.findIndex((h) => isPinch(h, aspect))
+    if (pinched >= 0) return pinched
+    return this.cursor ? best(gap) : best((h) => pinchRatio(h, aspect))
+  }
+
+  /** Open palm (either hand) held after drawing: "done", make it real now instead of waiting for the pause. */
+  private palm(hands: Landmark[][], aspect: number, now: number) {
+    const h = hands.find((x) => isOpenPalm(x, aspect))
+    if (!this.strokes.length || !this.onSketch || !h) { this.palmSince = null; return }
+    const c: Pt = [(h[0].x + h[9].x) / 2, (h[0].y + h[9].y) / 2]
+    this.palmAt = this.palmSince === null || !this.palmAt ? c : [this.palmAt[0] * 0.6 + c[0] * 0.4, this.palmAt[1] * 0.6 + c[1] * 0.4]
+    this.palmSince ??= now
+    if (now - this.palmSince < PALM_MS) return
+    this.palmSince = null
+    const b = this.bounds!
+    if (Math.hypot(b.right - b.left, b.bottom - b.top) / 100 < MIN_EXTENT) { this.clear(); return }
+    this.holdUntil = 0
+    this.onSketch()
   }
 
   // ------------------------------------------------------------------ grabbing, holding, throwing
@@ -501,7 +576,13 @@ class AirDraw {
     }
   }
 
-  private endStroke() {
+  /** `cutoff`: drop points added after this time (the hook from curling the finger) */
+  private endStroke(cutoff?: number) {
+    if (this.current && cutoff !== undefined) {
+      let n = this.times.length
+      while (n > 1 && this.times[n - 1] > cutoff) n--
+      this.current.length = Math.min(this.current.length, n)
+    }
     if (this.current && this.current.length < 3) {
       this.strokes = this.strokes.filter((s) => s !== this.current)
       set({ strokes: this.strokes.length })
@@ -644,7 +725,7 @@ class AirDraw {
     const drawing = useDraw.getState().mode
     if (this.cursor && (drawing || this.grab || this.hover)) {
       const [x, y] = [this.cursor[0] * w, this.cursor[1] * h]
-      const active = this.pinching && (drawing || this.grab)
+      const active = this.pinching && (drawing || !!this.grab)
       c.save()
       c.beginPath()
       c.arc(x, y, active ? 9 : 15, 0, Math.PI * 2)
@@ -654,6 +735,26 @@ class AirDraw {
       c.shadowColor = INK
       c.shadowBlur = active ? 16 : 0
       c.fill()
+      c.stroke()
+      c.restore()
+    }
+
+    if (this.palmSince !== null && this.palmAt) {
+      const k = Math.min(1, (now - this.palmSince) / PALM_MS)
+      const [x, y] = [this.palmAt[0] * w, this.palmAt[1] * h]
+      const r = Math.min(w, h) * 0.06
+      c.save()
+      c.lineWidth = 4
+      c.lineCap = 'round'
+      c.strokeStyle = 'rgba(255,255,255,0.18)'
+      c.beginPath()
+      c.arc(x, y, r, 0, Math.PI * 2)
+      c.stroke()
+      c.strokeStyle = INK
+      c.shadowColor = INK
+      c.shadowBlur = 14
+      c.beginPath()
+      c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2)
       c.stroke()
       c.restore()
     }
