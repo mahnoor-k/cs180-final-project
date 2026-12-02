@@ -15,7 +15,7 @@
 <label>Pinch sensitivity <input id="threshold" type="range" min="0.15" max="0.65" step="0.01" value="0.32"></label>
 <label class="check"><input id="showCamera" type="checkbox" checked> Show webcam behind art</label>
 <label class="check"><input id="mouse" type="checkbox"> Mouse / touch mode</label>
-<div class="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="save">Save PNG</button></div>
+<div class="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="save">Save PNG</button><button id="sendDrawing">Put drawing in Reality</button></div>
 <small>Good lighting and one visible hand work best. Camera frames are processed on this device. Internet is needed to load the hand model.</small></aside>
 <section><div class="statusbar"><span id="status" role="status" aria-live="polite"></span><span id="timing"></span></div>
 <div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="paint" width="1280" height="720"></canvas><canvas id="overlay" width="1280" height="720"></canvas><div id="hint">Your hands are the brush.<br><small>Start camera, then pinch to paint.</small></div></div>
@@ -27,7 +27,7 @@
 <div class="actions"><button id="generate" disabled>Generate image</button><button id="retry" disabled>Retry same sketch</button></div>
 <p id="generationStatus" role="status" aria-live="polite">Connecting to generation server…</p>
 <small>Generating uses fal.ai credits and uploads the sketch and description. Webcam footage is never included. Save results before closing or restarting the server.</small>
-<div id="imageResult" hidden><img id="generatedImage" alt="AI image generated from your drawing"><div class="actions"><button id="accept" disabled>Accept image</button><a id="imageDownload" download="generated-painting.png">Download PNG</a><button id="make3d" disabled>Make 3D model</button></div><label class="check"><input id="textured" type="checkbox"> Include textures (higher provider cost)</label><small>3D generation invents unseen sides. A clay illustration is a flat image; Make 3D produces a rotatable mesh.</small></div>
+<div id="imageResult" hidden><img id="generatedImage" alt="AI image generated from your drawing"><div class="actions"><button id="accept" disabled>Accept image</button><a id="imageDownload" download="generated-painting.png">Download PNG</a><button id="sendGenerated">Put generated image in Reality</button><button id="make3d" disabled>Make 3D model</button></div><label class="check"><input id="textured" type="checkbox"> Include textures (higher provider cost)</label><small>3D generation invents unseen sides. A clay illustration is a flat image; Make 3D produces a rotatable mesh.</small></div>
 <div id="meshResult" hidden><model-viewer id="modelViewer" camera-controls auto-rotate shadow-intensity="1" alt="Generated 3D object"></model-viewer><a id="meshDownload" download="generated-object.glb">Download GLB model</a></div>
 </div></section>
 </main><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script><script type="module" src="js/app.js"></script></body></html>

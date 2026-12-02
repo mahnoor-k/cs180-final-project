@@ -9,6 +9,7 @@ import { isSpeaking, runCommand } from './agent'
 import { looksLikeCommand } from './commands/parser'
 import { bump, live } from './live'
 import { useSettings } from './settings'
+import { handleInteractiveVoice } from './interactiveObjects'
 
 /* minimal Web Speech typings (not in every TS DOM lib) */
 interface SRAlt { transcript: string; confidence: number }
@@ -41,7 +42,9 @@ class Voice {
   private mediaRec: MediaRecorder | null = null
   private chunks: Blob[] = []
   private analyser: { ctx: AudioContext; an: AnalyserNode; stream: MediaStream; raf: number } | null = null
-  onFinal: (text: string, ms: number) => void = (text, ms) => void runCommand(text, { source: 'voice', transcribeMs: ms })
+  onFinal: (text: string, ms: number) => void = (text, ms) => {
+    if (!handleInteractiveVoice(text)) void runCommand(text, { source: 'voice', transcribeMs: ms })
+  }
 
   get supported() {
     return !!SRCtor

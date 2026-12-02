@@ -57,7 +57,10 @@ cs180-final-project/
    ```
 3. Draw an object, write a short prompt describing it, and click **Generate image**.
 4. To create a 3D model: select **Isolated object for 3D** before generating the 2D image, then click **Make 3D model** to produce an interactive GLB mesh in the 3D viewer.
-5. See [docs/GENERATION.md](file:///Users/devojha/cs180-final-project/docs/GENERATION.md) for full pipeline specifications.
+5. Click **Put generated image in Reality** (or **Put drawing in Reality**) to open Reality Studio and place the image over the live camera. AirPen drawings retain transparency; generated white backgrounds are removed during import. Pinch the object with one hand to move it, or pinch with both hands to resize and rotate it. Mouse dragging and voice commands such as “make it bigger” and “move it left” also work.
+6. In Reality Studio, choose **Talk to Reality** to open the Reactor live voice mode for spoken scene generation. The floating AirPen object is a beveled 2.5D overlay; AirPen's separate **Make 3D model** action creates a GLB mesh.
+7. Start Reality Studio in a second terminal using [its setup guide](reality-studio/README.md). Its live voice mode needs `REACTOR_API_KEY`; AirPen image/mesh generation needs `FAL_KEY`.
+8. See [docs/GENERATION.md](docs/GENERATION.md) for full AirPen generation details.
 
 ## Running Tests
 

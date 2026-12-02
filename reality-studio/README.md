@@ -71,6 +71,12 @@ cp .env.example .env          # ANTHROPIC_API_KEY (Claude), REACTOR_API_KEY (liv
 
 Use **Chrome** (best Web Speech + WebGL2 + MediaRecorder support). Allow camera and microphone access.
 
+### AirPen image objects
+
+Run AirPen on `http://localhost:8002` in one terminal and Reality Studio on `http://localhost:5180` in another. In AirPen, click **Put drawing in Reality** for the transparent hand drawing or **Put generated image in Reality** after image generation. Allow the popup. The image appears as a beveled 2.5D object over the camera. Pinch it with one hand to move it; pinch with two hands to resize and rotate. Mouse drag, the image import button, and voice commands such as “make it bigger”, “move it left”, “rotate right”, and “center it” are available too. The objects are included in screenshots and recordings. The separate AirPen **Make 3D model** button creates a GLB mesh; it is not needed for the 2.5D overlay.
+
+The handoff shares image data between the two local apps. AirPen drawing-to-image and image-to-mesh generation requires `FAL_KEY`; Reality Studio live voice generation requires `REACTOR_API_KEY`.
+
 ### macOS (development)
 
 * Python 3.11–3.12, Node 20+. `uv` is used automatically if installed.

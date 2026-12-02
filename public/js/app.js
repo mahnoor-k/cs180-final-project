@@ -1,4 +1,5 @@
 import {setupGeneration} from './generation.js';
+import {shareToReality} from './realityShare.js';
 import {pinchRatio, pinchState, FingerTracker} from './gestures.mjs';
 const $ = id => document.getElementById(id);
 const paint=$('paint'), ctx=paint.getContext('2d'), overlay=$('overlay'), hud=overlay.getContext('2d');
@@ -80,6 +81,7 @@ $('mouse').onchange=()=>{pointerId=null;resetTracking();status($('mouse').checke
 $('undo').onclick=undo;
 $('clear').onclick=()=>{if(strokes.length && confirm('Clear the entire painting?')){finish();strokes=[];redraw();}};
 $('save').onclick=()=>{const out=document.createElement('canvas');out.width=1280;out.height=720;const c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,1280,720);c.drawImage(paint,0,0);const a=document.createElement('a');a.download=`airpen-${Date.now()}.png`;a.href=out.toDataURL('image/png');a.click();};
+$('sendDrawing').onclick=async()=>{try{const blob=new Promise((resolve,reject)=>paint.toBlob(b=>b?resolve(b):reject(new Error('Could not export the drawing.')),'image/png'));await shareToReality(blob,`airpen-${Date.now()}.png`);status('Drawing sent to Reality Studio. Pinch it to move, or use two hands to resize and rotate.');}catch(error){status(error.message);}};
 const stage=$('stage');
 function pointerPoint(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1280,y:(e.clientY-r.top)/r.height*720};}
 stage.addEventListener('pointerdown',e=>{if(!$('mouse').checked||e.button!==0)return;e.preventDefault();stage.setPointerCapture(e.pointerId);pointerId=e.pointerId;finish();draw(pointerPoint(e));});

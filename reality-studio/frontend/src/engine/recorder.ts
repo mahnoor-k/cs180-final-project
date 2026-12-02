@@ -1,5 +1,5 @@
 /**
- * Recording + sharing. The WebGL canvas is copied into a 2D "broadcast" canvas each frame where optional command
+ * Recording + sharing. The WebGL canvas and transparent object overlay are copied into a 2D "broadcast" canvas each frame where optional command
  * subtitles and a small watermark are drawn; that canvas is captured with captureStream() and encoded by
  * MediaRecorder (MP4/H.264 where the browser supports it, otherwise WebM), with microphone audio when allowed.
  */
@@ -91,6 +91,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number) {
 class Recorder {
   state: RecState = { recording: false, startedAt: 0, mime: pickMime(), error: null, lastFile: null }
   private gl: HTMLCanvasElement | null = null
+  private overlay: HTMLCanvasElement | null = null
   private out: HTMLCanvasElement | null = null
   private ctx: CanvasRenderingContext2D | null = null
   private rec: MediaRecorder | null = null
@@ -99,6 +100,10 @@ class Recorder {
 
   attach(glCanvas: HTMLCanvasElement) {
     this.gl = glCanvas
+  }
+
+  attachOverlay(canvas: HTMLCanvasElement) {
+    this.overlay = canvas
   }
 
   get supported() {
@@ -115,6 +120,7 @@ class Recorder {
     }
     const s = useSettings.getState()
     this.ctx.drawImage(this.gl, 0, 0)
+    if (this.overlay) this.ctx.drawImage(this.overlay, 0, 0, w, h)
     if (s.subtitles) drawCaption(this.ctx, w, h)
     if (s.watermark) drawWatermark(this.ctx, w, h)
   }
@@ -176,6 +182,7 @@ class Recorder {
     c.height = this.gl.height
     const ctx = c.getContext('2d')!
     ctx.drawImage(this.gl, 0, 0)
+    if (this.overlay) ctx.drawImage(this.overlay, 0, 0, c.width, c.height)
     if (useSettings.getState().watermark) drawWatermark(ctx, c.width, c.height)
     return c
   }

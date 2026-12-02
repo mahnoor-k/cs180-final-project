@@ -1,12 +1,13 @@
+import {shareToReality} from './realityShare.js';
 const $=id=>document.getElementById(id);
 let busy=false, configured=false, lastRequest=null, currentImage=null;
-const buttons=['generate','retry','accept','make3d'];
 function message(text){$('generationStatus').textContent=text;}
 function controls(){
   $('generate').disabled=busy||!configured;
   $('retry').disabled=busy||!configured||!lastRequest;
   $('accept').disabled=busy||!currentImage;
   $('make3d').disabled=busy||!configured||!currentImage;
+  $('sendGenerated').disabled=busy||!currentImage;
 }
 async function api(url,options){
   const response=await fetch(url,options);let data;
@@ -51,6 +52,16 @@ export function setupGeneration(snapshot){
   $('accept').onclick=()=>{
     $('accept').textContent='Accepted ✓';
     message('Image accepted. Download PNG to keep it. Your original drawing remains editable above.');
+  };
+  $('sendGenerated').onclick=async()=>{
+    if(!currentImage)return;
+    try{
+      await shareToReality(fetch(currentImage.asset).then(response=>{
+        if(!response.ok)throw new Error('Could not download the generated image from AirPen.');
+        return response.blob();
+      }),'airpen-generated.png',true);
+      message('Generated image sent to Reality Studio. Pinch it to move, or use two hands to resize and rotate.');
+    }catch(error){message(error.message);}
   };
   $('make3d').onclick=async()=>{
     if(busy||!currentImage)return;
