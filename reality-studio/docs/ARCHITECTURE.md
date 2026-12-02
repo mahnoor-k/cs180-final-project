@@ -56,6 +56,32 @@ instruction that can be changed mid-stream.
     session it created, so it is reused for that session's lifetime. The `rk_` key never leaves the backend.
   * `/api/live/warm` opens the Claude connection on page load, so the first spoken command takes about 1 s
     instead of a cold start of about 12 s.
+* **Air drawing** (`airdraw.ts`). Ink is drawn on a screen overlay only; Reactor receives the raw camera.
+  * In draw mode, MediaPipe HandLandmarker tracks one hand. The pen is the midpoint of the thumb and index tips,
+    smoothed with a One Euro filter. Pinch is the ratio of thumb–index distance to palm size, with hysteresis
+    (down below 0.28, up above 0.42); strokes under 3 points are dropped.
+  * After 1.4 s without new ink (held off while the user is speaking) the sketch settles and is sent automatically.
+    Tiny sketches are dropped as accidental. The first stroke warms the Reactor session so GPU assignment overlaps
+    with drawing. While Claude works the ink shimmers, then dissolves once the object appears.
+  * Claude gets the snapshot with the sketch painted in as white lines with a dark edge, plus its bounding box in
+    percent of the frame. It sets `use_drawing` and writes an **Add** edit for that object at that position and size,
+    never mentioning the sketch.
+  * Why the ink stays off Reactor's stream: the first version burned the lines into the stream and asked X2.1 to
+    replace them. X2.1 preserved its input and added a metal star *beside* the sketch. Later edits ("turn it into a
+    dragon") rewrite the object in place, still as an Add, because it exists only in Reactor's output.
+  * Draw commands ("let me draw", "stop drawing", "clear the drawing", "undo" for the last line) are handled in the
+    browser and never open a Reactor session. Draw mode turns off after one object materializes.
+  * **Moving drawn objects.** Each drawn edit carries metadata: `id`, `what` (the object alone, without position),
+    `box` (percent of the raw frame) and `pose` (`placed`, `held` with a `hand`, or `worn`). The backend re-attaches it
+    across Claude rewrites by label, then `what`, then index. Outside draw mode the hand tracker hit-tests pinches
+    against the boxes. A grab sets `hidden` (left out of the prompt) and carries the stored sketch as a ghost. Release
+    calls `POST /api/live/place`, which rewrites the edit from a template ("floating in mid-air in the lower left,
+    spanning about 20-35% …", "held firmly in the person's right hand") with no LLM wait. A still pinch for 0.9 s
+    holds it. Release faster than 1.4 frame-widths/s starts a ballistic flight on the overlay (gravity, floor bounces,
+    side walls). Only a flick over 2.8 can leave the frame, which removes the edit; otherwise it lands on the floor.
+    After a gentle drop, a separate `place` call with `ask` sends Claude the snapshot and box; if the object is on the
+    person, the edit becomes a worn one ("pinned on top of the person's hair"). In a paid test X2.1 moved the object
+    only approximately and sometimes left a duplicate, since placement is text-driven.
 * **Voice.** Web Speech runs in continuous mode with interim results and auto-restart. Commands are queued, so
   "blonde hair … and a gold hoodie" spoken quickly is applied in order.
 

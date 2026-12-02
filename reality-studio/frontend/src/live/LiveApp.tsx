@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { airdraw, useDraw } from './airdraw'
 import { session, useLive } from './session'
 
 const EXAMPLES = [
   'make my hair blonde',
   'put a golden crown on my head',
   'put a fireball in my hand',
+  'let me draw',
   'turn the wall behind me into a starry night sky',
   'turn my phone into a Spider-Man figure',
   'make my hoodie shiny gold',
@@ -40,6 +42,7 @@ function Dot({ on, color }: { on: boolean; color: string }) {
 
 export default function LiveApp() {
   const s = useLive()
+  const draw = useDraw()
   const [text, setText] = useState('')
   const [hint, setHint] = useState(0)
 
@@ -50,7 +53,7 @@ export default function LiveApp() {
   }, [])
 
   const last = s.turns.filter((t) => !t.ignored).at(-1)
-  const caption = s.interim || (last ? last.said : '')
+  const caption = s.interim || (last && !last.sketch ? last.said : '')
   const pending = s.edits.length > 0 && !s.remote && s.available !== false
   const status =
     s.waiting ? 'Waiting for a GPU…'
@@ -64,6 +67,11 @@ export default function LiveApp() {
       {/* raw camera underneath, edited stream fades in on top */}
       <Video stream={s.local} mirrored />
       <Video stream={s.remote} mirrored />
+      <canvas
+        ref={(c) => airdraw.attachOverlay(c)}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        style={{ transform: 'scaleX(-1)' }}
+      />
       {pending && (
         <div className="pointer-events-none absolute inset-0 animate-fade-in bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(180,140,255,0.18))]" />
       )}
@@ -87,6 +95,18 @@ export default function LiveApp() {
         </div>
       </div>
 
+      {(draw.mode || draw.materializing || draw.carrying || draw.tip) && (
+        <div className="absolute right-6 top-20 flex animate-rise items-center gap-2 rounded-xl border border-aurum/30 bg-black/45 px-3 py-2 text-[12.5px] text-ink-100 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 animate-breathe rounded-full bg-aurum" />
+          {draw.materializing ? 'Making it real…'
+            : draw.carrying ? 'Let go to place it · keep still to hold it · flick to throw'
+              : draw.mode ? (!draw.handReady ? 'Loading hand tracking…'
+                : draw.strokes ? 'Pause to make it real — or say what it is'
+                  : 'Pinch thumb and index to draw')
+                : draw.tip}
+        </div>
+      )}
+
       {/* active edits */}
       {s.edits.length > 0 && (
         <div className="absolute left-6 top-20 flex max-w-[40vw] flex-col gap-2">
@@ -102,7 +122,9 @@ export default function LiveApp() {
 
       {/* caption + reply */}
       <div className="absolute inset-x-0 bottom-24 flex flex-col items-center gap-3 px-8 text-center">
-        {caption ? (
+        {last?.sketch && !s.interim ? (
+          <div className="animate-fade-in text-[15px] tracking-wide text-ink-300">✦ from your sketch</div>
+        ) : caption ? (
           <div key={caption} className="max-w-3xl animate-fade-in text-[26px] font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
             “{caption}”
           </div>

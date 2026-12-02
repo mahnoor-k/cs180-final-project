@@ -55,7 +55,8 @@ def main() -> None:
         ultralytics_asset(settings.openvocab_model)
     if settings.depth_enabled:
         hf_model(settings.depth_model, "depth")
-
+    if a.whisper:
+        from faster_whisper import WhisperModel
         print(f"  get  whisper {settings.whisper_model or 'small.en'}")
         WhisperModel(settings.whisper_model or "small.en", device="cpu", compute_type="int8")
     print("done")

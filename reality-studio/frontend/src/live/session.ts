@@ -11,11 +11,23 @@
 import { SanaStreamingModel } from '@reactor-models/sana-streaming/core'
 import { XmaxX21Model } from '@reactor-models/xmax-x2-1/core'
 import { create } from 'zustand'
+import { airdraw, boundsOf, drawCommand, isDrawCommand, paintSketch, useDraw, type Box, type Pose, type Pt } from './airdraw'
 
 export type Phase = 'starting' | 'camera' | 'connecting' | 'live' | 'error'
-export interface Turn { id: number; said: string; reply: string; source?: string; ignored?: boolean }
-export interface Edit { label: string; text: string }
-interface CommandResult { ignore: boolean; edits: Edit[]; prompt: string; reply: string; source?: string }
+export interface Turn { id: number; said: string; reply: string; source?: string; ignored?: boolean; sketch?: boolean }
+export interface Edit {
+  label: string
+  text: string
+  /** drawn objects: what it is (no position), its id, where it is (percent of the raw frame) and how it is attached */
+  what?: string
+  id?: string
+  box?: Box
+  pose?: Pose
+  hand?: 'left' | 'right'
+  /** being carried in a pinch: left out of the prompt */
+  hidden?: boolean
+}
+interface CommandResult { ignore: boolean; edits: Edit[]; prompt: string; reply: string; source?: string; use_drawing?: boolean }
 
 interface LiveState {
   phase: Phase
@@ -103,11 +115,27 @@ class LiveSession {
     window.addEventListener('pagehide', () => void this.close())
     setInterval(() => { if (this.openedAt) set({ seconds: this.billed + (performance.now() - this.openedAt) / 1000 }) }, 500)
     try {
-      const local = await navigator.mediaDevices.getUserMedia({
+      const camera = await navigator.mediaDevices.getUserMedia({
         audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
       })
       // SANA crashes on a mid-chunk resolution change; "detail" makes the browser drop frame rate instead
-      local.getVideoTracks()[0].contentHint = 'detail'
+      camera.getVideoTracks()[0].contentHint = 'detail'
+      const local = camera
+      // air-drawn ink lives on an overlay; pausing after a sketch turns it into a real object
+      airdraw.start(camera)
+      airdraw.onSketch = () => this.materialize()
+      airdraw.onStrokeStart = () => this.warm()
+      airdraw.objects = () => get().edits.flatMap((e) =>
+        e.id && e.box && !e.hidden ? [{ id: e.id, box: e.box, pose: e.pose ?? 'placed', label: e.label }] : [])
+      airdraw.onGrab = (id) => this.place({ id, hidden: true })
+      airdraw.onHold = (id, hand) => this.place({ id, pose: 'held', hand })
+      airdraw.onLand = (id, box) => this.place({ id, box })
+      airdraw.onAway = (id) => this.place({ id, remove: true })
+      airdraw.onPlace = (id, box, strokes) => {
+        this.place({ id, box })
+        // not queued: a slow answer must not delay the next grab
+        this.queue = this.queue.then(() => { void this.attach(id, strokes).catch(() => {}) })
+      }
       set({ local, phase: 'camera' })
       this.snapshot()
     } catch (e) {
@@ -136,7 +164,8 @@ class LiveSession {
         const text = r[0].transcript.trim()
         if (r.isFinal) { if (text) this.say(text) } else interim += text + ' '
       }
-      if (interim) this.warm()
+      if (interim) airdraw.hold()
+      if (interim && !isDrawCommand(interim)) this.warm()
       set({ interim: interim.trim() })
     }
     rec.onerror = (e) => {
@@ -162,7 +191,7 @@ class LiveSession {
   say(text: string) {
     const said = text.trim()
     if (!said) return
-    this.warm()
+    if (!isDrawCommand(said)) this.warm()
     this.queue = this.queue.then(() => this.handle(said)).catch((e) => set({ error: String(e) }))
   }
 
@@ -170,7 +199,7 @@ class LiveSession {
 
   /** A small JPEG of the raw camera so Claude can name the target the way the video model needs ("the man's short
    *  dark-brown hair", not "my hair"). */
-  private snapshot(): string | null {
+  private snapshot(sketch?: Pt[][]): string | null {
     const local = get().local
     if (!local) return null
     if (!this.snapVideo || this.snapVideo.srcObject !== local) {
@@ -182,17 +211,39 @@ class LiveSession {
     const c = document.createElement('canvas')
     c.width = 512
     c.height = Math.round((512 * v.videoHeight) / v.videoWidth)
-    c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height)
+    const ctx = c.getContext('2d')
+    if (!ctx) return null
+    ctx.drawImage(v, 0, 0, c.width, c.height)
+    if (sketch?.length) paintSketch(ctx, sketch, c.width, c.height)
     return c.toDataURL('image/jpeg', 0.7)
   }
 
-  private async handle(said: string) {
+  /** The user paused after drawing: turn the sketch into whatever it depicts, no words needed. */
+  private materialize() {
+    const sketch = airdraw.take()
+    if (!sketch) return
+    this.warm()
+    this.queue = this.queue.then(() => this.handle('', sketch)).catch((e) => set({ error: String(e) }))
+  }
+
+  private async handle(said: string, sketch?: { id: number; strokes: Pt[][] } | null) {
     const id = ++this.turnId
-    set((s) => ({ busy: true, turns: [...s.turns, { id, said, reply: '…' }].slice(-6) }))
+    const local = said ? drawCommand(said, get().edits.length > 0) : null
+    if (local) {
+      set((s) => ({ turns: [...s.turns, { id, said, reply: local, source: 'local' }].slice(-6) }))
+      return
+    }
+    // speaking right after drawing ("a dragon") names the sketch
+    if (!sketch && airdraw.hasDrawing) sketch = airdraw.take()
+    set((s) => ({ busy: true, turns: [...s.turns, { id, said, reply: '…', sketch: !said }].slice(-6) }))
     let res: CommandResult
     try {
       const r = await fetch('/api/live/command', {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ edits: get().edits, said, image: this.snapshot() }),
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          edits: get().edits, said, image: this.snapshot(sketch?.strokes),
+          drawing: sketch ? boundsOf(sketch.strokes) : null, auto: !said, sketch_id: sketch ? `d${sketch.id}` : null,
+        }),
       })
       res = await r.json()
     } catch {
@@ -202,7 +253,40 @@ class LiveSession {
       busy: false,
       turns: s.turns.map((t) => (t.id === id ? { ...t, reply: res.ignore ? '' : res.reply, source: res.source, ignored: res.ignore } : t)),
     }))
+    const obj = sketch && !res.ignore ? res.edits.find((e) => e.id === `d${sketch.id}`) : undefined
+    const used = !res.ignore && !!res.use_drawing
     if (!res.ignore) await this.setEdits(res.edits, res.prompt)
+    // the ink dissolves once Reactor has the prompt for the real object; otherwise it is handed back
+    if (sketch) airdraw.release(sketch.id, used, obj?.id ? { id: obj.id, label: obj.label } : undefined)
+  }
+
+  // ------------------------------------------------------------------ moving drawn objects
+
+  /** Grab / put down / hold / throw away a drawn object. The edit text comes from a template, so no LLM wait. */
+  private place(req: { id: string; box?: Box; pose?: Pose; hand?: 'left' | 'right'; hidden?: boolean; remove?: boolean }) {
+    this.warm()
+    this.queue = this.queue.then(async () => {
+      const r = await fetch('/api/live/place', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ edits: get().edits, ...req }),
+      }).then((x) => x.json()).catch(() => null)
+      if (r?.changed) await this.setEdits(r.edits, r.prompt)
+    }).catch((e) => set({ error: String(e) }))
+  }
+
+  /** After a drop, ask Claude whether it landed on the person (a crown dropped on your head is now worn). */
+  private async attach(id: string, strokes: Pt[][]) {
+    const before = get().edits
+    const e = before.find((x) => x.id === id)
+    if (!e || e.pose !== 'placed') return
+    const r = await fetch('/api/live/place', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ edits: before, id, ask: true, image: this.snapshot(strokes) }),
+    }).then((x) => x.json()).catch(() => null)
+    // only if nothing else changed in the meantime
+    if (!r?.changed || get().edits !== before) return
+    await this.setEdits(r.edits, r.prompt)
+    const b = e.box!
+    if (r.reply) airdraw.label(r.reply, [(b.left + b.right) / 200, b.top / 100])
   }
 
   removeEdit(i: number) {
@@ -292,7 +376,7 @@ class LiveSession {
   private async apply() {
     this.scheduleIdleClose()
     const { prompt, edits } = get()
-    if (!edits.length) {
+    if (!edits.some((e) => !e.hidden)) {
       if (this.model && this.generating) { this.generating = false; set({ remote: null, phase: 'camera' }); await this.model.reset() }
       return
     }
@@ -341,4 +425,4 @@ class LiveSession {
 }
 
 export const session = new LiveSession()
-if (import.meta.env.DEV) Object.assign(window, { __live: { session, useLive } })
+if (import.meta.env.DEV) Object.assign(window, { __live: { session, useLive, airdraw, useDraw } })

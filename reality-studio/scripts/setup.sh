@@ -29,6 +29,7 @@ pipi -r backend/requirements-dev.txt
 
 DL=()
 [ "$CUDA" = 1 ] && DL+=(--cuda)
+[ "$OPT" = 1 ] && DL+=(--whisper)
 "$VPY" scripts/download_models.py ${DL[@]+"${DL[@]}"}
 
 (cd frontend && npm install && npm run assets)

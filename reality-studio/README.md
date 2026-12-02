@@ -52,6 +52,20 @@ webcam ─WebRTC─► Reactor XMAX X2.1 (realtime video editing, 1920×1088) �
   older SANA-Streaming engine, which is softer on a real webcam and weak at adding objects. The original
   studio is the precise, local alternative: **http://localhost:5180/studio.html**.
 
+**Draw objects into the scene.** Say "let me draw" and pinch your thumb and index finger to draw in the air
+(MediaPipe hand tracking). The glowing ink is only on your screen; Reactor sees the plain camera. Pause for about a
+second and the sketch turns into a real object: Claude reads what it depicts (a heart, a lightning bolt, a crown over
+your head, a sword in your hand) and where it is, and Reactor adds that object at the same place and size. Say what
+it is while drawing ("a dragon") to name it. Keep drawing to add more objects; "turn it into a sword" changes the last
+one in place. "stop drawing", "clear the drawing" and "undo" (removes the last line) also work. Draw mode ends once
+the object appears; say "let me draw" again for the next one. The object is a video-model render, not a 3D mesh.
+
+**Play with what you drew.** With draw mode off, pinch a drawn object to grab it (a sketch ghost follows your hand)
+and let go to put it down somewhere else. Keep the pinch still for about a second to pick it up: it is now held in
+your hand. Flick to throw it: it arcs, bounces and lands at the bottom of the frame; a hard flick sideways throws it
+out of the frame, which deletes it. Drop it on yourself (a crown on your head) and Claude decides it is now worn.
+Soft synthesized sounds and short labels mark each step. Reactor places objects from text, so positions are approximate.
+
 Test: `node frontend/e2e/live.mjs` runs a command sequence and checks the edit list. With a key it also verifies
 that Reactor streams and that "undo everything" removes the edited stream (`RS_FAKE_VIDEO=/path/person.y4m` to use a
 video of a person as the fake webcam).
@@ -70,6 +84,12 @@ cp .env.example .env          # ANTHROPIC_API_KEY (Claude), REACTOR_API_KEY (liv
 `./start.sh --prod` builds the frontend and serves everything from the backend on http://127.0.0.1:8765.
 
 Use **Chrome** (best Web Speech + WebGL2 + MediaRecorder support). Allow camera and microphone access.
+
+### AirPen image objects
+
+Run AirPen on `http://localhost:8002` in one terminal and Reality Studio on `http://localhost:5180` in another. In AirPen, click **Put drawing in Reality** for the transparent hand drawing or **Put generated image in Reality** after image generation. Allow the popup. The image appears as a beveled 2.5D object over the camera. Pinch it with one hand to move it; pinch with two hands to resize and rotate. Mouse drag, the image import button, and voice commands such as “make it bigger”, “move it left”, “rotate right”, and “center it” are available too. The objects are included in screenshots and recordings. The separate AirPen **Make 3D model** button creates a GLB mesh; it is not needed for the 2.5D overlay.
+
+The handoff shares image data between the two local apps. AirPen drawing-to-image and image-to-mesh generation requires `FAL_KEY`; Reality Studio live voice generation requires `REACTOR_API_KEY`.
 
 ### macOS (development)
 

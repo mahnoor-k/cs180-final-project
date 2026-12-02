@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import { describeEffect } from '../engine/effects'
 import { live, useLive } from '../engine/live'
-import { currentCaption } from '../engine/recorder'
+import { currentCaption, recorder } from '../engine/recorder'
 import { sceneNow, useScene } from '../engine/scene'
 import { useSettings } from '../engine/settings'
 import { studio } from '../engine/studio'
 import type { Vec2 } from '../engine/types'
+import { addInteractiveImage, drawInteractiveObjects, getInteractiveObjects, getSelectedObjectId, pointerDown, pointerMove, pointerUp, removeInteractiveObject, selectInteractiveObject, subscribeInteractiveObjects, updateHandObjects } from '../engine/interactiveObjects'
 import { Camera as CamIcon, Video } from './icons'
 import { cx, Dot } from './primitives'
 
@@ -37,6 +38,24 @@ export function Stage({ presentation }: { presentation: boolean }) {
   const dh = dw / aspect
 
   useEffect(() => overlayLoop(ovRef), [])
+  useEffect(() => { if (ovRef.current) recorder.attachOverlay(ovRef.current) }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const requestedOrigin = params.get('from')
+    const allowed = new Set(['http://localhost:8002', 'http://127.0.0.1:8002'])
+    const openerOrigin = requestedOrigin && allowed.has(requestedOrigin) ? requestedOrigin : null
+    if (openerOrigin && window.opener) window.opener.postMessage({ type: 'reality:ready' }, openerOrigin)
+    const receive = (event: MessageEvent) => {
+      if (!openerOrigin || event.origin !== openerOrigin || event.source !== window.opener) return
+      if (event.data?.type !== 'airpen:asset' || !(event.data.blob instanceof Blob)) return
+      void addInteractiveImage(event.data.blob, String(event.data.name || 'AirPen object'), !!event.data.removeWhite)
+        .then(() => window.opener?.postMessage({ type: 'reality:object-ready' }, openerOrigin))
+        .catch((error: Error) => window.opener?.postMessage({ type: 'reality:error', message: error.message }, openerOrigin))
+    }
+    window.addEventListener('message', receive)
+    return () => window.removeEventListener('message', receive)
+  }, [])
 
   const toImage = (e: MouseEvent): Vec2 => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -54,7 +73,14 @@ export function Stage({ presentation }: { presentation: boolean }) {
         <canvas
           ref={glRef}
           className={cx('absolute inset-0 h-full w-full', reselect || annotating ? 'cursor-crosshair' : 'cursor-pointer')}
-          onClick={(e) => void studio.selectAt(toImage(e), { source: 'click' })}
+          onPointerDown={(e) => {
+            const point = toImage(e)
+            if (pointerDown(point, aspect)) { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault() }
+            else void studio.selectAt(point, { source: 'click' })
+          }}
+          onPointerMove={(e) => pointerMove(toImage(e))}
+          onPointerUp={() => pointerUp()}
+          onPointerCancel={() => pointerUp()}
           onContextMenu={(e) => {
             e.preventDefault()
             const id = studio.objectAt(toImage(e))
@@ -62,6 +88,7 @@ export function Stage({ presentation }: { presentation: boolean }) {
           }}
         />
         <canvas ref={ovRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+        {!presentation && <InteractiveObjectsPanel />}
         {!cam.active && <EmptyState error={cam.error} />}
         {fatal && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-10 text-center">
@@ -96,6 +123,41 @@ function EmptyState({ error }: { error: string | null }) {
         </button>
         <input ref={fileRef} type="file" accept="video/*" hidden onChange={(e) => e.target.files?.[0] && void studio.startVideoFile(e.target.files[0])} />
       </div>
+    </div>
+  )
+}
+
+function InteractiveObjectsPanel() {
+  const objects = useSyncExternalStore(subscribeInteractiveObjects, getInteractiveObjects)
+  const selected = getSelectedObjectId()
+  const file = useRef<HTMLInputElement>(null)
+  const [removeWhite, setRemoveWhite] = useState(true)
+  const [error, setError] = useState('')
+  const importFile = async (image?: File) => {
+    if (!image) return
+    try { setError(''); await addInteractiveImage(image, image.name, removeWhite) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not import image.') }
+    finally { if (file.current) file.current.value = '' }
+  }
+  return (
+    <div className="absolute bottom-3 left-3 z-10 w-64 rounded-2xl border border-white/10 bg-black/65 p-3 text-white shadow-xl backdrop-blur-xl" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-xs">AirPen objects</strong>
+        <button className="rounded-lg bg-white/10 px-2 py-1 text-[11px] hover:bg-white/15" onClick={() => file.current?.click()}>Import PNG</button>
+        <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
+      </div>
+      <label className="mt-2 flex items-center gap-2 text-[10px] text-white/70">
+        <input type="checkbox" checked={removeWhite} onChange={(e) => setRemoveWhite(e.target.checked)} /> Remove white background
+      </label>
+      <div className="mt-2 max-h-24 space-y-1 overflow-y-auto">
+        {objects.map((o) => <div key={o.id} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${selected === o.id ? 'bg-violet-500/30' : 'bg-white/5'}`}>
+          <button className="min-w-0 flex-1 truncate text-left text-[11px]" onClick={() => selectInteractiveObject(o.id)}>{o.name}</button>
+          <button aria-label={`Remove ${o.name}`} className="px-1 text-white/60 hover:text-white" onClick={() => removeInteractiveObject(o.id)}>×</button>
+        </div>)}
+        {!objects.length && <p className="text-[10px] leading-relaxed text-white/55">Import an image or send a transparent PNG from AirPen. Pinch an object to move; pinch with both hands to resize and rotate.</p>}
+      </div>
+      {error && <p role="alert" className="mt-1 text-[10px] text-rose-300">{error}</p>}
+      <a href="/" target="_blank" rel="noreferrer" className="mt-2 inline-block text-[10px] text-violet-200 underline">Talk to Reality (voice generation)</a>
     </div>
   )
 }
@@ -205,6 +267,7 @@ function overlayLoop(ref: React.RefObject<HTMLCanvasElement | null>) {
 
     // ---- pointing reticle
     const hs = live.hands
+    updateHandObjects(hs.hands, s.mirror, W / Math.max(1, H))
     if (s.gestures && hs.pointing && hs.target && hs.tip) {
       const [tx, ty] = [X(hs.target[0]), Y(hs.target[1])]
       ctx.save()
@@ -306,6 +369,7 @@ function overlayLoop(ref: React.RefObject<HTMLCanvasElement | null>) {
       for (const [x, y] of poly) { ctx.beginPath(); ctx.arc(X(x), Y(y), 3 * k, 0, Math.PI * 2); ctx.fillStyle = '#7cf2c4'; ctx.fill() }
       ctx.restore()
     }
+    drawInteractiveObjects(ctx, W, H)
   }
   raf = requestAnimationFrame(draw)
   return () => cancelAnimationFrame(raf)
