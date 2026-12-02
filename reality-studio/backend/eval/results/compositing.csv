@@ -1,0 +1,7 @@
+test,method,luma_correlation,texture_retention,psnr_db,mae,known_bg_frac
+recolor,naive_overlay,0.9994,0.4019,,,
+recolor,luminance_preserving,0.9973,1.041,,,
+removal,naive_mean_fill,,,26.82,0.0373,
+removal,opencv_inpaint,,,23.91,0.0453,
+removal,temporal_bg,,,29.6,0.0259,0.078
+removal,clean_plate,,,39.89,0.0039,

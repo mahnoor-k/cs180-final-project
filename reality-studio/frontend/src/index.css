@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-ink-950: #08090b;
+  --color-ink-900: #0d0e11;
+  --color-ink-850: #121317;
+  --color-ink-800: #17191e;
+  --color-ink-700: #22252c;
+  --color-ink-600: #2e323b;
+  --color-ink-500: #4a4f5b;
+  --color-ink-400: #6d7280;
+  --color-ink-300: #9a9fab;
+  --color-ink-200: #c6c9d1;
+  --color-ink-100: #e7e8ec;
+  --color-aurum: #f2c879;
+  --color-aurum-dim: #b8955a;
+  --color-violet-glow: #b48cff;
+  --color-signal: #7cf2c4;
+  --color-alert: #ff7a6b;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes breathe { 0%, 100% { opacity: .45 } 50% { opacity: 1 } }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 700px at 50% -10%, #15161b 0%, #0b0c0e 55%, #08090b 100%);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+::selection { background: rgba(242, 200, 121, .3); }
+* { scrollbar-width: thin; scrollbar-color: #2e323b transparent; }
+.glass-panel {
+  background: linear-gradient(180deg, rgba(23, 25, 30, .78), rgba(15, 16, 20, .78));
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 20px 50px -20px rgba(0,0,0,.6);
+}
+.hairline { border-color: rgba(255, 255, 255, .06); }
+.label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-400); font-weight: 600; }
+.mono { font-family: var(--font-mono); font-feature-settings: "zero"; }
+input[type=range] { accent-color: var(--color-aurum); }

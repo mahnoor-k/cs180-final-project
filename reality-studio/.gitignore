@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/weights/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/public/mediapipe/
+frontend/e2e/out/
+
+# Local config / outputs
+.env
+recordings/
+*.y4m
+.DS_Store
+backend/mobileclip*.ts

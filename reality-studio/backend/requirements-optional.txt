@@ -1,0 +1,2 @@
+# Optional local Whisper transcription (RS_WHISPER_MODEL). Generative edits use the Gemini API (no local model).
+faster-whisper>=1.0

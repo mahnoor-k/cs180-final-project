@@ -1,0 +1,3 @@
+test,method,luma_correlation,texture_retention
+recolor,naive_overlay,0.9994,0.4019
+recolor,luminance_preserving,0.9973,1.041

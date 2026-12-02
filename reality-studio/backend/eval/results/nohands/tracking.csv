@@ -1,0 +1,4 @@
+mode,object,mean_iou,min_iou,post_occlusion_iou,boundary_f,temporal_consistency,temporal_consistency_gt,flicker,centroid_err_px,track_ms_mean,track_ms_p95,sam_ms_mean,sam_calls
+flow+sam,cup,0.5965,0.0,0.2471,0.6621,0.8901,0.9746,0.0889,18.74,32.27,79.7,225.0,23
+flow+sam,apple,0.9232,0.6543,0.9713,0.9041,0.957,0.9621,0.0111,2.37,32.27,79.7,225.0,23
+flow+sam,banana,0.9195,0.8371,0.9122,0.9841,0.9428,0.9495,0.008,1.08,32.27,79.7,225.0,23
