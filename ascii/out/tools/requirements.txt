@@ -1,0 +1,6 @@
+numpy==2.1.1
+Pillow==10.4.0
+scipy==1.15.1
+shapely==2.1.2
+laspy==2.6.1
+lazrs==0.7.0
