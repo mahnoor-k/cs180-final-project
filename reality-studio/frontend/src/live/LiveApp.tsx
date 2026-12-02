@@ -125,8 +125,11 @@ export default function LiveApp() {
       {/* errors */}
       {(s.error || s.micError) && (
         <div className="absolute inset-x-0 top-20 flex justify-center px-6">
-          <div className="max-w-xl animate-rise rounded-xl border border-alert/30 bg-black/70 px-4 py-2.5 text-[13px] text-alert backdrop-blur">
-            {s.error ?? s.micError}
+          <div className="flex max-w-xl animate-rise items-center gap-3 rounded-xl border border-alert/30 bg-black/70 px-4 py-2.5 text-[13px] text-alert backdrop-blur">
+            <span>{s.error ?? s.micError}</span>
+            {s.phase === 'error' && !s.local && s.error?.startsWith('Camera unavailable:') && (
+              <button onClick={() => void session.retryCamera()} className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-white hover:bg-white/15">Retry camera</button>
+            )}
           </div>
         </div>
       )}

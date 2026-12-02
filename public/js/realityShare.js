@@ -4,6 +4,7 @@ const REALITY_ORIGIN = 'http://localhost:5180';
 export async function shareToReality(blob, name, removeWhite = false) {
   const reality = window.open(`${REALITY_ORIGIN}/?from=${encodeURIComponent(location.origin)}`, '_blank');
   if (!reality) throw new Error('Allow pop-ups for AirPen, then try Send to Reality again.');
+  window.dispatchEvent(new Event('airpen:handoff'));
   try { blob = await blob; } catch (error) { reality.close(); throw error; }
   if (!(blob instanceof Blob) || !blob.type.startsWith('image/')) throw new Error('Choose or generate an image first.');
 

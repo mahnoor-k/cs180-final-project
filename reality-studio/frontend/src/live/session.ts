@@ -81,6 +81,7 @@ class LiveSession {
   private wantMic = true
   private turnId = 0
   private started = false
+  private lifecycleInstalled = false
   private openedAt = 0
   private billed = 0
   private idleTimer: ReturnType<typeof setTimeout> | null = null
@@ -96,13 +97,16 @@ class LiveSession {
       if (live && !live.available) set({ error: 'Add REACTOR_API_KEY to reality-studio/.env (no restart needed), then speak.' })
     }).catch(() => set({ available: false, error: 'Backend offline — run ./start.sh' }))
     void fetch('/api/live/warm', { method: 'POST' }).catch(() => {})
-    // never bill for a stream nobody is watching
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) void this.close()
-      else if (get().edits.length) void this.apply()
-    })
-    window.addEventListener('pagehide', () => void this.close())
-    setInterval(() => { if (this.openedAt) set({ seconds: this.billed + (performance.now() - this.openedAt) / 1000 }) }, 500)
+    if (!this.lifecycleInstalled) {
+      this.lifecycleInstalled = true
+      // never bill for a stream nobody is watching
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) void this.close()
+        else if (get().edits.length) void this.apply()
+      })
+      window.addEventListener('pagehide', () => void this.close())
+      setInterval(() => { if (this.openedAt) set({ seconds: this.billed + (performance.now() - this.openedAt) / 1000 }) }, 500)
+    }
     try {
       const local = await navigator.mediaDevices.getUserMedia({
         audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
@@ -116,6 +120,13 @@ class LiveSession {
       return
     }
     this.startMic()
+  }
+
+  async retryCamera() {
+    if (get().local) return
+    this.started = false
+    set({ phase: 'starting', error: null, micError: null })
+    await this.start()
   }
 
   // ------------------------------------------------------------------ voice

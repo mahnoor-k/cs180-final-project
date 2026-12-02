@@ -89,6 +89,7 @@ stage.addEventListener('pointermove',e=>{if($('mouse').checked&&pointerId===e.po
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(name,e=>{if(pointerId===e.pointerId){pointerId=null;finish();}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}});
 window.addEventListener('pagehide',stop);
+window.addEventListener('airpen:handoff',stop);
 
 // Clean neutral sketch replay excludes webcam, glow, and tracking overlays.
 // Erasers are replayed onto transparency before compositing onto white.
