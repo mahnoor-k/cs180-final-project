@@ -11,6 +11,7 @@
 import { SanaStreamingModel } from '@reactor-models/sana-streaming/core'
 import { XmaxX21Model } from '@reactor-models/xmax-x2-1/core'
 import { create } from 'zustand'
+import { handleInteractiveVoice } from '../engine/interactiveObjects'
 
 export type Phase = 'starting' | 'camera' | 'connecting' | 'live' | 'error'
 export interface Turn { id: number; said: string; reply: string; source?: string; ignored?: boolean }
@@ -162,6 +163,7 @@ class LiveSession {
   say(text: string) {
     const said = text.trim()
     if (!said) return
+    if (handleInteractiveVoice(said)) return
     this.warm()
     this.queue = this.queue.then(() => this.handle(said)).catch((e) => set({ error: String(e) }))
   }

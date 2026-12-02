@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .venv/
+backend/.venv
 backend/weights/
 .pytest_cache/
 

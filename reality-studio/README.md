@@ -73,7 +73,7 @@ Use **Chrome** (best Web Speech + WebGL2 + MediaRecorder support). Allow camera 
 
 ### AirPen image objects
 
-Run AirPen on `http://localhost:8002` in one terminal and Reality Studio on `http://localhost:5180` in another. In AirPen, click **Put drawing in Reality** for the transparent hand drawing or **Put generated image in Reality** after image generation. Allow the popup. The image appears as a beveled 2.5D object over the camera. Pinch it with one hand to move it; pinch with two hands to resize and rotate. Mouse drag, the image import button, and voice commands such as “make it bigger”, “move it left”, “rotate right”, and “center it” are available too. The objects are included in screenshots and recordings. The separate AirPen **Make 3D model** button creates a GLB mesh; it is not needed for the 2.5D overlay.
+Run AirPen on `http://localhost:8002` and Reality Studio on `http://localhost:5180`. In AirPen, click **Put drawing in Reality** or **Put generated image in Reality**. It opens the Reactor live page (`/`) and layers the imported art over the live video. Pinch with one hand to move it; use two hands to resize and rotate. Say “make it bigger”, “move it left”, “rotate right”, or “center it” to adjust the selected art. Hair and clothing requests such as “make my hair pink” continue through Reactor’s full-frame live video API; the AirPen handoff does not use the local Studio masks. The separate AirPen **Make 3D model** action creates a GLB mesh.
 
 The handoff shares image data between the two local apps. AirPen drawing-to-image and image-to-mesh generation requires `FAL_KEY`; Reality Studio live voice generation requires `REACTOR_API_KEY`.
 
