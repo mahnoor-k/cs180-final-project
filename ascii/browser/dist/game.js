@@ -1,6 +1,20 @@
 import {loadCampusLife,drawLife} from './life.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
+import {makeAuditorium} from './auditorium.js';
+const auditorium = makeAuditorium();
+const enterButton = document.querySelector('#enter-wheeler');
+let wheeler;
+function atWheeler() {
+ return wheeler && !guide?.mode && Math.hypot(x - wheeler.X, y - wheeler.Y) < wheeler.Range;
+}
+function enterWheeler() {
+ if (!atWheeler() || auditorium.active) return;
+ keys.clear();
+ vx = vy = 0;
+ auditorium.open(atlas, () => { keys.clear(); enterButton.focus(); })
+   .catch(() => notify('Could not load the auditorium. Try entering again.'));
+}
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory}))}catch{}}
@@ -17,7 +31,7 @@ function listen(){
  if(performance.now()/1000-lastBell<4)return;lastBell=performance.now()/1000;
  bells.currentTime=0;bells.play().catch(()=>notify('Audio unavailable'));
 }
-function panel(mode){keys.clear();vx=vy=0;guide.open(mode)}
+function panel(mode){keys.clear();vx=vy=0;guide.open(mode);enterButton.hidden=!atWheeler()}
 const canvas=document.querySelector("canvas"), ctx=canvas.getContext("2d",{alpha:false});
 const status=document.querySelector("#status"), menu=document.querySelector("#places");
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -154,7 +168,10 @@ function revealGround(u,v,px,py,scale,depth){
  ctx.drawImage(opening,px+(left-u)*scale,py+(top-v)*scale,195*scale,200*scale);
 }
 function render(now){
- frame++;const dt=Math.min(.045,(now-last)/1000);last=now;if(guide.mode){requestAnimationFrame(render);return}move(dt);
+ frame++;const dt=Math.min(.045,(now-last)/1000);last=now;
+ if(auditorium.active){auditorium.step(dt,keys);requestAnimationFrame(render);return}
+ if(guide.mode){requestAnimationFrame(render);return}move(dt);
+ enterButton.hidden=!atWheeler();
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
  windStep(u,v,now/1000);
@@ -238,13 +255,22 @@ async function start(){
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
  life=await loadCampusLife();
+ wheeler=life.places.find(place=>place.Name==='Wheeler Hall');
+ enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin}));
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
- onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
+ onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ if(auditorium.active){
+  if(k==='escape'||k==='e'){e.preventDefault();if(!e.repeat)auditorium.close()}
+  else if(controls[k]){e.preventDefault();keys.add(controls[k])}
+  return;
+ }
+ if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
+ if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
  if(guide.mode){e.preventDefault();guide.key(k);return}
  if(!e.repeat){

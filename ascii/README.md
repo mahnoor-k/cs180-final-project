@@ -16,6 +16,12 @@ The first command that runs Python converts the three bundled glyph archives int
 
 Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
 
+### Wheeler Auditorium browser prototype
+
+Choose Wheeler Hall from **Visit**, or press **M**, **7**, **Enter**. On the south terrace, press **E** or click **Enter Wheeler**. Walk around Room 150 with the usual movement keys. **Esc**, **E**, or **Back to campus** returns you to your position on the terrace.
+
+The room boundary in `browser/dist/data/wheeler-150.json` comes from the space outline enclosing the “150” and “AUDITORIUM” labels in `WheelerHall-01552-0F01.dwg`. Its coordinates were converted from inches to metres and oriented for the overhead view. The stage, seats and player arrival are illustrative. The terrace connects directly to the auditorium for this demonstration.
+
 ## Play on Windows
 
 On x64 Windows with .NET Framework 4.8, double-click `out/Play.cmd`. The included executable uses the adjacent assets and runs offline. To compile the native program from the supplied C# source instead, run `powershell -ExecutionPolicy Bypass -File out/tools/build_game.ps1`. Run the native gameplay checks with `out/CampusWalks.exe --check` from a terminal.
