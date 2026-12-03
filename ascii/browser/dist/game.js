@@ -265,6 +265,7 @@ async function start(){
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
  onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(auditorium.active){
+  if(e.target.tagName==='SELECT' && k!=='escape')return;
   if(k==='escape'||k==='e'){e.preventDefault();if(!e.repeat)auditorium.close()}
   else if(controls[k]){e.preventDefault();keys.add(controls[k])}
   return;

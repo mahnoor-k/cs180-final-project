@@ -18,9 +18,9 @@ Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the 
 
 ### Wheeler Auditorium browser prototype
 
-Choose Wheeler Hall from **Visit**, or press **M**, **7**, **Enter**. On the south terrace, press **E** or click **Enter Wheeler**. Walk around Room 150 with the usual movement keys. **Esc**, **E**, or **Back to campus** returns you to your position on the terrace.
+Choose Wheeler Hall from **Visit**, or press **M**, **7**, **Enter**. On the south terrace, press **E** or click **Enter Wheeler**. You arrive in the entry lobby. Choose a destination under **Route to** and use the usual movement keys to follow the dashed line. The route updates from your current position. **Esc**, **E**, or **Back to campus** returns you to your position on the terrace.
 
-The room boundary in `browser/dist/data/wheeler-150.json` comes from the space outline enclosing the “150” and “AUDITORIUM” labels in `WheelerHall-01552-0F01.dwg`. Its coordinates were converted from inches to metres and oriented for the overhead view. The stage, seats and player arrival are illustrative. The terrace connects directly to the auditorium for this demonstration.
+The room boundary in `browser/dist/data/wheeler-150.json` comes from the space outline enclosing the “150” and “AUDITORIUM” labels in `WheelerHall-01552-0F01.dwg`. Its coordinates were converted from inches to metres and oriented for the overhead view. The stage, seats and player arrival are illustrative. The demonstration connects Room 150 to an illustrative lobby, corridors, two seminar rooms and a reading room. These connections are game geometry.
 
 ## Play on Windows
 

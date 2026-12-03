@@ -19,3 +19,4 @@
 #auditorium canvas { min-height: 0; }
 #auditorium footer { border-top: 1px solid var(--rule); flex-wrap: wrap; gap: 4px 12px; }
 #enter-wheeler { background: #dec995; color: #17251f; font-weight: 600; }
+#auditorium[open]{grid-template-rows:auto minmax(0,1fr) auto auto} #auditorium header{flex-wrap:wrap} #auditorium .plan-note{margin:0;padding:0 20px 10px;color:#b4bead;font:12px system-ui} #room-route{max-width:52vw}

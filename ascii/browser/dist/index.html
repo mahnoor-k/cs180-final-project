@@ -5,10 +5,12 @@
 <footer><span>WASD / arrows · walk &nbsp; Shift · run &nbsp; R · rotate</span><span><button id="enter-wheeler" hidden>Enter Wheeler · E</button> <button id="listen" hidden>Listen to bells</button> <button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button></span></footer>
 <dialog id="auditorium" aria-labelledby="auditorium-title">
   <header>
-    <div><small>WHEELER HALL · ROOM 150</small><h2 id="auditorium-title">Wheeler Auditorium</h2></div>
+    <div><small>WHEELER HALL · FIRST FLOOR</small><h2 id="auditorium-title">Indoor walk</h2></div>
+    <label>Route to <select id="room-route"><option value="">Explore freely</option></select></label>
     <button id="leave-wheeler" autofocus>Back to campus <kbd>Esc</kbd></button>
   </header>
-  <canvas aria-label="Walkable overhead view of Wheeler Auditorium"></canvas>
-  <footer><span>WASD / arrows · walk &nbsp; Shift · run</span><span>Room outline from the floor plan · Stage and seating are illustrative</span></footer>
+  <canvas aria-label="Walkable Wheeler prototype floor"></canvas>
+  <footer><span>WASD / arrows · walk &nbsp; Shift · run</span><span><output aria-live="polite"></output></span></footer>
+  <p class="plan-note">Room 150 follows the drawing. Hallways, other rooms and furnishings are illustrative.</p>
 </dialog>
 <script type="module" src="game.js"></script></html>

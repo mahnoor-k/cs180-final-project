@@ -1,3 +1,4 @@
+import { destinations, insideWing, drawWing, makeRouter} from './hallways.js';
 // Coordinates use metres in the room's local frame. Only the outline comes
 // from the drawing. Benches, platform and arrival are game scenery.
 const arrival = {x: 16.2, y: 20.7};
@@ -25,11 +26,11 @@ function createRoom(outline) {
   const obstacles = [platform, ...benches];
   return {
     outline, benches,
-    width: Math.max(...outline.map(p => p[0])),
-    height: Math.max(...outline.map(p => p[1])),
+    width: 44,
+    height: 44,
     clear(x, y) {
-      if (!contains(outline, x - radius, y) || !contains(outline, x + radius, y) ||
-          !contains(outline, x, y - radius) || !contains(outline, x, y + radius)) return false;
+      const floor = (px, py) => contains(outline, px, py) || insideWing(px, py);
+      if (!floor(x-radius,y) || !floor(x+radius,y) || !floor(x,y-radius) || !floor(x,y+radius)) return false;
       return obstacles.every(b => x + radius <= b.x || x - radius >= b.x + b.width ||
                                   y + radius <= b.y || y - radius >= b.y + b.height);
     }
@@ -80,7 +81,11 @@ export function makeAuditorium() {
   const canvas = dialog.querySelector('canvas'), g = canvas.getContext('2d');
   const backdrop = document.createElement('canvas');
   let room, loading, walker, onLeave, view;
-  let x, y, facing, travel;
+  let x, y, facing, travel, router;
+  const select = dialog.querySelector('select');
+  const info = dialog.querySelector('output');
+  for (const destination of destinations) select.add(new Option(destination.name, destination.name));
+  select.onchange = () => { router?.target(select.value); select.blur(); };
 
   function close() {
     if (!dialog.open) return;
@@ -104,6 +109,7 @@ export function makeAuditorium() {
     bg.fillRect(0, 0, width, height);
     bg.setTransform(scale, 0, 0, scale, view.left, view.top);
     paintRoom(bg, room);
+    drawWing(bg);
   }
 
   return {
@@ -112,7 +118,9 @@ export function makeAuditorium() {
     async open(atlas, leave) {
       onLeave = leave;
       walker = atlas;
-      ({x, y} = arrival);
+      x = 16; y = 41;
+      select.value = "";
+      router?.target("");
       facing = 0;
       travel = 0;
       dialog.showModal();
@@ -123,6 +131,8 @@ export function makeAuditorium() {
             return response.json();
           }).then(plan => createRoom(plan.outline));
           room = await loading;
+          router = makeRouter(room);
+          router.target(select.value);
         } catch (error) {
           loading = null;
           close();
@@ -148,6 +158,11 @@ export function makeAuditorium() {
       resize();
       g.drawImage(backdrop, 0, 0);
       const {scale, left, top} = view;
+      g.save();
+      g.setTransform(scale, 0, 0, scale, left, top);
+      const message = router.draw(g, x, y);
+      if (info.textContent !== message) info.textContent = message;
+      g.restore();
       const px = left + x * scale, py = top + y * scale;
       g.fillStyle = '#dfbd7480';
       g.beginPath();
