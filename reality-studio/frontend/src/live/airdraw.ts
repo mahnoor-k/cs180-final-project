@@ -12,8 +12,6 @@ import { isOpenPalm, isPinch, pinchRatio, type Landmark } from './gesture'
 export type Pt = [number, number]
 export type Box = { left: number; right: number; top: number; bottom: number }
 export type Pose = 'placed' | 'held' | 'worn'
-/** A drawn object in the scene, as the session knows it (box in percent of the raw camera frame). */
-export interface SceneObject { id: string; box: Box; pose: Pose; label: string }
 
 interface DrawState {
   /** pinching draws only while this is on */
@@ -22,14 +20,12 @@ interface DrawState {
   handReady: boolean
   /** a sketch is being turned into an object */
   materializing: boolean
-  /** an object is in the user's pinch */
-  carrying: boolean
   /** short how-to shown after the first object appears */
   tip: string | null
 }
 
 export const useDraw = create<DrawState>(() => ({
-  mode: false, strokes: 0, handReady: false, materializing: false, carrying: false, tip: null,
+  mode: false, strokes: 0, handReady: false, materializing: false, tip: null,
 }))
 const set = useDraw.setState
 
@@ -47,18 +43,6 @@ const PALM_MS = 500
 /** sketches smaller than this (fraction of frame diagonal) are treated as accidental pinches */
 const MIN_EXTENT = 0.05
 const INK = '#f2c879'
-/** how far outside an object's box a pinch still grabs it (fraction of the frame) */
-const GRAB_PAD = 0.06
-/** pinch an object and keep still this long to pick it up into your hand */
-const HOLD_MS = 900
-const HOLD_STILL = 0.035
-/** release faster than this (frame widths per second) to throw */
-const THROW_SPEED = 1.4
-/** a flick this fast can throw an object out of the frame (it's gone) */
-const THROW_AWAY = 2.8
-const GRAVITY = 2.6
-const FLOOR = 0.97
-
 /** One Euro filter (Casiez et al.): smooth when slow, responsive when fast. */
 class OneEuro {
   private x: number | null = null
@@ -85,21 +69,7 @@ class OneEuro {
 }
 
 interface Group { id: number; strokes: Pt[][]; t0: number; fadeAt: number | null }
-interface Grab { id: string; strokes: Pt[][]; start: Pt; t0: number; moved: boolean; held: boolean }
-interface Flight { id: string; shape: Pt[][]; c: Pt; v: Pt; spin: number; t0: number; last: number; trail: Pt[]; bounces: number; hard: boolean }
 interface Label { text: string; at: Pt; t0: number }
-
-const shift = (strokes: Pt[][], dx: number, dy: number): Pt[][] => strokes.map((s) => s.map(([x, y]) => [x + dx, y + dy] as Pt))
-function centerOf(strokes: Pt[][]): Pt {
-  const b = boundsOf(strokes)
-  return b ? [(b.left + b.right) / 200, (b.top + b.bottom) / 200] : [0.5, 0.5]
-}
-/** a placeholder outline (a ring) for objects that have no sketch to show */
-function ringIn(b: Box): Pt[][] {
-  const cx = (b.left + b.right) / 200, cy = (b.top + b.bottom) / 200
-  const rx = (b.right - b.left) / 200, ry = (b.bottom - b.top) / 200
-  return [Array.from({ length: 33 }, (_, i) => [cx + rx * Math.cos(i / 16 * Math.PI), cy + ry * Math.sin(i / 16 * Math.PI)] as Pt)]
-}
 
 /** Strokes in normalized coords → bounding box in percent of the frame. */
 export function boundsOf(strokes: Pt[][]): Box | null {
@@ -161,32 +131,12 @@ class AirDraw {
   private lastTime = -1
   private lastInk = 0
   private holdUntil = 0
-  private hand: 'left' | 'right' = 'right'
-  private hist: { t: number; p: Pt }[] = []
-  /** each drawn object's sketch, at the object's current place: the ghost you carry around */
-  private shapes = new Map<string, Pt[][]>()
-  private grab: Grab | null = null
-  private hover: string | null = null
-  private flights: Flight[] = []
   private labels: Label[] = []
   private tipShown = false
   /** called once the user pauses after drawing; the session turns the sketch into an object */
   onSketch: (() => void) | null = null
   /** called when a new sketch begins, so a Reactor session can start connecting while the user draws */
   onStrokeStart: (() => void) | null = null
-  /** the drawn objects that can be grabbed */
-  objects: () => SceneObject[] = () => []
-  /** an object was pinched: hide it from the video while its ghost is carried */
-  onGrab: ((id: string) => void) | null = null
-  /** put down gently at a new place */
-  onPlace: ((id: string, box: Box, strokes: Pt[][]) => void) | null = null
-  /** kept still in the pinch: now held in that hand */
-  onHold: ((id: string, hand: 'left' | 'right') => void) | null = null
-  /** a thrown object came to rest */
-  onLand: ((id: string, box: Box) => void) | null = null
-  /** thrown out of the frame */
-  onAway: ((id: string) => void) | null = null
-
   start(camera: MediaStream) {
     const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: camera })
     this.raw = v
@@ -247,14 +197,13 @@ class AirDraw {
   }
 
   /** The object is on its way: dissolve the ink (after Reactor has had a moment to draw it). Not used: hand it back.
-   *  A sketch that became an object is remembered as that object's ghost, and drawing mode ends. */
+   *  Once a sketch became an object, drawing mode ends. */
   release(id: number, used: boolean, obj?: { id: string; label: string }) {
     const g = this.groups.find((x) => x.id === id)
     if (!g) return
     if (used) {
       g.fadeAt = performance.now() + 1200
       if (obj) {
-        this.shapes.set(obj.id, g.strokes)
         const b = boundsOf(g.strokes)!
         setTimeout(() => {
           sfx.chime()
@@ -263,7 +212,7 @@ class AirDraw {
         this.setMode(false)
         if (!this.tipShown) {
           this.tipShown = true
-          set({ tip: 'Pinch it to move it · hold still to pick it up · flick to throw' })
+          set({ tip: 'Say “move it left”, “make it bigger” or “put it on my head”' })
           setTimeout(() => set({ tip: null }), 7000)
         }
       }
@@ -279,30 +228,6 @@ class AirDraw {
   /** A short name tag that floats up from a point (normalized raw-camera coords) and fades. */
   label(text: string, at: Pt) {
     if (text) this.labels.push({ text, at, t0: performance.now() })
-  }
-
-  /** Being carried or in flight: the app must not move it. */
-  isBusy(id: string): boolean {
-    return this.grab?.id === id || this.flights.some((f) => f.id === id)
-  }
-
-  /** The object moved by itself (a drawn creature wandering): its ghost moves with it. */
-  shiftShape(id: string, dx: number, dy: number) {
-    const s = this.shapes.get(id)
-    if (s) this.shapes.set(id, shift(s, dx, dy))
-  }
-
-  /** Dev/test: pinch an object at its centre, then put it down at `to`, keep it in the hand, or release with a
-   *  velocity (frame sizes per second) to throw it. */
-  simulate(id: string, to: Pt, opts: { hold?: boolean; velocity?: Pt } = {}) {
-    const o = this.objects().find((x) => x.id === id)
-    if (!o) return
-    const from: Pt = [(o.box.left + o.box.right) / 200, (o.box.top + o.box.bottom) / 200]
-    this.cursor = from
-    this.beginGrab(o, from)
-    if (opts.hold) { this.cursor = to; this.pickUp(); return }
-    this.cursor = to
-    this.endGrab(to, opts.velocity ?? [0, 0])
   }
 
   /** Dev/test: add a finished stroke in normalized raw-camera coordinates. */
@@ -330,12 +255,10 @@ class AirDraw {
     const v = this.raw
     const now = performance.now()
     if (v && v.readyState >= 2) {
-      const interact = this.grab || this.objects().length > 0
-      if (useDraw.getState().mode || interact) this.track(v, now)
+      if (useDraw.getState().mode) this.track(v, now)
       else if (this.cursor) { this.cursor = null; this.pinching = false; this.endStroke() }
     }
     this.maybeSettle(now)
-    this.fly(now)
     this.paint(now)
   }
 
@@ -358,34 +281,24 @@ class AirDraw {
     if (!h) {
       // a brief miss mid-stroke is the tracker (motion blur, a finger hiding the tip), not the user lifting the pen
       if (this.current && now - this.seenAt < DROPOUT_MS) return
-      // a fast flick often blurs the hand out of view: that counts as letting go
-      if (this.grab) this.endGrab(this.cursor ?? this.grab.start, this.velocity(now))
-      this.cursor = null; this.pinching = false; this.pinchFlip = 0; this.hover = null; this.endStroke(); this.fx.reset(); this.fy.reset(); this.hist = []
+      this.cursor = null; this.pinching = false; this.pinchFlip = 0; this.endStroke(); this.fx.reset(); this.fy.reset()
       this.palmSince = null
       return
     }
     this.seenAt = now
-    // MediaPipe labels hands as if the image were mirrored; the raw camera is not, so swap
-    const side = res.handedness?.[k]?.[0]?.categoryName
-    if (side) this.hand = side === 'Left' ? 'right' : 'left'
     const was = this.pinching
     // debounce: one odd frame (a fingertip briefly mislocated) neither starts nor breaks a stroke
     if (isPinch(h, aspect, was) !== was) {
       if (++this.pinchFlip >= PINCH_FRAMES) { this.pinching = !was; this.pinchFlip = 0 }
     } else this.pinchFlip = 0
-    // the pen (and the grab point) is between thumb and index tip
-    const drawing = useDraw.getState().mode && !this.grab
+    // the pen is between thumb and index tip
     const pen: Pt = [(h[4].x + h[8].x) / 2, (h[4].y + h[8].y) / 2]
     // the cursor jumped (other hand, or the hand came back elsewhere): don't smooth across the jump
     if (!this.pinching && this.cursor && Math.hypot((pen[0] - this.cursor[0]) * aspect, pen[1] - this.cursor[1]) > 0.15) {
-      this.fx.reset(); this.fy.reset(); this.hist = []
+      this.fx.reset(); this.fy.reset()
     }
     const p: Pt = [this.fx.filter(pen[0], now), this.fy.filter(pen[1], now)]
     this.cursor = p
-    this.hist.push({ t: now, p })
-    while (this.hist.length && now - this.hist[0].t > 250) this.hist.shift()
-
-    if (!drawing) { this.interact(p, was, now); return }
 
     if (!this.pinching) {
       this.endStroke(now - LIFT_TRIM_MS)
@@ -407,7 +320,7 @@ class AirDraw {
   }
 
   /**
-   * Which of up to two hands to follow. Mid-pinch (drawing or carrying): the one at the pen, so a second hand
+   * Which of up to two hands to follow. Mid-pinch: the one at the pen, so a second hand
    * entering the frame can't steal the stroke. Otherwise a hand that is pinching, else the one nearest the cursor.
    */
   private pickHand(hands: Landmark[][], aspect: number): number {
@@ -434,146 +347,6 @@ class AirDraw {
     if (Math.hypot(b.right - b.left, b.bottom - b.top) / 100 < MIN_EXTENT) { this.clear(); return }
     this.holdUntil = 0
     this.onSketch()
-  }
-
-  // ------------------------------------------------------------------ grabbing, holding, throwing
-
-  private hit(p: Pt): SceneObject | null {
-    const objs = this.objects()
-    const inBox = objs.filter((o) => o.pose !== 'held').filter((o) =>
-      p[0] > o.box.left / 100 - GRAB_PAD && p[0] < o.box.right / 100 + GRAB_PAD
-      && p[1] > o.box.top / 100 - GRAB_PAD && p[1] < o.box.bottom / 100 + GRAB_PAD)
-    if (inBox.length) {
-      // the closest centre wins when boxes overlap
-      const dist = (o: SceneObject) => Math.hypot(p[0] - (o.box.left + o.box.right) / 200, p[1] - (o.box.top + o.box.bottom) / 200)
-      return inBox.sort((a, b) => dist(a) - dist(b))[0]
-    }
-    // the object in your hand moves with your hand, so a pinch takes it back out
-    return objs.find((o) => o.pose === 'held') ?? null
-  }
-
-  private interact(p: Pt, was: boolean, now: number) {
-    if (!this.grab) {
-      const o = this.hit(p)
-      this.hover = o && o.pose !== 'held' ? o.id : null
-      if (this.pinching && !was && o) this.beginGrab(o, p)
-      return
-    }
-    const g = this.grab
-    if (!this.pinching) { this.endGrab(p, this.velocity(now)); return }
-    if (Math.hypot(p[0] - g.start[0], p[1] - g.start[1]) > HOLD_STILL) g.moved = true
-    if (!g.moved && !g.held && now - g.t0 > HOLD_MS) this.pickUp()
-  }
-
-  private beginGrab(o: SceneObject, p: Pt) {
-    let strokes = this.shapes.get(o.id) ?? ringIn(o.box)
-    if (o.pose === 'held') {
-      const c = centerOf(strokes)
-      strokes = shift(strokes, p[0] - c[0], p[1] - c[1])
-    }
-    this.grab = { id: o.id, strokes, start: p, t0: performance.now(), moved: false, held: o.pose === 'held' }
-    this.hover = null
-    set({ carrying: true })
-    sfx.pick()
-    this.onGrab?.(o.id)
-  }
-
-  /** Kept still in the pinch: the object goes into the hand and the video model draws it there from now on. */
-  private pickUp() {
-    const g = this.grab
-    if (!g) return
-    this.grab = null
-    set({ carrying: false })
-    const c = this.cursor ?? g.start
-    const at = centerOf(g.strokes)
-    const ghost = shift(g.strokes, c[0] - at[0], c[1] - at[1])
-    this.shapes.set(g.id, ghost)
-    this.groups.push({ id: -1, strokes: ghost, t0: performance.now(), fadeAt: performance.now() + 900 })
-    sfx.place()
-    this.label('In your hand', [c[0], c[1] - 0.08])
-    this.onHold?.(g.id, this.hand)
-  }
-
-  private endGrab(p: Pt, v: Pt) {
-    const g = this.grab
-    if (!g) return
-    this.grab = null
-    set({ carrying: false })
-    const strokes = shift(g.strokes, p[0] - g.start[0], p[1] - g.start[1])
-    const speed = Math.hypot(v[0], v[1])
-    if (speed > THROW_SPEED) {
-      const c = centerOf(strokes)
-      const k = Math.min(1, 3.5 / speed) * 0.8
-      this.flights.push({
-        id: g.id, shape: shift(strokes, -c[0], -c[1]), c, v: [v[0] * k, v[1] * k], spin: v[0] * 2.5,
-        t0: performance.now(), last: performance.now(), trail: [c], bounces: 0, hard: speed > THROW_AWAY,
-      })
-      sfx.whoosh()
-      return
-    }
-    this.shapes.set(g.id, strokes)
-    this.groups.push({ id: -1, strokes, t0: performance.now(), fadeAt: performance.now() + 1300 })
-    sfx.place()
-    this.onPlace?.(g.id, boundsOf(strokes)!, strokes)
-  }
-
-  /** Peak hand velocity over the last ~0.2 s: the pinch opens as the flick slows down, so the latest sample is too late. */
-  private velocity(now: number): Pt {
-    let best: Pt = [0, 0]
-    const h = this.hist.filter((x) => now - x.t < 220)
-    for (let i = 0; i < h.length; i++) {
-      for (let j = i + 1; j < h.length; j++) {
-        const dt = (h[j].t - h[i].t) / 1000
-        if (dt < 0.05) continue
-        const v: Pt = [(h[j].p[0] - h[i].p[0]) / dt, (h[j].p[1] - h[i].p[1]) / dt]
-        if (Math.hypot(...v) > Math.hypot(...best)) best = v
-        break
-      }
-    }
-    return best
-  }
-
-  /** Thrown objects: a ballistic arc with gravity, bouncing on the bottom of the frame; out the side means gone. */
-  private fly(now: number) {
-    for (const f of this.flights) {
-      const dt = Math.min(0.05, (now - f.last) / 1000)
-      f.last = now
-      const b = boundsOf(f.shape)!
-      const halfH = (b.bottom - b.top) / 200
-      const halfW = (b.right - b.left) / 200
-      f.v[1] += GRAVITY * dt
-      f.c = [f.c[0] + f.v[0] * dt, f.c[1] + f.v[1] * dt]
-      if (f.c[1] + halfH > FLOOR && f.v[1] > 0) {
-        f.c[1] = FLOOR - halfH
-        f.v = [f.v[0] * 0.45, -f.v[1] * 0.35]
-        f.bounces++
-        if (f.bounces === 1) sfx.place()
-      }
-      // only a hard flick leaves the frame; anything gentler bounces off the edges
-      if (!f.hard || f.bounces) {
-        if (f.c[0] < halfW && f.v[0] < 0) { f.c[0] = halfW; f.v[0] = -f.v[0] * 0.5 }
-        if (f.c[0] > 1 - halfW && f.v[0] > 0) { f.c[0] = 1 - halfW; f.v[0] = -f.v[0] * 0.5 }
-      }
-      f.trail.push(f.c)
-      if (f.trail.length > 14) f.trail.shift()
-    }
-    const done = this.flights.filter((f) => f.c[0] < -0.08 || f.c[0] > 1.08 || f.bounces >= 3
-      || (f.bounces > 0 && Math.hypot(...f.v) < 0.25) || now - f.t0 > 2500)
-    for (const f of done) {
-      this.flights = this.flights.filter((x) => x !== f)
-      if (f.c[0] < -0.08 || f.c[0] > 1.08) {
-        this.shapes.delete(f.id)
-        sfx.poof()
-        this.onAway?.(f.id)
-        continue
-      }
-      // thrown things come to rest on the floor, not wherever the timer caught them
-      const b = boundsOf(f.shape)!
-      const strokes = shift(f.shape, f.c[0], FLOOR - (b.bottom - b.top) / 200)
-      this.shapes.set(f.id, strokes)
-      this.groups.push({ id: -1, strokes, t0: now, fadeAt: now + 1300 })
-      this.onLand?.(f.id, boundsOf(strokes)!)
-    }
   }
 
   /** `cutoff`: drop points added after this time (the hook from curling the finger) */
@@ -649,54 +422,6 @@ class AirDraw {
       c.restore()
     }
 
-    if (this.hover && !this.grab) {
-      const s = this.shapes.get(this.hover)
-      if (s) ink(s, 0.28 + 0.12 * Math.sin(now / 160), 22)
-    }
-
-    if (this.grab && this.cursor) {
-      const g = this.grab
-      const held = !g.moved && !g.held ? Math.min(1, (now - g.t0) / HOLD_MS) : 0
-      const s = shift(g.strokes, this.cursor[0] - g.start[0], this.cursor[1] - g.start[1])
-      ink(s, 0.95, 30 + 10 * Math.sin(now / 90))
-      if (held > 0.15) {
-        // a filling ring: keep still to pick it up
-        const [x, y] = [this.cursor[0] * w, this.cursor[1] * h]
-        c.save()
-        c.strokeStyle = INK
-        c.lineWidth = 3
-        c.shadowColor = INK
-        c.shadowBlur = 12
-        c.beginPath()
-        c.arc(x, y, 22 * (h / 720), -Math.PI / 2, -Math.PI / 2 + held * Math.PI * 2)
-        c.stroke()
-        c.restore()
-      }
-    }
-
-    for (const f of this.flights) {
-      const t = (now - f.t0) / 1000
-      // a comet tail of sparks along the arc
-      c.save()
-      c.fillStyle = '#fff4d6'
-      c.shadowColor = INK
-      c.shadowBlur = 14
-      f.trail.forEach((p, i) => {
-        const a = (i + 1) / f.trail.length
-        c.globalAlpha = a * 0.8
-        c.beginPath()
-        c.arc(p[0] * w, p[1] * h, (2 + a * 5) * (h / 720), 0, Math.PI * 2)
-        c.fill()
-      })
-      c.restore()
-      c.save()
-      c.translate(f.c[0] * w, f.c[1] * h)
-      c.rotate(f.spin * t)
-      c.translate(-f.c[0] * w, -f.c[1] * h)
-      ink(shift(f.shape, f.c[0], f.c[1]), 1, 34)
-      c.restore()
-    }
-
     this.labels = this.labels.filter((l) => now - l.t0 < 3200)
     for (const l of this.labels) {
       const t = (now - l.t0) / 3200
@@ -723,14 +448,14 @@ class AirDraw {
     }
 
     const drawing = useDraw.getState().mode
-    if (this.cursor && (drawing || this.grab || this.hover)) {
+    if (this.cursor && drawing) {
       const [x, y] = [this.cursor[0] * w, this.cursor[1] * h]
-      const active = this.pinching && (drawing || !!this.grab)
+      const active = this.pinching
       c.save()
       c.beginPath()
       c.arc(x, y, active ? 9 : 15, 0, Math.PI * 2)
       c.lineWidth = 2.5
-      c.strokeStyle = active || this.hover ? INK : 'rgba(255,255,255,0.75)'
+      c.strokeStyle = active ? INK : 'rgba(255,255,255,0.75)'
       c.fillStyle = active ? 'rgba(242,200,121,0.55)' : 'transparent'
       c.shadowColor = INK
       c.shadowBlur = active ? 16 : 0

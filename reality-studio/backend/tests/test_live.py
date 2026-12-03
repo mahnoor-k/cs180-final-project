@@ -1,6 +1,6 @@
 import asyncio
 
-from app.live import MAX_PROMPT, PRESERVE, _carry, _clip, _drawing_note, compose, place, place_text
+from app.live import MAX_PROMPT, PRESERVE, PRESERVE_BG, _carry, _clean, _clip, _drawing_note, compose, place, place_text
 
 
 def test_clip_ends_on_a_full_sentence():
@@ -45,24 +45,48 @@ def test_carry_gives_a_new_drawn_object_the_sketch_box():
     assert [e["id"] for e in out] == ["d1", "d2"] and out[1]["box"]["left"] == 60
 
 
-def test_hidden_objects_are_left_out_of_the_prompt():
-    assert compose([dict(HEART, hidden=True)]) == ""
-
-
-def test_place_moves_and_holds_without_an_llm():
+def test_place_moves_a_drawn_object_without_an_llm():
     moved = asyncio.run(place({"edits": [HEART], "id": "d1", "box": {"left": 60, "right": 80, "top": 70, "bottom": 95}}))
     e = moved["edits"][0]
     assert e["box"]["left"] == 60 and "bottom edge" in e["text"] and e["text"].startswith("Add a single glossy red heart")
-    held = asyncio.run(place({"edits": [HEART], "id": "d1", "pose": "held", "hand": "right"}))
-    assert "person's right hand" in held["edits"][0]["text"] and held["edits"][0]["pose"] == "held"
+
+
+def test_one_background_at_a_time_and_it_goes_first():
+    beach = {"label": "Beach background", "text": "Replace the entire background with a beach.", "background": True}
+    space = {"label": "Space background", "text": "Replace the entire background with space.", "background": True}
+    out = _clean([beach, HEART, space])
+    assert [e["label"] for e in out] == ["Red heart", "Space background"]
+    p = compose(out)
+    assert p.startswith("Replace the entire background with space.") and p.endswith(PRESERVE_BG)
+
+
+def test_a_sketch_snaps_to_what_it_touches():
+    box = {"left": 40, "right": 60, "top": 60, "bottom": 85}
+    mug = [{"label": "Mug", "text": "Add a mug.", "what": "a blue mug", "anchor": "surface"}]
+    out = _carry([], _clean(mug), box, "d4")
+    assert "resting on the surface" in out[0]["text"] and "contact shadow" in out[0]["text"] and "anchor" not in out[0]
+    crown = [{"label": "Crown", "text": "Add a gold crown worn on the head.", "what": "a gold crown", "anchor": "worn"}]
+    out = _carry([], _clean(crown), box, "d5")
+    assert out[0]["text"] == crown[0]["text"] and out[0]["pose"] == "worn"
+
+
+def test_putting_a_creature_on_the_head_stops_its_walk():
+    bird = dict(HEART, what="a bluebird", motion="fly")
+    new = _clean([{"label": "Red heart", "text": "Add a bluebird perched on the person's head.", "what": "a bluebird",
+                   "motion": "fly", "anchor": "worn"}])
+    out = _carry([bird], new, None, None)
+    assert out[0]["pose"] == "worn" and out[0]["id"] == "d1"
+    r = asyncio.run(place({"edits": out, "id": "d1", "box": {"left": 5, "right": 20, "top": 5, "bottom": 25},
+                           "wander": True}))
+    assert not r["changed"] and "perched" in r["edits"][0]["text"]
 
 
 def test_new_floating_object_gets_one_templated_place():
     new = [{"label": "Star", "text": "Add a gold star in the center, filling the middle-right.", "what": "a gold star",
             "floating": True}]
-    out = _carry([], new, {"left": 70, "right": 90, "top": 10, "bottom": 30}, "d3")
+    out = _carry([], _clean(new), {"left": 70, "right": 90, "top": 10, "bottom": 30}, "d3")
     t = out[0]["text"]
-    assert t.startswith("Add a single gold star") and "upper-right" in t and "center" not in t and "floating" not in out[0]
+    assert t.startswith("Add a single gold star") and "upper-right" in t and "center" not in t and "bobbing" in t
 
 
 def test_place_text_names_the_region():
@@ -75,10 +99,3 @@ def test_a_drawn_creature_moves_with_its_heading():
                            "heading": "left", "wander": True}))
     t = r["edits"][0]["text"]
     assert r["changed"] and "flying toward the left in the upper-left" in t and r["edits"][0]["motion"] == "fly"
-
-
-def test_a_wander_step_never_undoes_a_grab():
-    bird = dict(HEART, motion="fly", hidden=True)
-    r = asyncio.run(place({"edits": [bird], "id": "d1", "box": {"left": 5, "right": 20, "top": 5, "bottom": 25},
-                           "wander": True}))
-    assert not r["changed"] and r["edits"][0]["hidden"]

@@ -19,14 +19,13 @@ export interface Turn { id: number; said: string; reply: string; source?: string
 export interface Edit {
   label: string
   text: string
-  /** drawn objects: what it is (no position), its id, where it is (percent of the raw frame) and how it is attached */
+  /** drawn objects: what it is (no position), its id, where it is (percent of the raw frame) and how it is attached
+   *  (worn on / held by the person, or placed in the room) */
   what?: string
   id?: string
   box?: Box
   pose?: Pose
   hand?: 'left' | 'right'
-  /** being carried in a pinch: left out of the prompt */
-  hidden?: boolean
   /** a drawn creature or vehicle: the app moves it around the frame */
   motion?: 'fly' | 'swim' | 'walk'
 }
@@ -146,17 +145,6 @@ class LiveSession {
       airdraw.start(camera)
       airdraw.onSketch = () => this.materialize()
       airdraw.onStrokeStart = () => this.warm()
-      airdraw.objects = () => get().edits.flatMap((e) =>
-        e.id && e.box && !e.hidden ? [{ id: e.id, box: e.box, pose: e.pose ?? 'placed', label: e.label }] : [])
-      airdraw.onGrab = (id) => this.place({ id, hidden: true })
-      airdraw.onHold = (id, hand) => this.place({ id, pose: 'held', hand })
-      airdraw.onLand = (id, box) => this.place({ id, box })
-      airdraw.onAway = (id) => this.place({ id, remove: true })
-      airdraw.onPlace = (id, box, strokes) => {
-        this.place({ id, box })
-        // not queued: a slow answer must not delay the next grab
-        this.queue = this.queue.then(() => { void this.attach(id, strokes).catch(() => {}) })
-      }
       set({ local, phase: 'camera' })
       this.snapshot()
     } catch (e) {
@@ -283,9 +271,8 @@ class LiveSession {
 
   // ------------------------------------------------------------------ moving drawn objects
 
-  /** Grab / put down / hold / throw away a drawn object. The edit text comes from a template, so no LLM wait. */
-  private place(req: { id: string; box?: Box; pose?: Pose; hand?: 'left' | 'right'; hidden?: boolean; remove?: boolean;
-    heading?: 'left' | 'right'; wander?: boolean }) {
+  /** Move a wandering drawn object. The edit text comes from a template, so no LLM wait. */
+  private place(req: { id: string; box: Box; heading?: 'left' | 'right'; wander?: boolean }) {
     this.warm()
     this.queue = this.queue.then(async () => {
       const r = await fetch('/api/live/place', {
@@ -301,8 +288,7 @@ class LiveSession {
   private wander() {
     const s = get()
     if (s.phase !== 'live' || s.busy) return
-    const movers = s.edits.filter((e) => e.motion && e.id && e.box && !e.hidden && (e.pose ?? 'placed') === 'placed'
-      && !airdraw.isBusy(e.id))
+    const movers = s.edits.filter((e) => e.motion && e.id && e.box && (e.pose ?? 'placed') === 'placed')
     if (!movers.length) return
     const e = movers[this.wanderTurn++ % movers.length]
     const b = e.box!, id = e.id!
@@ -320,7 +306,6 @@ class LiveSession {
     if (e.motion !== 'walk' && (cy < y0 || cy > y1)) { a = -a; cy = Math.min(y1, Math.max(y0, cy)) }
     this.heading.set(id, a)
     const box = { left: Math.round(cx - w / 2), right: Math.round(cx + w / 2), top: Math.round(cy - h / 2), bottom: Math.round(cy + h / 2) }
-    airdraw.shiftShape(id, (box.left - b.left) / 100, (box.top - b.top) / 100)
     const centre = (x: Box): [number, number] => [(x.left + x.right) / 2, (x.top + x.bottom) / 2]
     if (seen) this.glides.set(id, { from, to: centre(box), t0: performance.now() })
     else this.glides.delete(id)
@@ -337,7 +322,7 @@ class LiveSession {
     const pts: { x: number; y: number }[] = []
     for (const [id, g] of this.glides) {
       const e = get().edits.find((x) => x.id === id)
-      if (!e?.motion || e.hidden || (e.pose ?? 'placed') !== 'placed' || airdraw.isBusy(id)) { this.glides.delete(id); continue }
+      if (!e?.motion || (e.pose ?? 'placed') !== 'placed') { this.glides.delete(id); continue }
       if (now - g.t0 > GLIDE_MS + 200) { this.glides.delete(id); continue }
       const k = Math.min(1, (now - g.t0) / GLIDE_MS)
       const at = (i: 0 | 1) => Math.min(1, Math.max(0, (g.from[i] + (g.to[i] - g.from[i]) * k) / 100))
@@ -350,22 +335,6 @@ class LiveSession {
     this.trail = [...this.trail, pts].slice(-4)
     while (this.trail.length < 4) this.trail.unshift(pts)
     void m.setPointers({ frames: this.trail })
-  }
-
-  /** After a drop, ask Claude whether it landed on the person (a crown dropped on your head is now worn). */
-  private async attach(id: string, strokes: Pt[][]) {
-    const before = get().edits
-    const e = before.find((x) => x.id === id)
-    if (!e || e.pose !== 'placed') return
-    const r = await fetch('/api/live/place', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ edits: before, id, ask: true, image: this.snapshot(strokes) }),
-    }).then((x) => x.json()).catch(() => null)
-    // only if nothing else changed in the meantime
-    if (!r?.changed || get().edits !== before) return
-    await this.setEdits(r.edits, r.prompt)
-    const b = e.box!
-    if (r.reply) airdraw.label(r.reply, [(b.left + b.right) / 200, b.top / 100])
   }
 
   removeEdit(i: number) {
@@ -455,7 +424,7 @@ class LiveSession {
   private async apply() {
     this.scheduleIdleClose()
     const { prompt, edits } = get()
-    if (!edits.some((e) => !e.hidden)) {
+    if (!edits.length) {
       if (this.model && this.generating) { this.generating = false; set({ remote: null, phase: 'camera' }); await this.model.reset() }
       return
     }
@@ -463,17 +432,16 @@ class LiveSession {
     const m = await this.open()
     if (!m || m !== this.model) return
     if (get().prompt !== prompt) return // a newer command already superseded this one
-    // X2.1 keeps its own recent output as context, so an object dropped from the prompt (moved, thrown, rewritten)
+    // X2.1 keeps its own recent output as context, so an object dropped from the prompt (moved, rewritten)
     // lingers as a ghost next to its new self. Anything leaving the prompt starts a fresh run; additions don't.
     // A wandering creature's small steps are the exception: there the carryover is what makes it glide.
-    const shown = edits.filter((e) => !e.hidden)
-    const kept = (r: { id?: string; text: string }) => shown.some((e) => e.text === r.text
+    const kept = (r: { id?: string; text: string }) => edits.some((e) => e.text === r.text
       || (!!r.id && e.id === r.id && !!e.motion && (e.pose ?? 'placed') === 'placed'))
     if (m instanceof XmaxX21Model && this.generating && !this.rendered.every(kept)) {
       await m.reset()
       this.generating = false
     }
-    this.rendered = shown.map((e) => ({ id: e.id, text: e.text }))
+    this.rendered = edits.map((e) => ({ id: e.id, text: e.text }))
     await m.setPrompt({ prompt })
     if (!this.generating) {
       this.generating = true

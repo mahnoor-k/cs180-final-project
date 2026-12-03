@@ -56,17 +56,26 @@ instruction that can be changed mid-stream.
     session it created, so it is reused for that session's lifetime. The `rk_` key never leaves the backend.
   * `/api/live/warm` opens the Claude connection on page load, so the first spoken command takes about 1 s
     instead of a cold start of about 12 s.
+  * **Backgrounds.** "Replace the wall with …" left doors and shelves in place. Background edits are now flagged
+    `background`, name everything visible behind the person and replace all of it. They go first in the prompt, and
+    the closing clause switches to one that protects the person's outline (crisp hair, shoulder and hand edges)
+    instead of "keep everything else unchanged". Only one background is kept; a new one replaces the old in place. In
+    a paid test, beach → Tokyo swapped the whole scene with no ghost of the beach.
 * **Air drawing** (`airdraw.ts`). Ink is drawn on a screen overlay only; Reactor receives the raw camera.
   * In draw mode, MediaPipe HandLandmarker tracks up to two hands. Pinching draws. The pen is the midpoint of the
-    thumb and index tips, smoothed with a One Euro filter. The same pinch grabs objects.
-  * A pinch (`gesture.ts`) is the thumb–index gap over palm size, with hysteresis: down below 0.28, up above 0.42.
-    That alone also fires on a fist, where the thumb rests on the curled index. So a pinch additionally needs the
-    index to stay out (knuckle-to-tip over palm size ≥ 0.55 to start, ≥ 0.45 to keep), and, to start, the thumb has
-    to be nearer the index tip than the middle tip and within 0.5 palm in 3D.
-  * Thresholds come from MediaPipe landmarks on real photos (fist, OK sign, open hands, pointing, victory, thumbs-up,
-    an archery pinch), each at four rotations and mirrored: 94 hands. Index extension is 0.31–0.46 for fists and
-    0.75–0.94 for pinches. The old rule called all 8 fists a pinch; the new one calls none, and all 16 pinches still
-    count. On a fake camera playing a fist sliding across the frame, the old code drew 2 strokes and the new draws none.
+    thumb and index tips, smoothed with a One Euro filter. Outside draw mode the hand tracker is idle.
+  * A pinch (`gesture.ts`) is the thumb–index gap over palm size, with hysteresis: down below 0.30, up above 0.42.
+    That alone also fires on a fist, where the thumb rests on the curled index. Two scale-free features separate
+    them: the *fold ratio* (wrist-to-index-tip over wrist-to-index-PIP, 3D) and the *index bend* (sum of the three
+    joint angles of the index). A pinch needs fold ≥ 0.9 to start (≥ 0.85 to keep), bend < 160° and a 3D gap under
+    0.6 palm to start. Once drawing, it stays a pinch until the gap opens or the hand opens into a palm.
+  * An earlier rule also required the index to be extended and the thumb nearer the index tip than the middle tip.
+    Both failed for the most natural pinch, with the other three fingers curled: the middle tip sits under the thumb
+    and the index bends. Users felt the line "stuck on the other three fingers". Thresholds come from MediaPipe
+    landmarks on real photos (fists, OK signs, pinches, pin and archery grips, open hands, pointing, victory,
+    thumbs-up), each at four rotations and mirrored: 108 hands. Fold is 0.68–0.82 for fists and 0.96–1.19 for
+    pinches; bend is 170–250° for fists and 90–145° for pinches. The new rule starts on 23 of 26 pinch and OK-sign hands
+    and on none of the fists, thumbs-up, pointing or victory hands.
   * A pinch must hold (or end) for 2 frames in a row, so one mislocated fingertip neither starts nor breaks a line.
     If the tracker loses the hand mid-stroke for under 180 ms (motion blur), the pen stays down.
   * With two hands in view, a pinch in progress follows the hand nearest the pen, so a second hand can't steal the
@@ -86,7 +95,7 @@ instruction that can be changed mid-stream.
     never mentioning the sketch.
   * Duplicates. X2.1 sometimes rendered two copies of a drawn object. There were three causes, each with a fix:
     1. Claude's position text could contradict itself ("center ... middle-right"), and X2.1 drew one object per
-       phrase. For a free-floating object (Claude sets `floating`), the backend now writes the text from the sketch
+       phrase. For an object in the air or on a surface (Claude's `anchor`), the backend now writes the text from the sketch
        box itself, with one region phrase and "a single ...".
     2. Naming the lamp ("catches the warm light from the lamp") turned the lamp into a second star. The prompt rules
        now forbid naming other things in the room.
@@ -97,17 +106,16 @@ instruction that can be changed mid-stream.
     dragon") rewrite the object in place, still as an Add, because it exists only in Reactor's output.
   * Draw commands ("let me draw", "stop drawing", "clear the drawing", "undo" for the last line) are handled in the
     browser and never open a Reactor session. Draw mode turns off after one object materializes.
-  * **Moving drawn objects.** Each drawn edit carries metadata: `id`, `what` (the object alone, without position),
-    `box` (percent of the raw frame) and `pose` (`placed`, `held` with a `hand`, or `worn`). The backend re-attaches it
-    across Claude rewrites by label, then `what`, then index. Outside draw mode the hand tracker hit-tests pinches
-    against the boxes. A grab sets `hidden` (left out of the prompt) and carries the stored sketch as a ghost. Release
-    calls `POST /api/live/place`, which rewrites the edit from a template ("floating in mid-air in the lower left,
-    spanning about 20-35% …", "held firmly in the person's right hand") with no LLM wait. A still pinch for 0.9 s
-    holds it. Release faster than 1.4 frame-widths/s starts a ballistic flight on the overlay (gravity, floor bounces,
-    side walls). Only a flick over 2.8 can leave the frame, which removes the edit; otherwise it lands on the floor.
-    After a gentle drop, a separate `place` call with `ask` sends Claude the snapshot and box; if the object is on the
-    person, the edit becomes a worn one ("pinned on top of the person's hair"). In a paid test X2.1 moved the object
-    only approximately and sometimes left a duplicate, since placement is text-driven.
+  * **Snapping drawn objects.** Each drawn edit carries metadata: `id`, `what` (the object alone, without position),
+    `box` (percent of the raw frame) and `pose` (`placed`, `held` or `worn`). The backend re-attaches it across Claude
+    rewrites by label, then `what`, then index. Claude sets an `anchor` for every drawn object from what the sketch
+    touches: `worn` (head, face, neck, chest), `held` (at a hand), `surface` (bottom of frame, desk, shelf) or `air`.
+    Worn and held keep Claude's text, which names the body part, and set the pose so a creature stops wandering.
+    Surface and air are written from templates ("resting on the surface in the lower part … with a soft contact
+    shadow", "floating in mid-air … gently bobbing"). Voice moves ("put it on my head", "move it left", "make it
+    bigger") rewrite the edit in place with a new anchor; the view is mirrored, so the user's left is the frame's right.
+  * An earlier version let the user grab, hold and throw drawn objects by pinching them. Placement is text-driven, so
+    X2.1 moved them only roughly and sometimes left a duplicate; users found it fiddly, so it was removed.
   * **Drawings come alive** (after Meta's Animated Drawings). For creatures and vehicles Claude sets `motion` (`fly`,
     `swim` or `walk`) and puts the movement into `what` ("its wings beating"); X2.1 animates the body itself. Every
     2.5 s `session.ts` takes one creature a step along a random walk (10% of the frame, ±0.55 rad jitter, bouncing at

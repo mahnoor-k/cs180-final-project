@@ -95,15 +95,14 @@ export default function LiveApp() {
         </div>
       </div>
 
-      {(draw.mode || draw.materializing || draw.carrying || draw.tip) && (
+      {(draw.mode || draw.materializing || draw.tip) && (
         <div className="absolute right-6 top-20 flex animate-rise items-center gap-2 rounded-xl border border-aurum/30 bg-black/45 px-3 py-2 text-[12.5px] text-ink-100 backdrop-blur-md">
           <span className="h-1.5 w-1.5 animate-breathe rounded-full bg-aurum" />
           {draw.materializing ? 'Making it real…'
-            : draw.carrying ? 'Let go to place it · keep still to hold it · flick to throw'
-              : draw.mode ? (!draw.handReady ? 'Loading hand tracking…'
-                : draw.strokes ? 'Release the pinch to lift the pen · open your hand to make it real'
-                  : 'Pinch thumb and index finger to draw')
-                : draw.tip}
+            : draw.mode ? (!draw.handReady ? 'Loading hand tracking…'
+              : draw.strokes ? 'Release the pinch to lift the pen · open your hand to make it real'
+                : 'Pinch thumb and index finger to draw')
+              : draw.tip}
         </div>
       )}
 

@@ -28,6 +28,7 @@ router = APIRouter(prefix="/api/live")
 REACTOR_URL = "https://api.reactor.inc"
 MAX_EDITS = 4
 MOTIONS = {"fly": "flying", "swim": "swimming through the air", "walk": "walking"}
+ANCHORS = ("worn", "held", "surface", "air")
 MAX_PROMPT = 1000  # X2.1 accepts up to 1000 characters
 
 _http = None
@@ -109,6 +110,10 @@ async def warm() -> dict:
 PRESERVE = ("Preserve the person's identity, pose and existing body and head motion, the camera framing and the "
             "scene's lighting, and keep every part of the video not named above unchanged, with seamless temporal "
             "consistency across all frames.")
+# with a new background the room light changes too; what must survive is the person and their outline
+PRESERVE_BG = ("Keep the person's identity, face, clothing, pose and motion exactly as they are, fully in front of the "
+               "new background with crisp natural edges around hair, shoulders and hands, keep every other part of the "
+               "video not named above unchanged, with seamless temporal consistency across all frames.")
 
 SYSTEM = f"""You control a live webcam video editor. A realtime video-EDITING model changes the webcam stream \
 according to one edit instruction and carries everything it doesn't name through untouched. You keep the list of \
@@ -116,7 +121,7 @@ active edits. The user speaks continuously, so many utterances are not commands 
 
 Given the current edits and what the user just said, call update_edits with the complete NEW list.
 Each edit has:
-- label: 1-4 words for the UI ("Blonde hair", "Silver crown", "Spider-Man phone", "Starry-sky wall").
+- label: 1-4 words for the UI naming the result, never generic ("Blonde hair", "Park bench", "Silver crown", "Spider-Man phone", "Starry-sky wall").
 - text: TWO sentences written for the video model: open with a verb (Change / Replace / Add / Remove / Turn), \
 name the target by what it looks like NOW in the camera frame (you get a current frame when available: "the man's \
 short dark-brown side-swept hair", "the black phone in his right hand", "the beige wall behind him") so the model \
@@ -136,7 +141,15 @@ tracked to his head as it moves. The gold reflects the room light with bright hi
   "Add a small roaring fireball of orange and yellow flames floating in the person's open right palm, following \
 the hand as it moves. The fire casts a warm orange glow on the hand and face."
   "Replace the phone in the person's hand with a detailed Spider-Man action figure in red and blue, held the same way."
-  "Replace the wall behind the person with a deep starry night sky with a faint purple Milky Way."
+  "Replace the entire background behind the person, the beige wall, white door and wooden shelf, with a deep \
+starry night sky with a faint purple Milky Way and a distant mountain ridge."
+- Background changes ("put me on a beach", "change the background to space", "take me to Tokyo"): set \
+"background": true and label it "<Scene> background". The text replaces EVERYTHING behind the person, not just the \
+wall: "Replace the entire background behind the person, <everything visible behind them now: the wall, door, \
+shelves, furniture>, with <the new scene: 2-3 concrete details with near and far depth>. The person stays in front, \
+lit softly by the new scene's light." Here, naming what is behind the person is right: all of it is being replaced. \
+There is only ever ONE background: a new background request rewrites the existing background edit in place (never \
+add a second); "remove the background"/"back to my room" drops it.
 - The user can draw in the air. When a sketch is pending you are told where it is, and the frame shows it as \
 white lines with a dark edge (the user sees glowing ink; Reactor never sees the lines). Either the user just \
 paused after drawing and said nothing ("[finished a sketch]"), or they say what it is or what to do with it ("a \
@@ -152,8 +165,12 @@ frame and relative to the person and room) and at its size (in real terms, e.g. 
 head"), with real materials and a soft natural shadow. The words sketch, drawing, drawn, lines \
 and outline must NOT appear in the edit. Keep it ONE or two short sentences, under 220 characters, so several \
 drawn objects fit.
-  * Set "floating": true when the object hangs free in the air or rests in the room rather than being worn, held \
-or touching the person; the app then writes its position itself from the sketch box.
+  * Snap it to what the sketch touches and ALWAYS set "anchor" on a drawn object: "worn" if it is on or around the head, face, neck, chest \
+or shoulders (write it worn there and staying on as they move: a circle over the head is a halo or crown on the \
+head); "held" if it is in, on or right next to a hand (write it held in that hand, gripped by the fingers, moving \
+with the hand); "surface" if it sits at the bottom of the frame or on a desk, table or shelf; "air" anywhere else, \
+hanging free. For "surface" and "air" the app writes the position itself from the sketch box (resting with a \
+contact shadow, or floating in place).
   * If it is a creature or vehicle that moves by itself (a bird, butterfly, dragon, bee, plane -> "fly"; a fish, \
 whale, jellyfish -> "swim"; a cat, dog, dinosaur, car -> "walk"), set "motion" and put how it moves into "what" ("a \
 small bluebird with its wings beating", "an orange goldfish with its tail swishing"). The app then moves it around \
@@ -162,8 +179,13 @@ the frame. Keep "motion" when rewriting it unless it becomes something that can'
 a dragon"/"make it bigger" REWRITES that edit in place, still as an Add (the object exists only in the edited \
 output, not the camera, so never "Replace" it).
   * Also set the edit's "what": the object alone with its look and materials, no position, size or attachment \
-("a glossy three-dimensional red heart with mirror-like highlights"). The user can grab, carry, hold and throw drawn \
-objects; the app re-places them from "what". When you rewrite a drawn object ("make it a dragon"), update "what" too.
+("a glossy three-dimensional red heart with mirror-like highlights"). The app re-places moving creatures from \
+"what". When you rewrite a drawn object ("make it a dragon"), update "what" too.
+  * Moving a drawn object by voice rewrites its edit in place and sets "anchor" again: "put it on my head" -> worn on \
+the head; "put it in my hand"/"give it to me" -> held; "put it down"/"on the table" -> surface; "move it left/up", \
+"closer to me" -> same object, new place (one place only); "make it bigger"/"twice as big" -> same object, new size. \
+The user watches a mirror image, so their left is the RIGHT side of the frame: "move it left" -> toward the right \
+side of the frame (the person's left).
   * reply: what it became, 1-3 words ("Gold star", "Halo", "Steel sword").
   Example: "Add a real steel longsword floating upright to the left of the person's head, about as tall as their \
 head, with a polished blade and gold crossguard catching the room light."
@@ -189,8 +211,10 @@ TOOL = {
             "edits": {"type": "array", "items": {"type": "object", "properties": {
                 "label": {"type": "string"}, "text": {"type": "string"},
                 "what": {"type": "string", "description": "drawn objects only: the object itself, no position or size"},
-                "floating": {"type": "boolean", "description": "drawn objects only: true if it is free in the air, "
-                             "not worn, held or touching the person"},
+                "anchor": {"type": "string", "enum": list(ANCHORS),
+                           "description": "drawn objects only: what it is snapped to (worn on the person, held in a "
+                           "hand, resting on a surface, or free in the air)"},
+                "background": {"type": "boolean", "description": "true if this edit replaces the background"},
                 "motion": {"type": "string", "enum": list(MOTIONS),
                            "description": "drawn objects only: how it moves by itself, if it is a creature or vehicle"}},
                 "required": ["label", "text"]}},
@@ -210,11 +234,13 @@ _VERB = re.compile(r"\b(make|turn|change|put|add|give|replace|set|paint|color|co
 
 
 def compose(edits: list[dict]) -> str:
-    """The single instruction the video model follows: every active edit, then what must stay fixed."""
-    shown = [e for e in edits if not e.get("hidden")]
-    if not shown:
+    """The single instruction the video model follows: every active edit (a new background first, as it frames
+    everything else), then what must stay fixed."""
+    if not edits:
         return ""
-    return _clip(" ".join(e["text"] for e in shown), MAX_PROMPT - len(PRESERVE) - 1) + " " + PRESERVE
+    ordered = sorted(edits, key=lambda e: not e.get("background"))
+    keep = PRESERVE_BG if ordered[0].get("background") else PRESERVE
+    return _clip(" ".join(e["text"] for e in ordered), MAX_PROMPT - len(keep) - 1) + " " + keep
 
 
 def _clip(text: str, n: int) -> str:
@@ -278,13 +304,16 @@ def _clean(edits: list) -> list[dict]:
             item = {"label": str(e.get("label") or _label(e["text"]))[:40], "text": _clip(str(e["text"]).strip(), 400)}
             item.update(_meta(e))
             out.append(item)
+    # one background at a time: the newest wins
+    last_bg = max((i for i, e in enumerate(out) if e.get("background")), default=None)
+    out = [e for i, e in enumerate(out) if not e.get("background") or i == last_bg]
     out = out[-MAX_EDITS:]
     while len(out) > 1 and len(compose(out)) >= MAX_PROMPT:
         out.pop(0)
     return out
 
 
-# ---------------------------------------------------------------- drawn objects you can grab, hold and throw
+# ---------------------------------------------------------------- drawn objects
 
 POSES = ("placed", "held", "worn")
 
@@ -310,17 +339,19 @@ def _meta(e: dict) -> dict:
         m["pose"] = e["pose"]
     if e.get("hand") in ("left", "right"):
         m["hand"] = e["hand"]
-    if e.get("hidden") is True:
-        m["hidden"] = True
-    if e.get("floating") is True:
-        m["floating"] = True
+    if e.get("anchor") in ANCHORS:
+        m["anchor"] = e["anchor"]
+    elif e.get("floating") is True:
+        m["anchor"] = "air"
+    if e.get("background") is True:
+        m["background"] = True
     if e.get("motion") in MOTIONS:
         m["motion"] = e["motion"]
     return m
 
 
 def _for_claude(edits: list[dict]) -> list[dict]:
-    return [{k: e[k] for k in ("label", "text", "what", "motion") if k in e} for e in edits if not e.get("hidden")]
+    return [{k: e[k] for k in ("label", "text", "what", "motion", "background") if k in e} for e in edits]
 
 
 def _carry(old: list[dict], new: list[dict], drawing, sketch_id) -> list[dict]:
@@ -328,27 +359,29 @@ def _carry(old: list[dict], new: list[dict], drawing, sketch_id) -> list[dict]:
     A drawn object Claude just created gets the sketch's id and box, and if it floats free its text is rewritten from
     the box (Claude's own position words were sometimes contradictory, "center ... middle-right", which X2.1 rendered
     as two objects)."""
-    hidden = [e for e in old if e.get("hidden")]
-    shown = [e for e in old if not e.get("hidden")]
     used: set[int] = set()
     for i, e in enumerate(new):
         if "what" not in e:
             continue
-        j = next((j for j, o in enumerate(shown) if j not in used and "id" in o and o["label"] == e["label"]), None)
+        j = next((j for j, o in enumerate(old) if j not in used and "id" in o and o["label"] == e["label"]), None)
         if j is None:
-            j = next((j for j, o in enumerate(shown) if j not in used and "id" in o and o.get("what") == e["what"]), None)
-        if j is None and i < len(shown) and i not in used and "id" in shown[i]:
+            j = next((j for j, o in enumerate(old) if j not in used and "id" in o and o.get("what") == e["what"]), None)
+        if j is None and i < len(old) and i not in used and "id" in old[i]:
             j = i
+        anchor = e.get("anchor")
         if j is not None:
             used.add(j)
-            e.update({k: v for k, v in shown[j].items() if k in ("id", "box", "pose", "hand")})
+            e.update({k: v for k, v in old[j].items() if k in ("id", "box", "pose")})
         elif sketch_id and (b := _box(drawing)) and not any(x.get("id") == sketch_id for x in new):
             e.update({"id": str(sketch_id)[:24], "box": b, "pose": "placed"})
-            if e.get("floating") or e.get("motion"):
-                e["text"] = place_text(e["what"], b, "placed", motion=e.get("motion"))
+            if anchor in ("air", "surface") or e.get("motion"):
+                e["text"] = place_text(e["what"], b, "placed", motion=e.get("motion"), rest=anchor == "surface")
+        # snapped onto the person, it stops wandering and follows them
+        if "id" in e and anchor:
+            e["pose"] = {"worn": "worn", "held": "held"}.get(anchor, "placed")
     for e in new:
-        e.pop("floating", None)
-    return (new + hidden)[-MAX_EDITS - len(hidden):]
+        e.pop("anchor", None)
+    return new[-MAX_EDITS:]
 
 
 def _region(b: dict) -> str:
@@ -364,7 +397,7 @@ def _single(what: str) -> str:
 
 
 def place_text(what: str, box: dict | None, pose: str, hand: str | None = None, motion: str | None = None,
-               heading: str | None = None) -> str:
+               heading: str | None = None, rest: bool = False) -> str:
     """The edit for a drawn object at its current place, written from templates so moving it needs no LLM call.
     One place only, and nothing else in the room is named: X2.1 turns named or implied things (a lamp for 'light')
     into the object too."""
@@ -383,82 +416,31 @@ def place_text(what: str, box: dict | None, pose: str, hand: str | None = None, 
         return f"Add {what} {MOTIONS[motion]}{toward} in the {_region(b)} of the frame, {span}, in motion."
     if b["bottom"] >= 92:
         return f"Add {what} resting on the bottom edge of the frame, {span}, with a soft contact shadow."
-    return f"Add {what} floating in mid-air in the {_region(b)} of the frame, {span}, with a soft natural shadow."
-
-
-ATTACH_SYSTEM = """A live webcam video editor adds virtual objects to the video. The user just dropped a virtual \
-object somewhere in the frame; you see the camera frame with the drop spot outlined in white lines. Decide whether the \
-drop lands ON the person and, if so, how they would naturally wear or hold it there: on top of the head -> worn on \
-the head (a crown, hat or halo; a creature perches on the head), over the eyes or face -> worn on the face, at the \
-neck -> hanging around the neck, on the chest or shoulder -> pinned on the chest or perched on the shoulder, at a hand \
--> held in that hand. If the spot is beside or away from the person, on_person=false.
-When on_person: text is ONE Add sentence under 220 characters for the video model, naming where it is attached on \
-the person and that it stays attached as they move, e.g. "Add a glossy red heart-shaped crown worn on top of the \
-man's dark hair, staying on his head as he moves." Never mention lines, sketch or drop. reply: 1-3 words \
-("Crown on", "On your shoulder")."""
-
-ATTACH_TOOL = {
-    "name": "place_object",
-    "description": "Say whether the dropped object lands on the person and how it attaches.",
-    "input_schema": {"type": "object", "properties": {
-        "on_person": {"type": "boolean"}, "text": {"type": "string"}, "reply": {"type": "string"}},
-        "required": ["on_person"]},
-}
+    if rest:
+        return (f"Add {what} resting on the surface in the {_region(b)} of the frame, {span}, with a soft contact "
+                "shadow where it touches.")
+    return (f"Add {what} floating in mid-air in the {_region(b)} of the frame, {span}, gently bobbing, with a soft "
+            "natural shadow.")
 
 
 @router.post("/place")
 async def place(req: dict) -> dict:
-    """Move, hold or hide a drawn object. With ``ask``, Claude decides whether a drop on the person means wearing it."""
+    """Move a wandering drawn creature one step along its walk."""
     edits = _clean(req.get("edits"))
     oid = req.get("id")
     i = next((i for i, e in enumerate(edits) if e.get("id") == oid), None)
     if i is None:
         return {"edits": edits, "prompt": compose(edits), "changed": False}
     e = edits[i]
-    pose = req.get("pose") if req.get("pose") in POSES else "placed"
-    # a wander step racing a grab or a drop onto the person must not undo it
-    if req.get("wander") and (e.get("hidden") or e.get("pose", "placed") != "placed" or not e.get("motion")):
+    # a step racing a voice command that put it on the person must not undo that
+    if req.get("wander") and (e.get("pose", "placed") != "placed" or not e.get("motion")):
         return {"edits": edits, "prompt": compose(edits), "changed": False}
-    if req.get("remove"):
-        edits.pop(i)
-        return {"edits": edits, "prompt": compose(edits), "changed": True}
-    if req.get("hidden"):
-        e["hidden"] = True
-        return {"edits": edits, "prompt": compose(edits), "changed": True}
-    e.pop("hidden", None)
     if (b := _box(req.get("box"))) is not None:
         e["box"] = b
-    hand = req.get("hand") if req.get("hand") in ("left", "right") else None
-    what = e.get("what") or e["label"].lower()
-    if req.get("ask"):
-        if not settings.claude_available:
-            return {"edits": edits, "prompt": compose(edits), "changed": False}
-        try:
-            from .agent.claude_agent import agent
-
-            resp = await agent._get_client().messages.create(
-                model=settings.anthropic_model, max_tokens=300, system=ATTACH_SYSTEM, tools=[ATTACH_TOOL],
-                tool_choice={"type": "tool", "name": "place_object"},
-                messages=[{"role": "user", "content": _frame(req.get("image")) + [{"type": "text", "text":
-                          f"Object: {what}. Dropped at {e['box']['left']}-{e['box']['right']}% of the width and "
-                          f"{e['box']['top']}-{e['box']['bottom']}% of the height (from the left and top)."}]}])
-            data = next((b.input for b in resp.content if b.type == "tool_use"), None) or {}
-            log.info("attach %s at %s -> %s", what, e["box"], data)
-            text = str(data.get("text") or "").strip()
-            if data.get("on_person") and text:
-                e.update(text=_clip(text, 300), pose="worn")
-                return {"edits": edits, "prompt": compose(edits), "changed": True,
-                        "reply": str(data.get("reply") or "")[:40]}
-        except Exception as ex:
-            log.warning("attach via Claude failed: %s", ex)
-        return {"edits": edits, "prompt": compose(edits), "changed": False}
     heading = req.get("heading") if req.get("heading") in ("left", "right") else None
-    motion = e.get("motion") if pose == "placed" else None
-    e.update(text=place_text(what, e.get("box"), pose, hand, motion, heading), pose=pose)
-    if hand and pose == "held":
-        e["hand"] = hand
-    else:
-        e.pop("hand", None)
+    what = e.get("what") or e["label"].lower()
+    e.update(text=place_text(what, e.get("box"), "placed", motion=e.get("motion"), heading=heading), pose="placed")
+    e.pop("hand", None)
     return {"edits": edits, "prompt": compose(edits), "changed": True}
 
 
