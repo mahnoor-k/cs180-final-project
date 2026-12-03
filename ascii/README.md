@@ -18,9 +18,9 @@ Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the 
 
 ### Wheeler classroom finder
 
-Choose Wheeler Hall and press **E** on the terrace, or open `classrooms.html` directly on the browser server. Pick a numbered classroom and your starting floor. Click your location in a mapped corridor and follow the highlighted route with WASD or arrow keys. Blue E markers identify elevators. The arrival-floor button previews the destination floor.
+Choose Wheeler Hall and press **E** on the terrace, or open `classrooms.html` on the browser server. Use **WASD** or the arrow keys in the 3D cutaway. The expandable corner map shares your position and route. Select a numbered room and walk along the marked path, or choose **Follow route**. Select **Stairs** or **Elevator** for a floor change, then press **E** at the indicated landing. You can also choose another floor landing as your destination.
 
-The seven Wheeler DWG sheets supply floor boundaries, teaching-space outlines, labeled circulation areas and elevator markers. The directory includes the 20 general-assignment teaching spaces and Wheeler 212, an active-learning classroom. The map omits directions through unverified connections. Elevator markers indicate locations in the drawings. Service, permitted stops and step-free conditions need on-site confirmation.
+The room footprints, circulation polygons and labeled floor connectors come from the supplied Wheeler CAD sheets. Wall heights, furniture placement, stair treads and elevator animations are visual approximations. The classroom references include Berkeley photographs of [Wheeler 106](https://rtl.berkeley.edu/classroom-database/wheeler-0106), [212](https://rtl.berkeley.edu/classroom-database/wheeler-0212), [20](https://rtl.berkeley.edu/classroom-database/wheeler-0020) and [300](https://rtl.berkeley.edu/wheeler-300). The bottom basement sheet has no mapped teaching corridor. Routes require connected geometry. Room 20's doorway remains unresolved. Elevator labels do not establish present service or step-free access.
 
 ## Play on Windows
 

@@ -9,11 +9,11 @@ export function contains(poly,[x,y]){
 
 // Search only within one CAD circulation polygon. Cross into a classroom
 // only at a door swing matched to that room and that circulation space.
-export function corridorPath(poly,start,ends){
+export function corridorPath(poly,start,ends,blocked=()=>false){
   if(!ends.length)return null;
   const step=.4, cell=p=>p.map(n=>Math.round(n/step)), key=p=>p.join(',');
   const coords=p=>p.map(n=>n*step);
-  const within=(p,q)=>[.25,.5,.75,1].every(t=>contains(poly,p.map((v,i)=>v+(q[i]-v)*t)));
+  const within=(p,q)=>[.25,.5,.75,1].every(t=>{const point=p.map((v,i)=>v+(q[i]-v)*t);return contains(poly,point)&&!blocked(point);});
   const origin=cell(start), queue=[origin], parent=new Map([[key(origin),null]]);
   if(!within(start,coords(origin)))return null;
   for(let i=0;i<queue.length;i++){

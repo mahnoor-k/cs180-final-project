@@ -1,6 +1,16 @@
+import {interiorScene} from './interior-scene.js';
 import {contains,corridorPath,classroomPath} from './classroom-path.js';
 const $=id=>document.getElementById(id);
 const map=document.querySelector('svg'), room=$('room'), floor=$('floor'), ride=$('ride');
+const scene=interiorScene($('scene')), transport=$('transport');
+const stage=document.querySelector('.stage');
+let inTransit=false,following=false;
+const follow=$('follow');
+$('expand').onclick=()=>{
+  const expanded=map.parentNode.classList.toggle('expanded');
+  $('expand').setAttribute('aria-expanded',String(expanded));
+  $('expand').textContent=expanded?'Shrink floor map':'Expand floor map';
+};
 const names={B02:'Basement 2',B01:'Basement 1',M01:'Mezzanine',F01:'Floor 1',F02:'Floor 2',F03:'Floor 3',F04:'Floor 4'};
 let plans, destinations, state=null, selectedLift=null, approach=null, route=[], text='';
 const flat=(points)=>points.map(p=>p.join(',')).join(' ');
@@ -13,7 +23,10 @@ function el(tag,attrs,label){
 function polygon(p,fill,stroke){return el('polygon',{points:flat(p),fill,stroke,'stroke-width':.14});}
 function label(p,s){return el('text',{x:p[0],y:p[1]+.3},s);}
 function marker(p,color,r){el('circle',{cx:p[0],cy:p[1],r,fill:color});}
+const landingCache=new WeakMap();
 function landing(poly,p){
+  let cache=landingCache.get(poly);if(!cache){cache=new Map();landingCache.set(poly,cache);}
+  if(cache.has(p))return cache.get(p);
   // This is a nearby corridor waypoint. Shaft labels do not identify which
   // face opens, or establish current service or step-free conditions.
   let best=null, dist=3.5;
@@ -21,28 +34,48 @@ function landing(poly,p){
     const q=[p[0]+dx,p[1]+dy],d=Math.hypot(dx,dy);
     if(d<dist&&contains(poly,q)){best=q;dist=d;}
   }
-  return best;
+  cache.set(p,best);return best;
+}
+function landings(plan,kind,id){
+  const doors=kind==='stairs' && plan.stairDoors?.[id];
+  if(doors?.length)return doors;
+  return plan.halls.map((poly,hall)=>({hall,p:landing(poly,plan[kind][id])})).filter(v=>v.p);
 }
 function navigate(){
   const plan=plans[floor.value], target=destinations[room.value];
   route=[];approach=null;selectedLift=null;ride.disabled=true;
-  if(!target){text='Select a numbered classroom or explore a floor.';return;}
+  const kind=transport.value, word=kind==='stairs'?'Stairs':'Elevator';
+  ride.textContent='Use '+word.toLowerCase()+' · E';
+  if(!plan.halls.length&&!Object.keys(plan.rooms).length){text='Drawing overview only. No mapped teaching corridor on this level.';return;}
+  if(!target){text='Choose a classroom or a floor destination. Walk with WASD or the arrow keys.';return;}
   const other=target!==floor.value, hall=state?.hall;
-  if(other){
-    const common=Object.keys(plan.lifts).filter(id=>plans[target].lifts[id]);
-    if(!common.length){text='No matching elevator label on these two sheets. View '+names[target]+' to locate room '+room.value+'.';return;}
-    selectedLift=common[0];
-    if(hall!==undefined){
-      const choices=common.map(id=>({id,p:landing(plan.halls[hall],plan.lifts[id])})).filter(v=>v.p);
-      for(const {id,p} of choices){
-        const path=corridorPath(plan.halls[hall],state.p,[p]);
-        if(path){selectedLift=id;approach=p;route=path;break;}
-      }
-    }
-    ride.disabled=false;
-    text='Room '+room.value+' · '+names[target]+'. Elevator '+selectedLift+' is labeled on both floors. '+(route.length?'Follow the line to the corridor beside the elevator. ':'Locate the blue elevator marker. ')+'Confirm the stop on the cab panel.';
+  if(state?.room && (other || state.room!==room.value)){
+    const exits=plan.doors.filter(d=>d.room===state.room);
+    const path=corridorPath(plan.rooms[state.room].outline,state.p,exits.map(d=>d.roomPoint),scene.blocked);
+    if(path){const door=exits.find(d=>d.roomPoint===path.at(-1));route=[...path,door.hallPoint];}
+    text=path?'Follow the route out of Wheeler '+state.room+'.':'Move toward a marked classroom doorway.';
     return;
   }
+  if(other){
+    const devices=plan[kind], arrivals=plans[target][kind];
+    const common=Object.keys(devices).filter(id=>arrivals[id]);
+    if(!common.length){text='No matching '+word.toLowerCase()+' label on both drawings. Try the other floor-change option.';return;}
+    selectedLift=common[0];
+    if(hall!==undefined){
+      const choices=[];
+      for(const id of common){
+        if(!landings(plans[target],kind,id).length)continue;
+        for(const {p,hall} of landings(plan,kind,id))choices.push({id,hall,hallPoint:p,roomPoint:p});
+      }
+      const path=classroomPath(plan,hall,state.p,choices);
+      if(path){const choice=choices.find(v=>v.roomPoint===path.at(-1));selectedLift=choice.id;approach=choice.hallPoint;route=path;}
+    }
+    const near=approach&&Math.hypot(state.p[0]-approach[0],state.p[1]-approach[1])<1.2;
+    ride.disabled=!near||inTransit;
+    text=names[target]+' · '+word+' '+selectedLift+'. '+(near?'Press E to travel.':approach?'Follow the path to the landing.':'No continuous approach confirmed from here. Choose a mapped corridor.');
+    return;
+  }
+  if(room.value.startsWith('@')){text='Arrived · '+names[target];return;}
   const doors=plan.doors.filter(d=>d.room===room.value);
   if(hall!==undefined){
     route=classroomPath(plan,hall,state.p,doors)||[];
@@ -66,7 +99,11 @@ function draw(){
     el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#437d9b',stroke:id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
     label(pt,'E'+id);
   }
+  for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#be9a6c',.63);label(pt,'S'+id);}
+  scene.draw(p,state,route);
   if(state)marker(state.p,'#fff',.35);
+  follow.disabled=(!route.length&&ride.disabled)||inTransit;
+  follow.textContent=following?'Stop walking':'Follow route';
   $('message').textContent=text;
   $('sheet').textContent=p.source+' · '+Object.keys(p.rooms).length+' directory classrooms';
 }
@@ -79,13 +116,20 @@ function place(p){
   return entry?{p,room:entry[0]}:null;
 }
 map.onclick=e=>{
+  if(inTransit)return;
+  following=false;
   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
-  const next=place([pt.x,pt.y]);if(next){state=next;map.focus();refresh();}
+  const next=place([pt.x,pt.y]);if(next){state=next;$('scene').focus({preventScroll:true});refresh();}
 };
-map.onkeydown=e=>{
+function walk(e){
+  if(inTransit)return;
+  following=false;
+  if(e.key.toLowerCase()==='e'&&!e.repeat){if(!ride.disabled)ride.click();return;}
   const delta=({w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowRight:[1,0]})[e.key];
   if(!delta||!state)return;e.preventDefault();
-  const p=state.p.map((v,i)=>v+delta[i]*.32), next=place(p);
+  const direction=scene.direction(...delta);
+  const p=state.p.map((v,i)=>v+direction[i]*.32), next=place(p);
+  if(state.room&&scene.blocked(p))return;
   if(next&&next.hall===state.hall&&next.room===state.room){state=next;refresh();return;}
   const plan=plans[floor.value];
   for(const edge of plan.passages){
@@ -93,7 +137,7 @@ map.onkeydown=e=>{
     if(!forward&&!back)continue;
     const a=forward?edge.a:edge.b,b=forward?edge.b:edge.a;
     if(Math.hypot(state.p[0]-a[0],state.p[1]-a[1])<1 &&
-       delta[0]*(b[0]-a[0])+delta[1]*(b[1]-a[1])>.05){
+       direction[0]*(b[0]-a[0])+direction[1]*(b[1]-a[1])>.05){
       state={p:b,hall:forward?edge.to:edge.from};refresh();return;
     }
   }
@@ -102,20 +146,73 @@ map.onkeydown=e=>{
     if(!inward&&!outward)continue;
     const [a,b]=inward?[door.hallPoint,door.roomPoint]:[door.roomPoint,door.hallPoint];
     if(Math.hypot(state.p[0]-a[0],state.p[1]-a[1])<1 &&
-       delta[0]*(b[0]-a[0])+delta[1]*(b[1]-a[1])>.05){
+       direction[0]*(b[0]-a[0])+direction[1]*(b[1]-a[1])>.05){
       state=inward?{room:door.room,p:b}:{hall:door.hall,p:b};refresh();return;
     }
   }
 };
-ride.onclick=()=>{
-  const id=selectedLift;floor.value=destinations[room.value];state=null;
-  const plan=plans[floor.value],destDoors=plan.doors.filter(d=>d.room===room.value);
-  // Start a suggested final segment only in the same circulation polygon as a
-  // matched classroom door and immediately beside the labeled elevator.
-  const nearby=plan.halls.map((poly,hall)=>({hall,p:landing(poly,plan.lifts[id])})).filter(v=>v.p);
-  state=nearby.find(v=>classroomPath(plan,v.hall,v.p,destDoors)) || nearby[0] || null;
-  refresh();
-  if(state)$('message').textContent+=' Suggested start beside E'+id+'. Click your actual location to adjust.';
+function followRoute(){
+  if(following){following=false;refresh();return;}
+  if(!route.length && ride.disabled)return;
+  following=true;
+  const steps=route.slice();let t0=0;
+  function frame(now){
+    if(!following||inTransit)return;
+    let distance=Math.min(.09,(now-(t0||now))/1000)*3.4;t0=now;
+    while(steps.length && distance>0){
+      const q=steps[0],len=Math.hypot(q[0]-state.p[0],q[1]-state.p[1]);
+      const t=len<.0001?1:Math.min(1,distance/len);
+      const p=state.p.map((v,i)=>v+t*(q[i]-v));
+      state=place(p)||{...state,p};distance-=len*t;
+      if(t===1)steps.shift();else break;
+    }
+    if(steps.length){route=[state.p,...steps];draw();requestAnimationFrame(frame);return;}
+    following=false;refresh();
+    if(!ride.disabled){travel(true);return;}
+    if(route.length>1 && Math.hypot(route.at(-1)[0]-state.p[0],route.at(-1)[1]-state.p[1])>.5)followRoute();
+  }
+  requestAnimationFrame(frame);
+}
+follow.onclick=followRoute;
+map.onkeydown=walk;
+$('scene').onkeydown=walk;
+function spawn(){
+  const plan=plans[floor.value];
+  for(const p of Object.values(plan.lifts))for(const [hall,poly] of plan.halls.entries()){
+    const q=landing(poly,p);if(q)return {p:q,hall};
+  }
+  const door=plan.doors[0];if(door)return {p:door.hallPoint,hall:door.hall};
+  for(const [hall,poly] of plan.halls.entries())for(const p of poly){
+    const q=landing(poly,p);if(q)return {p:q,hall};
+  }
+  return null;
+}
+ride.onclick=()=>travel(false);
+function travel(continueWalking){
+  following=false;
+  if(ride.disabled||inTransit)return;
+  const id=selectedLift,target=destinations[room.value],kind=transport.value;
+  const plan=plans[target];
+  const doors=plan.doors.filter(d=>d.room===room.value);
+  const nearby=landings(plan,kind,id);
+  const arrival=nearby.find(v=>classroomPath(plan,v.hall,v.p,doors))||nearby[0];
+  if(!arrival)return;
+  inTransit=true;ride.disabled=true;floor.disabled=room.disabled=transport.disabled=follow.disabled=true;
+  const departure=plans[floor.value],start=performance.now();
+  const sign=Object.keys(names).indexOf(target)>Object.keys(names).indexOf(floor.value)?1:-1;
+  const entry=landings(departure,kind,id).find(v=>v.hall===state.hall && v.inside);
+  const origin=state.p, end=entry?.inside||departure[kind][id];
+  stage.dataset.transfer=(kind==='stairs'?'Taking stairs':'Riding elevator')+' · '+names[target];
+  function frame(now){
+    const t=Math.min(1,(now-start)/850);
+    const pos=origin.map((v,i)=>v+(end[i]-v)*t);
+    scene.draw(departure,{...state,p:pos},[],sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
+    if(t<1){requestAnimationFrame(frame);return;}
+    floor.disabled=room.disabled=transport.disabled=false;floor.value=target;state=arrival;inTransit=false;delete stage.dataset.transfer;
+    refresh();$('scene').focus({preventScroll:true});
+    if(continueWalking && route.length)followRoute();
+  }
+  requestAnimationFrame(frame);
 };
 $('exit').onclick=()=>window.parent===window?location.assign('./'):parent.postMessage('close-classrooms',location.origin);
 window.addEventListener('keydown',e=>{if(e.key==='Escape')$('exit').click();});
@@ -124,5 +221,22 @@ try{
   destinations=Object.fromEntries(Object.entries(plans).flatMap(([f,p])=>Object.keys(p.rooms).map(n=>[n,f])));
   for(const [f,title] of Object.entries(names))floor.add(new Option(title,f));
   for(const [n,f] of Object.entries(destinations))room.add(new Option('Wheeler '+n+' · '+names[f],n));
-  floor.value=new URLSearchParams(location.search).get('floor')==='M01'?'M01':'F01';floor.onchange=()=>{state=null;refresh();};room.onchange=refresh;refresh();
+  for(const [f,name] of Object.entries(names)){
+    if(!plans[f].halls.length)continue;
+    destinations['@'+f]=f;room.add(new Option(name+' landing','@'+f));
+  }
+  floor.value=new URLSearchParams(location.search).get('floor')==='M01'?'M01':'F01';
+  state=spawn();
+  const visit=new URLSearchParams(location.search).get('visit');
+  if(visit && !visit.startsWith('@') && Object.hasOwn(destinations,visit)){
+    floor.value=destinations[visit];
+    const plan=plans[floor.value], center=plan.rooms[visit].point;
+    room.value=visit;
+    // Start just inside a supported door, clear of illustrative furnishings.
+    state={room:visit,p:plan.doors.find(d=>d.room===visit)?.roomPoint||center};
+  }
+  floor.onchange=()=>{following=false;state=spawn();refresh();$('scene').focus({preventScroll:true});};
+  room.onchange=transport.onchange=()=>{following=false;refresh();$('scene').focus({preventScroll:true});};
+  refresh();$('scene').focus({preventScroll:true});
+
 }catch{$('message').textContent='Could not load the Wheeler drawings. Reload to try again.';}
