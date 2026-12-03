@@ -1,3 +1,4 @@
+import {asciiSurface} from './indoor-ascii.js';
 import {contains} from './classroom-path.js';
 
 const yaw=.28, c=Math.cos(yaw), s=Math.sin(yaw);
@@ -6,7 +7,7 @@ const depth=(x,y)=>s*x+c*y;
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 
 export function interiorScene(canvas){
-  const g=canvas.getContext('2d'), walker=new Image();walker.src='data/walker.png';
+  const raster=document.createElement('canvas'), g=raster.getContext('2d'), ascii=asciiSurface(canvas), walker=new Image();walker.src='data/walker.png';
   let model, floorPieces, objects, seats, last, clock=0, lastPoint, facing=1;
   function build(plan){
     floorPieces=[];objects=[];seats=[];
@@ -70,15 +71,15 @@ export function interiorScene(canvas){
     const plaques=[];
     for(const d of plan.doors){const [x,y]=d.hallPoint;if(plaques.some(v=>v.sign===d.room && Math.hypot(v.x-x,v.y-y)<3))continue;const plaque={x,y,sign:d.room};plaques.push(plaque);objects.push(plaque);}
   }
-  function draw(plan,state,route,progress=0){
+  function draw(plan,state,route,progress=0,hint=false){
     if(model!==plan){model=plan;build(plan);lastPoint=null;}
-    last=[plan,state,route]; const focus=state?.p || plan.outline[0];
+    last=[plan,state,route,progress,hint]; const focus=state?.p || plan.outline[0];
     if(lastPoint){const dx=focus[0]-lastPoint[0],dy=focus[1]-lastPoint[1];
       clock+=Math.min(.6,Math.hypot(dx,dy));
       if(Math.hypot(dx,dy)>.001){const sx=c*dx-s*dy,sy=depth(dx,dy);facing=Math.abs(sx)>Math.abs(sy)?(sx<0?2:3):(sy<0?0:1);}
     } lastPoint=focus;
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,devicePixelRatio||1);
-    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);raster.width=canvas.width;raster.height=canvas.height;}
     g.setTransform(ratio,0,0,ratio,0,0);
     const scale=Math.max(18,Math.min(w/19,h/12,60)), yCam=depth(...focus);
     const project=([x,y,z=0])=>[w*.48+((x-focus[0])*c-(y-focus[1])*s)*scale,
@@ -95,7 +96,7 @@ export function interiorScene(canvas){
         g.moveTo(...project([focus[0]-30,y]));g.lineTo(...project([focus[0]+30,y]));}
       g.stroke();g.restore();
     }
-    if(route.length){g.beginPath();route.forEach((p,i)=>i?g.lineTo(...project(p)):g.moveTo(...project(p)));g.strokeStyle='#126957';g.lineWidth=4;g.setLineDash([8,5]);g.stroke();g.setLineDash([]);}
+    const labels=[];
     const items=objects.filter(o=>{const [x,y]=project([o.x,o.y]);return x>-110&&x<w+110&&y>-25&&y<h+160;});
     if(!state){g.fillStyle='#253d33';g.font='16px system-ui';g.textAlign='center';g.fillText('Floor overview',w*.5,h*.45);}
     if(state)items.push({x:focus[0],y:focus[1],player:true});
@@ -113,7 +114,24 @@ export function interiorScene(canvas){
       else if(o.player){const [px,py]=project([x,y,progress]);g.fillStyle='#504b3966';g.beginPath();g.ellipse(px,py,.36*scale,.16*scale,0,0,7);g.fill();
         if(walker.complete&&walker.naturalWidth)g.drawImage(walker,(2+Math.round(Math.sin(clock*5)*2))*58,facing*116,58,116,px-.52*scale,py-1.74*scale,1.04*scale,1.88*scale);
         else{g.fillStyle='#f3b951';g.fillRect(px-5,py-20,10,20);}
-      }else if(o.sign){const [px,py]=project([x,y,1.9]);g.font='bold 12px system-ui';const width=g.measureText(o.sign).width+10;g.fillStyle='#263f37';g.fillRect(px-width/2,py-13,width,18);g.fillStyle='#fff4d4';g.textAlign='center';g.fillText(o.sign,px,py);}
+      }else if(o.sign){labels.push([o.sign,...project([x,y,1.9])]);}
+    }
+    ascii.paint(raster,w,h);
+    const ink=ascii.out;
+    if(route.length>1){
+      ink.beginPath();
+      route.forEach((p,i)=>i?ink.lineTo(...project(p)):ink.moveTo(...project(p)));
+      ink.lineWidth=3;ink.strokeStyle=hint?'#bce5f3':'#ffe29a';
+      ink.setLineDash(hint?[2,6]:[8,4]);ink.stroke();ink.setLineDash([]);
+    }
+    for(const [sign,px,py] of labels){
+      ink.font='bold 12px monospace';const width=ink.measureText(sign).width+10;
+      ink.fillStyle='#192c26';ink.fillRect(px-width/2,py-13,width,18);
+      ink.fillStyle='#ffedc3';ink.textAlign='center';ink.fillText(sign,px,py);
+    }
+    if(state){
+      const [px,py]=project([...focus,progress]);
+      ink.font='bold 15px monospace';ink.textAlign='center';ink.fillStyle='#ffe2a1';ink.fillText('@',px,py-2);
     }
   }
   new ResizeObserver(()=>{if(last)draw(...last);}).observe(canvas);

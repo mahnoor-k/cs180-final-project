@@ -83,6 +83,18 @@ function navigate(){
   }
   text='Wheeler '+room.value+' · '+names[target]+'. '+(state?.room===room.value?'You reached your classroom.':route.length?'Follow the line to the numbered classroom door.':!doors.length?'Room outline confirmed. The doorway is unverified.':state?'A continuous path from this position has not been verified. Marked openings lead into this classroom.':'Click your position in a green corridor. Gold dots mark matched classroom doors.');
 }
+// A direction-only guide stays visible where a walkable leg cannot be established.
+function visibleRoute(plan){
+  const dest=destinations[room.value];
+  if(!dest||!state)return {points:route,hint:false};
+  const connector=dest!==floor.value && plan[transport.value]?.[selectedLift];
+  if(route.length){
+    const points=connector && approach ? [...route,connector] : route;
+    return {points,hint:false};
+  }
+  const end=connector || (dest===floor.value && state.room!==room.value && plan.rooms[room.value]?.point);
+  return end?{points:[state.p,end],hint:true}:{points:[],hint:false};
+}
 function draw(){
   const p=plans[floor.value],xs=p.outline.map(a=>a[0]),ys=p.outline.map(a=>a[1]);
   map.setAttribute('viewBox',[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)-Math.min(...xs)+6,Math.max(...ys)-Math.min(...ys)+6].join(' '));
@@ -93,18 +105,19 @@ function draw(){
     polygon(r.outline,selected?'#917641':'#47564d',selected?'#ffe0a1':'#bac4ac');
     label(r.point,n);
   }
-  if(route.length)el('polyline',{points:flat(route),fill:'none',stroke:'#fff1a4','stroke-width':.28,'stroke-dasharray':'.6 .24'});
+  const guide=visibleRoute(p);
+  if(guide.points.length)el('polyline',{points:flat(guide.points),fill:'none',stroke:guide.hint?'#bce5f3':'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':guide.hint?'2 4':'5 2'});
   for(const d of p.doors.filter(d=>d.room===room.value))marker(d.hallPoint,'#ffe3a1',.26);
   for(const [id,pt] of Object.entries(p.lifts)){
     el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#437d9b',stroke:id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
     label(pt,'E'+id);
   }
   for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#be9a6c',.63);label(pt,'S'+id);}
-  scene.draw(p,state,route);
+  scene.draw(p,state,guide.points,0,guide.hint);
   if(state)marker(state.p,'#fff',.35);
   follow.disabled=(!route.length&&ride.disabled)||inTransit;
   follow.textContent=following?'Stop walking':'Follow route';
-  $('message').textContent=text;
+  $('message').textContent=text+(guide.hint?' Blue dots point toward the target only.':'');
   $('sheet').textContent=p.source+' · '+Object.keys(p.rooms).length+' directory classrooms';
 }
 function refresh(){navigate();draw();}
@@ -206,7 +219,7 @@ function travel(continueWalking){
   function frame(now){
     const t=Math.min(1,(now-start)/850);
     const pos=origin.map((v,i)=>v+(end[i]-v)*t);
-    scene.draw(departure,{...state,p:pos},[],sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
+    scene.draw(departure,{...state,p:pos},[...route,origin,end],sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
     if(t<1){requestAnimationFrame(frame);return;}
     floor.disabled=room.disabled=transport.disabled=false;floor.value=target;state=arrival;inTransit=false;delete stage.dataset.transfer;
     refresh();$('scene').focus({preventScroll:true});
