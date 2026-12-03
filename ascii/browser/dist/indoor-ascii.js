@@ -6,6 +6,25 @@ export function asciiSurface(canvas){
   const out=canvas.getContext('2d');
   const stamps=new Map();
   let font;
+  const patterns=new Map();
+  function matchShape(values,mean,spread){
+    const normalized=values.map(v=>Math.round(3*(v-mean)/spread));
+    const key=normalized.join(',');
+    if(patterns.has(key))return patterns.get(key);
+    let best='.',error=Infinity;
+    for(const symbol of '|-/\\_+=:;!ilLTv^<>[]()ox#'){
+      const quadrants=[0,0,0,0], counts=[0,0,0,0],offset=symbol.charCodeAt(0)*40;
+      for(let y=0;y<8;y++)for(let x=0;x<5;x++){
+        const quadrant=2*Number(y>=4)+Number(x>=2);
+        quadrants[quadrant]+=font[offset+y*5+x];counts[quadrant]++;
+      }
+      const shape=quadrants.map((v,i)=>v/counts[i]),avg=shape.reduce((a,b)=>a+b)/4;
+      const range=Math.max(...shape)-Math.min(...shape)||1;
+      const score=shape.reduce((total,v,i)=>total+(3*(v-avg)/range-normalized[i])**2,0);
+      if(score<error){error=score;best=symbol;}
+    }
+    patterns.set(key,best);return best;
+  }
   fetch('data/font.bin').then(r=>r.ok?r.arrayBuffer():null).then(buffer=>{
     if(buffer?.byteLength===5120){font=new Uint8Array(buffer);stamps.clear();}
   }).catch(()=>{});
@@ -35,17 +54,19 @@ export function asciiSurface(canvas){
     const cw=5*zoom,chh=8*zoom;
     const cols=Math.ceil(w/cw),rows=Math.ceil(h/chh);
     if(!cols||!rows)return;
-    if(sampler.width!==cols||sampler.height!==rows){sampler.width=cols;sampler.height=rows;}
-    ink.drawImage(source,0,0,cols,rows);
-    const data=ink.getImageData(0,0,cols,rows).data;
-    const luminance=i=>(data[i]*.27+data[i+1]*.58+data[i+2]*.15);
+    const width=cols*2,height=rows*2;
+    if(sampler.width!==width||sampler.height!==height){sampler.width=width;sampler.height=height;}
+    ink.drawImage(source,0,0,width,height);
+    const data=ink.getImageData(0,0,width,height).data;
+    const lum=i=>(data[i]*.27+data[i+1]*.58+data[i+2]*.15);
     out.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-      const i=4*(y*cols+x),l=luminance(i);
-      const dx=x?l-luminance(i-4):0,dy=y?l-luminance(i-4*cols):0;
-      let ch=ramp[Math.min(ramp.length-1,Math.floor(l/256*ramp.length))];
-      if(Math.abs(dx)+Math.abs(dy)>23)ch=Math.abs(dx)>Math.abs(dy)*1.6?'|':Math.abs(dy)>Math.abs(dx)*1.6?'-':dx*dy>0?'/':'\\';
-      out.drawImage(stamp(data[i]&248,data[i+1]&248,data[i+2]&248,ch),Math.round(x*cw),Math.round(y*chh),Math.round((x+1)*cw)-Math.round(x*cw),Math.round((y+1)*chh)-Math.round(y*chh));
+      const i=(y*2*width+x*2)*4,j=i+width*4;
+      const q=[lum(i),lum(i+4),lum(j),lum(j+4)];
+      const mean=(q[0]+q[1]+q[2]+q[3])/4, spread=Math.max(...q)-Math.min(...q);
+      const ch=font && spread>14?matchShape(q,mean,spread):ramp[Math.min(ramp.length-1,Math.floor(mean/256*ramp.length))];
+      const color=c=>((data[i+c]+data[i+4+c]+data[j+c]+data[j+4+c])/4)&248;
+      out.drawImage(stamp(color(0),color(1),color(2),ch),Math.round(x*cw),Math.round(y*chh),Math.round((x+1)*cw)-Math.round(x*cw),Math.round((y+1)*chh)-Math.round(y*chh));
     }
   },out};
 }

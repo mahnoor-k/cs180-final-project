@@ -14,8 +14,13 @@ export function corridorPath(poly,start,ends,blocked=()=>false){
   const step=.4, cell=p=>p.map(n=>Math.round(n/step)), key=p=>p.join(',');
   const coords=p=>p.map(n=>n*step);
   const within=(p,q)=>[.25,.5,.75,1].every(t=>{const point=p.map((v,i)=>v+(q[i]-v)*t);return contains(poly,point)&&!blocked(point);});
-  const origin=cell(start), queue=[origin], parent=new Map([[key(origin),null]]);
-  if(!within(start,coords(origin)))return null;
+  const origin=cell(start), queue=[], parent=new Map();
+  // A landing can sit near a wall. Seed the search from every visible nearby
+  // grid point, including when rounding the landing puts it outside the hall.
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const n=[origin[0]+dx,origin[1]+dy];
+    if(within(start,coords(n))){queue.push(n);parent.set(key(n),null);}
+  }
   for(let i=0;i<queue.length;i++){
     const p=queue[i], a=coords(p);
     const end=ends.find(e=>Math.hypot(a[0]-e[0],a[1]-e[1])<=.65&&within(a,e));

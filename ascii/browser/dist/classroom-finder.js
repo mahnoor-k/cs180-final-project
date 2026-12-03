@@ -48,8 +48,11 @@ function arrivalFor(plan,kind,id,number){
   const key=[kind,id,number].join(':');
   if(cache.has(key))return cache.get(key);
   const candidates=landings(plan,kind,id),doors=plan.doors.filter(d=>d.room===number);
-  const arrival=number.startsWith('@')?candidates[0]:candidates.find(v=>classroomPath(plan,v.hall,v.p,doors));
-  const result={landing:arrival||candidates[0],connected:!!arrival};
+  let result={landing:null,path:null};
+  for(const candidate of candidates){
+    const path=number.startsWith('@')?[]:classroomPath(plan,candidate.hall,candidate.p,doors);
+    if(path){result={landing:candidate,path};break;}
+  }
   cache.set(key,result);return result;
 }
 function navigate(){
@@ -73,20 +76,20 @@ function navigate(){
     if(!common.length){text='No matching '+word.toLowerCase()+' label on both drawings. Try the other floor-change option.';return;}
     selectedLift=common[0];
     if(hall!==undefined){
-      const choices=[],through=[];
+      const choices=[];
       for(const id of common){
         const arrival=arrivalFor(plans[target],kind,id,room.value);
         if(!arrival.landing)continue;
         for(const {p,hall} of landings(plan,kind,id)){
-          const option={id,hall,hallPoint:p,roomPoint:p};choices.push(option);if(arrival.connected)through.push(option);
+          const option={id,hall,hallPoint:p,roomPoint:p};choices.push(option);
         }
       }
-      const path=(through.length && classroomPath(plan,hall,state.p,through)) || classroomPath(plan,hall,state.p,choices);
+      const path=classroomPath(plan,hall,state.p,choices);
       if(path){const choice=choices.find(v=>v.roomPoint===path.at(-1));selectedLift=choice.id;approach=choice.hallPoint;route=path;}
     }
     const near=approach&&Math.hypot(state.p[0]-approach[0],state.p[1]-approach[1])<1.2;
     ride.disabled=!near||inTransit;
-    text=names[target]+' · '+word+' '+selectedLift+'. '+(near?'Press E to travel.':approach?'Follow the path to the landing.':'No continuous approach confirmed from here. Choose a mapped corridor.');
+    text=names[target]+' · '+word+' '+selectedLift+'. '+(near?'Press E to travel.':approach?'Follow the path to the landing.':'No complete hallway route to this destination from here. Try the other floor-change option.');
     return;
   }
   if(room.value.startsWith('@')){text='Arrived · '+names[target];return;}
@@ -207,7 +210,8 @@ function travel(continueWalking){
   if(ride.disabled||inTransit)return;
   const id=selectedLift,target=destinations[room.value],kind=transport.value;
   const plan=plans[target];
-  const arrival=arrivalFor(plan,kind,id,room.value).landing;
+  const itinerary=arrivalFor(plan,kind,id,room.value);
+  const arrival=itinerary.landing;
   if(!arrival)return;
   inTransit=true;ride.disabled=true;floor.disabled=room.disabled=transport.disabled=follow.disabled=true;
   const departure=plans[floor.value],start=performance.now();
@@ -221,7 +225,7 @@ function travel(continueWalking){
     scene.draw(departure,{...state,p:pos},route,sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
     if(t<1){requestAnimationFrame(frame);return;}
     floor.disabled=room.disabled=transport.disabled=false;floor.value=target;state=arrival;inTransit=false;delete stage.dataset.transfer;
-    refresh();$('scene').focus({preventScroll:true});
+    navigate();route=itinerary.path;draw();$('scene').focus({preventScroll:true});
     if(continueWalking && route.length)followRoute();
   }
   requestAnimationFrame(frame);
@@ -237,7 +241,7 @@ try{
     if(!plans[f].halls.length)continue;
     destinations['@'+f]=f;room.add(new Option(name+' landing','@'+f));
   }
-  floor.value=new URLSearchParams(location.search).get('floor')==='M01'?'M01':'F01';
+  floor.value='F01';
   state=spawn();
   const visit=new URLSearchParams(location.search).get('visit');
   if(visit && !visit.startsWith('@') && Object.hasOwn(destinations,visit)){
