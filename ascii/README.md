@@ -16,11 +16,11 @@ The first command that runs Python converts the three bundled glyph archives int
 
 Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
 
-### Wheeler Auditorium browser prototype
+### Wheeler classroom finder
 
-Choose Wheeler Hall from **Visit**, or press **M**, **7**, **Enter**. On the south terrace, press **E** or click **Enter Wheeler**. You arrive in the entry lobby. Choose a destination under **Route to** and use the usual movement keys to follow the dashed line. The route updates from your current position. **Esc**, **E**, or **Back to campus** returns you to your position on the terrace.
+Choose Wheeler Hall and press **E** on the terrace, or open `classrooms.html` directly on the browser server. Pick a numbered classroom and your starting floor. Click your location in a mapped corridor and follow the highlighted route with WASD or arrow keys. Blue E markers identify elevators. The arrival-floor button previews the destination floor.
 
-The room boundary in `browser/dist/data/wheeler-150.json` comes from the space outline enclosing the “150” and “AUDITORIUM” labels in `WheelerHall-01552-0F01.dwg`. Its coordinates were converted from inches to metres and oriented for the overhead view. The stage, seats and player arrival are illustrative. The demonstration connects Room 150 to an illustrative lobby, corridors, two seminar rooms and a reading room. These connections are game geometry.
+The seven Wheeler DWG sheets supply floor boundaries, teaching-space outlines, labeled circulation areas and elevator markers. The directory includes the 20 general-assignment teaching spaces and Wheeler 212, an active-learning classroom. The map omits directions through unverified connections. Elevator markers indicate locations in the drawings. Service, permitted stops and step-free conditions need on-site confirmation.
 
 ## Play on Windows
 

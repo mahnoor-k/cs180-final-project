@@ -1,19 +1,23 @@
 import {loadCampusLife,drawLife} from './life.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
-import {makeAuditorium} from './auditorium.js';
-const auditorium = makeAuditorium();
+const classrooms = document.querySelector('#classroom-view');
+const classroomFrame = classrooms.querySelector('iframe');
+window.addEventListener('message',event=>{
+ if(event.source===classroomFrame.contentWindow && event.origin===location.origin && event.data==='close-classrooms') classrooms.close();
+});
+classrooms.onclose=()=>{keys.clear(); enterButton.focus();};
 const enterButton = document.querySelector('#enter-wheeler');
 let wheeler;
 function atWheeler() {
  return wheeler && !guide?.mode && Math.hypot(x - wheeler.X, y - wheeler.Y) < wheeler.Range;
 }
 function enterWheeler() {
- if (!atWheeler() || auditorium.active) return;
+ if (!atWheeler() || classrooms.open) return;
  keys.clear();
  vx = vy = 0;
- auditorium.open(atlas, () => { keys.clear(); enterButton.focus(); })
-   .catch(() => notify('Could not load the auditorium. Try entering again.'));
+ if(!classroomFrame.getAttribute('src')) classroomFrame.src='classrooms.html?floor=M01';
+ classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
@@ -169,7 +173,7 @@ function revealGround(u,v,px,py,scale,depth){
 }
 function render(now){
  frame++;const dt=Math.min(.045,(now-last)/1000);last=now;
- if(auditorium.active){auditorium.step(dt,keys);requestAnimationFrame(render);return}
+ if(classrooms.open){requestAnimationFrame(render);return}
  if(guide.mode){requestAnimationFrame(render);return}move(dt);
  enterButton.hidden=!atWheeler();
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -264,12 +268,7 @@ async function start(){
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
  onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
- if(auditorium.active){
-  if(e.target.tagName==='SELECT' && k!=='escape')return;
-  if(k==='escape'||k==='e'){e.preventDefault();if(!e.repeat)auditorium.close()}
-  else if(controls[k]){e.preventDefault();keys.add(controls[k])}
-  return;
- }
+ if(classrooms.open){if(k==='escape')classrooms.close();return}
  if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
