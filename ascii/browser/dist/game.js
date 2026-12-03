@@ -16,7 +16,8 @@ function enterWheeler() {
  if (!atWheeler() || classrooms.open) return;
  keys.clear();
  vx = vy = 0;
- if(!classroomFrame.getAttribute('src')) classroomFrame.src='classrooms.html?floor=M01';
+ const source='classrooms.html?floor=M01&scale='+scales[level];
+ if(classroomFrame.getAttribute('src')!==source)classroomFrame.src=source;
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;

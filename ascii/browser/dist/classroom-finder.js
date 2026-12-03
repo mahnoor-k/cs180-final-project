@@ -41,6 +41,17 @@ function landings(plan,kind,id){
   if(doors?.length)return doors;
   return plan.halls.map((poly,hall)=>({hall,p:landing(poly,plan[kind][id])})).filter(v=>v.p);
 }
+const arrivalsByPlan=new WeakMap();
+function arrivalFor(plan,kind,id,number){
+  let cache=arrivalsByPlan.get(plan);
+  if(!cache){cache=new Map();arrivalsByPlan.set(plan,cache);}
+  const key=[kind,id,number].join(':');
+  if(cache.has(key))return cache.get(key);
+  const candidates=landings(plan,kind,id),doors=plan.doors.filter(d=>d.room===number);
+  const arrival=number.startsWith('@')?candidates[0]:candidates.find(v=>classroomPath(plan,v.hall,v.p,doors));
+  const result={landing:arrival||candidates[0],connected:!!arrival};
+  cache.set(key,result);return result;
+}
 function navigate(){
   const plan=plans[floor.value], target=destinations[room.value];
   route=[];approach=null;selectedLift=null;ride.disabled=true;
@@ -62,12 +73,15 @@ function navigate(){
     if(!common.length){text='No matching '+word.toLowerCase()+' label on both drawings. Try the other floor-change option.';return;}
     selectedLift=common[0];
     if(hall!==undefined){
-      const choices=[];
+      const choices=[],through=[];
       for(const id of common){
-        if(!landings(plans[target],kind,id).length)continue;
-        for(const {p,hall} of landings(plan,kind,id))choices.push({id,hall,hallPoint:p,roomPoint:p});
+        const arrival=arrivalFor(plans[target],kind,id,room.value);
+        if(!arrival.landing)continue;
+        for(const {p,hall} of landings(plan,kind,id)){
+          const option={id,hall,hallPoint:p,roomPoint:p};choices.push(option);if(arrival.connected)through.push(option);
+        }
       }
-      const path=classroomPath(plan,hall,state.p,choices);
+      const path=(through.length && classroomPath(plan,hall,state.p,through)) || classroomPath(plan,hall,state.p,choices);
       if(path){const choice=choices.find(v=>v.roomPoint===path.at(-1));selectedLift=choice.id;approach=choice.hallPoint;route=path;}
     }
     const near=approach&&Math.hypot(state.p[0]-approach[0],state.p[1]-approach[1])<1.2;
@@ -83,18 +97,6 @@ function navigate(){
   }
   text='Wheeler '+room.value+' · '+names[target]+'. '+(state?.room===room.value?'You reached your classroom.':route.length?'Follow the line to the numbered classroom door.':!doors.length?'Room outline confirmed. The doorway is unverified.':state?'A continuous path from this position has not been verified. Marked openings lead into this classroom.':'Click your position in a green corridor. Gold dots mark matched classroom doors.');
 }
-// A direction-only guide stays visible where a walkable leg cannot be established.
-function visibleRoute(plan){
-  const dest=destinations[room.value];
-  if(!dest||!state)return {points:route,hint:false};
-  const connector=dest!==floor.value && plan[transport.value]?.[selectedLift];
-  if(route.length){
-    const points=connector && approach ? [...route,connector] : route;
-    return {points,hint:false};
-  }
-  const end=connector || (dest===floor.value && state.room!==room.value && plan.rooms[room.value]?.point);
-  return end?{points:[state.p,end],hint:true}:{points:[],hint:false};
-}
 function draw(){
   const p=plans[floor.value],xs=p.outline.map(a=>a[0]),ys=p.outline.map(a=>a[1]);
   map.setAttribute('viewBox',[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)-Math.min(...xs)+6,Math.max(...ys)-Math.min(...ys)+6].join(' '));
@@ -105,19 +107,18 @@ function draw(){
     polygon(r.outline,selected?'#917641':'#47564d',selected?'#ffe0a1':'#bac4ac');
     label(r.point,n);
   }
-  const guide=visibleRoute(p);
-  if(guide.points.length)el('polyline',{points:flat(guide.points),fill:'none',stroke:guide.hint?'#bce5f3':'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':guide.hint?'2 4':'5 2'});
+  if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
   for(const d of p.doors.filter(d=>d.room===room.value))marker(d.hallPoint,'#ffe3a1',.26);
   for(const [id,pt] of Object.entries(p.lifts)){
     el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#437d9b',stroke:id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
     label(pt,'E'+id);
   }
   for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#be9a6c',.63);label(pt,'S'+id);}
-  scene.draw(p,state,guide.points,0,guide.hint);
+  scene.draw(p,state,route);
   if(state)marker(state.p,'#fff',.35);
   follow.disabled=(!route.length&&ride.disabled)||inTransit;
   follow.textContent=following?'Stop walking':'Follow route';
-  $('message').textContent=text+(guide.hint?' Blue dots point toward the target only.':'');
+  $('message').textContent=text;
   $('sheet').textContent=p.source+' · '+Object.keys(p.rooms).length+' directory classrooms';
 }
 function refresh(){navigate();draw();}
@@ -206,9 +207,7 @@ function travel(continueWalking){
   if(ride.disabled||inTransit)return;
   const id=selectedLift,target=destinations[room.value],kind=transport.value;
   const plan=plans[target];
-  const doors=plan.doors.filter(d=>d.room===room.value);
-  const nearby=landings(plan,kind,id);
-  const arrival=nearby.find(v=>classroomPath(plan,v.hall,v.p,doors))||nearby[0];
+  const arrival=arrivalFor(plan,kind,id,room.value).landing;
   if(!arrival)return;
   inTransit=true;ride.disabled=true;floor.disabled=room.disabled=transport.disabled=follow.disabled=true;
   const departure=plans[floor.value],start=performance.now();
@@ -219,7 +218,7 @@ function travel(continueWalking){
   function frame(now){
     const t=Math.min(1,(now-start)/850);
     const pos=origin.map((v,i)=>v+(end[i]-v)*t);
-    scene.draw(departure,{...state,p:pos},[...route,origin,end],sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
+    scene.draw(departure,{...state,p:pos},route,sign*(kind==='stairs'?Math.floor(t*8)*.13:t*1.2));
     if(t<1){requestAnimationFrame(frame);return;}
     floor.disabled=room.disabled=transport.disabled=false;floor.value=target;state=arrival;inTransit=false;delete stage.dataset.transfer;
     refresh();$('scene').focus({preventScroll:true});
