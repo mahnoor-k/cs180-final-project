@@ -1,4 +1,4 @@
-import {interiorScene} from './interior-scene.js';
+import {interiorScene} from './interior-scene.js?v=walk3';
 import {contains,corridorPath,classroomPath} from './classroom-path.js';
 const $=id=>document.getElementById(id);
 const map=document.querySelector('svg'), room=$('room'), floor=$('floor'), ride=$('ride');
@@ -22,7 +22,7 @@ function el(tag,attrs,label){
 }
 function polygon(p,fill,stroke){return el('polygon',{points:flat(p),fill,stroke,'stroke-width':.14});}
 function label(p,s){return el('text',{x:p[0],y:p[1]+.3},s);}
-function marker(p,color,r){el('circle',{cx:p[0],cy:p[1],r,fill:color});}
+function marker(p,color,r){return el('circle',{cx:p[0],cy:p[1],r,fill:color});}
 const landingCache=new WeakMap();
 function landing(poly,p){
   let cache=landingCache.get(poly);if(!cache){cache=new Map();landingCache.set(poly,cache);}
@@ -98,27 +98,28 @@ function navigate(){
     route=classroomPath(plan,hall,state.p,doors)||[];
 
   }
-  text='Wheeler '+room.value+' · '+names[target]+'. '+(state?.room===room.value?'You reached your classroom.':route.length?'Follow the line to the numbered classroom door.':!doors.length?'Room outline confirmed. The doorway is unverified.':state?'A continuous path from this position has not been verified. Marked openings lead into this classroom.':'Click your position in a green corridor. Gold dots mark matched classroom doors.');
+  text='Wheeler '+room.value+' · '+names[target]+'. '+(state?.room===room.value?'You reached your classroom.':route.length?'Follow the line to the numbered classroom door.':!doors.length?'Room outline confirmed. The doorway is unverified.':state?'A continuous path from this position has not been verified. Marked openings lead into this classroom.':'Click your position in a teal corridor. Gold dots mark matched classroom doors.');
 }
+let playerMarker;
 function draw(){
   const p=plans[floor.value],xs=p.outline.map(a=>a[0]),ys=p.outline.map(a=>a[1]);
   map.setAttribute('viewBox',[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)-Math.min(...xs)+6,Math.max(...ys)-Math.min(...ys)+6].join(' '));
-  map.replaceChildren();polygon(p.outline,'#293a32','#adad8d');
-  for(const h of p.halls)polygon(h,'#547460','#91a792');
+  map.replaceChildren();polygon(p.outline,'#253440','#768795');
+  for(const h of p.halls)polygon(h,'#369e92','#a5e2d8');
   for(const [n,r] of Object.entries(p.rooms)){
     const selected=n===room.value;
-    polygon(r.outline,selected?'#917641':'#47564d',selected?'#ffe0a1':'#bac4ac');
+    polygon(r.outline,selected?'#a27828':'#9b624b',selected?'#ffe0a1':'#eac19b');
     label(r.point,n);
   }
   if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
   for(const d of p.doors.filter(d=>d.room===room.value))marker(d.hallPoint,'#ffe3a1',.26);
   for(const [id,pt] of Object.entries(p.lifts)){
-    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#437d9b',stroke:id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
+    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#3269af',stroke:id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
     label(pt,'E'+id);
   }
   for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#be9a6c',.63);label(pt,'S'+id);}
   scene.draw(p,state,route);
-  if(state)marker(state.p,'#fff',.35);
+  playerMarker=state && marker(state.p,'#fff',.35);
   follow.disabled=(!route.length&&ride.disabled)||inTransit;
   follow.textContent=following?'Stop walking':'Follow route';
   $('message').textContent=text;
@@ -134,20 +135,21 @@ function place(p){
 }
 map.onclick=e=>{
   if(inTransit)return;
-  following=false;
+  stopMotion();following=false;
   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
   const next=place([pt.x,pt.y]);if(next){state=next;$('scene').focus({preventScroll:true});refresh();}
 };
-function walk(e){
-  if(inTransit)return;
-  following=false;
-  if(e.key.toLowerCase()==='e'&&!e.repeat){if(!ride.disabled)ride.click();return;}
-  const delta=({w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowRight:[1,0]})[e.key];
-  if(!delta||!state)return;e.preventDefault();
-  const direction=scene.direction(...delta);
-  const p=state.p.map((v,i)=>v+direction[i]*.32), next=place(p);
+const keys=new Set();
+const directions={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
+let motionFrame=0, previousTime=0, vx=0, vy=0;
+function stopMotion(){
+  if(motionFrame)cancelAnimationFrame(motionFrame);
+  keys.clear();motionFrame=previousTime=vx=vy=0;
+}
+function step(direction,distance){
+  const p=state.p.map((v,i)=>v+direction[i]*distance), next=place(p);
   if(state.room&&scene.blocked(p))return;
-  if(next&&next.hall===state.hall&&next.room===state.room){state=next;refresh();return;}
+  if(next&&next.hall===state.hall&&next.room===state.room){state=next;return;}
   const plan=plans[floor.value];
   for(const edge of plan.passages){
     const forward=state.hall===edge.from,back=state.hall===edge.to;
@@ -155,7 +157,7 @@ function walk(e){
     const a=forward?edge.a:edge.b,b=forward?edge.b:edge.a;
     if(Math.hypot(state.p[0]-a[0],state.p[1]-a[1])<1 &&
        direction[0]*(b[0]-a[0])+direction[1]*(b[1]-a[1])>.05){
-      state={p:b,hall:forward?edge.to:edge.from};refresh();return;
+      state={p:b,hall:forward?edge.to:edge.from};return;
     }
   }
   for(const door of plan.doors){
@@ -164,18 +166,53 @@ function walk(e){
     const [a,b]=inward?[door.hallPoint,door.roomPoint]:[door.roomPoint,door.hallPoint];
     if(Math.hypot(state.p[0]-a[0],state.p[1]-a[1])<1 &&
        direction[0]*(b[0]-a[0])+direction[1]*(b[1]-a[1])>.05){
-      state=inward?{room:door.room,p:b}:{hall:door.hall,p:b};refresh();return;
+      state=inward?{room:door.room,p:b}:{hall:door.hall,p:b};return;
     }
   }
 };
+function animateWalk(now){
+  motionFrame=0;
+  const dt=Math.min(.05,Math.max(0,(now-previousTime)/1000));
+  previousTime=now;
+  let x=0,y=0;
+  for(const key of keys){x+=directions[key][0];y+=directions[key][1];}
+  const magnitude=Math.hypot(x,y);
+  const [dx,dy]=scene.direction(x/(magnitude||1),y/(magnitude||1));
+  const blend=1-Math.exp(-dt*(magnitude?8.7:13));
+  vx+=(dx*4.9-vx)*blend;vy+=(dy*4.9-vy)*blend;
+  const speed=Math.hypot(vx,vy);
+  if(!magnitude&&speed<.08){vx=vy=0;refresh();if(!keys.size)return;}
+  if(speed>.001){
+    const distance=speed*dt,count=Math.max(1,Math.ceil(distance/.16));
+    for(let i=0;i<count;i++)step([vx/speed,vy/speed],distance/count);
+    playerMarker?.setAttribute('cx',state.p[0]);playerMarker?.setAttribute('cy',state.p[1]);
+    scene.draw(plans[floor.value],state,route);
+  }
+  motionFrame=requestAnimationFrame(animateWalk);
+}
+function walk(e){
+  if(inTransit||!state)return;
+  const key=e.key.toLowerCase();
+  if(key==='q'||key==='r'){e.preventDefault();scene.turn(key==='q'?.12:-.12);return;}
+  if(key==='e'&&!e.repeat){stopMotion();following=false;refresh();if(!ride.disabled)ride.click();return;}
+  if(!Object.hasOwn(directions,key))return;
+  e.preventDefault();following=false;keys.add(key);
+  if(!motionFrame){previousTime=performance.now();motionFrame=requestAnimationFrame(animateWalk);}
+}
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+function endManualWalk(){if(motionFrame){stopMotion();refresh();}}
+window.addEventListener('blur',endManualWalk);
+map.onblur=$('scene').onblur=endManualWalk;
 function followRoute(){
+  endManualWalk();
   if(following){following=false;refresh();return;}
   if(!route.length && ride.disabled)return;
   following=true;
   const steps=route.slice();let t0=0;
   function frame(now){
     if(!following||inTransit)return;
-    let distance=Math.min(.09,(now-(t0||now))/1000)*3.4;t0=now;
+    const dt=Math.min(.09,(now-(t0||now))/1000);t0=now;
+    scene.faceRoute(state.p,steps,dt);let distance=dt*3.4;
     while(steps.length && distance>0){
       const q=steps[0],len=Math.hypot(q[0]-state.p[0],q[1]-state.p[1]);
       const t=len<.0001?1:Math.min(1,distance/len);
@@ -193,6 +230,20 @@ function followRoute(){
 follow.onclick=followRoute;
 map.onkeydown=walk;
 $('scene').onkeydown=walk;
+const canvas=$('scene');
+$('camera').onchange=()=>{
+  const orbit=$('camera').value==='orbit';
+  scene.setOverview(orbit);$('zoomin').disabled=$('zoomout').disabled=!orbit;canvas.focus();
+};
+$('zoomin').onclick=()=>{scene.zoomBy(1.25);canvas.focus();};
+$('zoomout').onclick=()=>{scene.zoomBy(.8);canvas.focus();};
+$('resetview').onclick=()=>{scene.reset();canvas.focus();};
+canvas.addEventListener('placewalker',e=>{
+  if(inTransit)return;
+  const next=place(e.detail);
+  if(!next||next.room&&scene.blocked(next.p))return;
+  stopMotion();following=false;state=next;refresh();
+});
 function spawn(){
   const plan=plans[floor.value];
   for(const p of Object.values(plan.lifts))for(const [hall,poly] of plan.halls.entries()){
@@ -206,6 +257,7 @@ function spawn(){
 }
 ride.onclick=()=>travel(false);
 function travel(continueWalking){
+  endManualWalk();
   following=false;
   if(ride.disabled||inTransit)return;
   const id=selectedLift,target=destinations[room.value],kind=transport.value;
