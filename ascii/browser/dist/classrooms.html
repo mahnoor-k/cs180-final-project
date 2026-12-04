@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Wheeler Hall · Indoor Walk</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f2eddf;
+      background: #101a18;
+      font-synthesis: none;
+      --line: #34483e;
+      --muted: #b2bcae;
+      --gold: #e7c985;
+      --surface: #18241f;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100dvh; margin: 0; background: radial-gradient(ellipse at 50% -30%, #26382e, #101a18 68%); }
+    main { min-height: 100dvh; display: grid; grid-template-rows: auto auto minmax(360px, 1fr) auto; }
+    header, section, footer { padding-inline: clamp(16px, 3vw, 42px); }
+    header { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .seal { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #98875d; border-radius: 50%; color: var(--gold); font: 18px Georgia, serif; }
+    .eyebrow { margin: 0 0 3px; color: #c6b583; font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .15em; }
+    h1 { margin: 0; font: 400 clamp(22px, 3vw, 31px)/1.1 Georgia, serif; letter-spacing: -.02em; }
+    .back { padding: 6px 0; border: 0; color: #dae1d5; background: transparent; font-size: 13px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .back:hover { color: var(--gold); }
+    .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 16px; padding-block: 13px 10px; border-bottom: 1px solid var(--line); background: #111d19b8; }
+    label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+    select, button { min-height: 36px; border: 1px solid #53665a; border-radius: 5px; color: #f3eedf; background: #202e27; font: inherit; }
+    select { padding: 0 31px 0 10px; }
+    button { padding: 0 12px; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+    button:hover:not(:disabled) { border-color: #c2aa70; background: #2d3b31; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #room { min-width: 210px; }
+    #floor { min-width: 145px; }
+    #transport { min-width: 118px; }
+    #follow { color: #1b261e; background: #e3ca8c; border-color: #e3ca8c; font-weight: 650; }
+    #follow:hover:not(:disabled) { background: #f0d99f; }
+    #ride { color: #d9e9f4; }
+    #message { flex-basis: 100%; min-height: 19px; margin: 0; color: #d4d9cd; font-size: 12px; }
+    .stage { position: relative; min-height: 360px; height: min(70vh, 820px); overflow: hidden; background: #a9b5a6; isolation: isolate; }
+    .stage::before { content: "WHEELER HALL  /  INDOOR WALK"; position: absolute; z-index: 1; top: 18px; right: 22px; color: #f4ecd3c7; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; pointer-events: none; text-shadow: 0 1px 8px #17241c; }
+    .stage::after { content: attr(data-transfer); pointer-events: none; position: absolute; z-index: 2; top: 58px; left: 18px; padding: 9px 12px; border: 1px solid #cdbb87; border-radius: 5px; color: #f5ecd0; background: #1d3029eF; box-shadow: 0 8px 25px #0f191755; font-size: 12px; }
+    .stage:not([data-transfer])::after { display: none; }
+    .stage canvas { display: block; width: 100%; height: 100%; outline-offset: -3px; touch-action: none; }
+    .camera { position: absolute; z-index: 3; top: 14px; left: 16px; display: flex; gap: 5px; padding: 5px; border: 1px solid #d6d8c38c; border-radius: 7px; background: #17251ee8; box-shadow: 0 7px 24px #15211955; }
+    .camera select, .camera button { min-height: 32px; font-size: 12px; }
+    .camera select { min-width: 160px; }
+    .camera button { min-width: 32px; padding-inline: 8px; }
+    .mini { position: absolute; z-index: 4; right: 16px; bottom: 15px; width: clamp(175px, 21vw, 255px); padding: 8px; border: 1px solid #d6d8c38c; border-radius: 7px; background: #17251eef; box-shadow: 0 8px 28px #13201866; }
+    .mini > button { width: 100%; min-height: 27px; padding: 0 8px; text-align: left; font-size: 11px; }
+    .mini svg { display: block; width: 100%; height: clamp(115px, 16vw, 180px); min-height: 0; margin-top: 6px; background: #17241e; touch-action: manipulation; }
+    .mini svg text { font: 2px monospace; fill: #fff3da; text-anchor: middle; paint-order: stroke; stroke: #23352b; stroke-width: .3px; pointer-events: none; }
+    .mini.expanded { width: min(78vw, 760px); }
+    .mini.expanded svg { height: min(46vh, 420px); }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 9px 20px; padding-block: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    footer p { margin: 0; }
+    footer .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+    footer .legend span { padding: 4px 7px; border: 1px solid #34483e; border-radius: 20px; background: #18241f; }
+    footer a { color: #d9c58c; text-decoration-color: #8e805c; text-underline-offset: 3px; }
+    footer .note { flex-basis: 100%; color: #929f93; }
+    @media (max-width: 700px) {
+      main { grid-template-rows: auto auto minmax(330px, 1fr) auto; }
+      header { min-height: 72px; }
+      .seal { width: 32px; height: 32px; }
+      .controls { align-items: stretch; gap: 8px; }
+      .controls label { flex: 1 1 42%; }
+      #room { min-width: 0; }
+      #floor, #transport { min-width: 0; width: 100%; }
+      .stage { height: 62vh; min-height: 330px; }
+      .stage::before { top: auto; bottom: 14px; right: auto; left: 14px; }
+      .camera { top: 10px; left: 10px; }
+      .camera select { min-width: 130px; }
+      .mini { right: 10px; bottom: 10px; width: 130px; padding: 5px; }
+      .mini svg { height: 92px; }
+      .mini.expanded { width: min(85vw, 600px); }
+      .mini.expanded svg { height: 38vh; }
+      footer { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <span class="seal" aria-hidden="true">W</span>
+        <div>
+          <p class="eyebrow">BERKELEY CAMPUS WALKS</p>
+          <h1>Wheeler Hall · Indoor Walk</h1>
+        </div>
+      </div>
+      <button class="back" id="exit">← Back to campus</button>
+    </header>
+
+    <section class="controls" aria-label="Indoor navigation controls">
+      <label>Destination
+        <select id="room"><option value="">Choose a room</option></select>
+      </label>
+      <label>Viewing floor
+        <select id="floor"></select>
+      </label>
+      <label>Floor change
+        <select id="transport"><option value="lifts">Elevator</option><option value="stairs">Stairs</option></select>
+      </label>
+      <button id="follow" disabled>Follow route</button>
+      <button id="ride" disabled>Use elevator · E</button>
+      <output aria-live="polite" id="message">Loading Wheeler floor drawings…</output>
+    </section>
+
+    <div class="stage">
+      <div class="camera" aria-label="View controls">
+        <select id="camera" aria-label="Camera view"><option value="walk">First-person ASCII</option><option value="orbit">Orbit overview</option></select>
+        <button disabled id="zoomout" aria-label="Zoom out">−</button>
+        <button disabled id="zoomin" aria-label="Zoom in">+</button>
+        <button id="resetview">Reset view</button>
+      </div>
+      <canvas id="scene" tabindex="0" aria-label="Interactive 3D Wheeler interior"></canvas>
+      <div class="mini">
+        <button id="expand" aria-expanded="false">Expand floor map</button>
+        <svg tabindex="0" aria-label="Wheeler teaching spaces, numbered classrooms, and floor connectors"></svg>
+      </div>
+    </div>
+
+    <footer>
+      <div class="legend" aria-label="Floor plan legend">
+        <span>Teal · corridors</span><span>Terracotta · classrooms</span><span>Blue · elevators</span><span>Gold · route</span>
+      </div>
+      <p>Walk with WASD or arrows · Drag to look · Q/R to turn · E at a landing</p>
+      <p>South entrance · mezzanine and auditorium. North entrance · basement.</p>
+      <p class="note">The room layout and marked connectors follow supplied CAD sheets. Furnishings and stair motion are approximate; connector labels do not establish current service or step-free access.</p>
+      <a href="https://classrooms.berkeley.edu/topics/wheeler" target="_blank" rel="noopener">Classroom directory ↗</a>
+      <a href="https://odac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall" target="_blank" rel="noopener">Accessible entrance information ↗</a>
+      <a href="https://rtl.berkeley.edu/classroom-database/wheeler-0212" target="_blank" rel="noopener">Wheeler 212 reference photo ↗</a>
+      <p id="sheet" class="note"></p>
+    </footer>
+  </main>
+  <script type="module" src="classroom-finder.js?v=walk4"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.builddeps/
+.build-cache/
+.bake/
+rebuilt/
+out/save/
+out/diagnostic.txt
+browser/dist/data/north/
+browser/dist/data/east/
+browser/dist/data/campus/
+browser/dist/data/collision.bin.gz
+browser/dist/data/terrain.bin.gz
+browser/dist/data/font.bin
+browser/dist/data/world.json
