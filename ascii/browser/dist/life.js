@@ -11,7 +11,7 @@
   return {...data,atlas,sprites,ripples};
 }
 
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible}){
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,clear}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -55,6 +55,33 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     const p=project(wx,wy,z);if(!visible(p,0))return;
     g.fillStyle=color;g.font='bold '+Math.max(3,size*zoom)+'px monospace';g.fillText(ch,p.x,p.y);
   }
+  // Each flock feeds near one clearing. An approaching walker flushes it toward clear ground.
+  for(const [site,ax,ay] of [[0,55,-274],[1,32,115],[2,47,-211]]){
+    if(Math.hypot(x-ax,y-ay)>85)continue;
+    const flock=life.flocks??=new Map();
+    for(let i=0;i<5;i++){
+      const key=site*5+i,angle=i*2.4,homeX=ax+Math.cos(angle)*3,homeY=ay+Math.sin(angle)*2.6;
+      if(!flock.has(key))flock.set(key,{x:homeX,y:homeY,start:-100,land:-100});
+      const b=flock.get(key);let age=time-b.start;
+      if(age>1.8 && time-b.land>1.2 && Math.hypot(x-b.x,y-b.y)<4.5-i*.21){
+        const flee=Math.atan2(b.y-y,b.x-x)+Math.sin(i)*.35;
+        for(const turn of [0,.7,-.7,1.4,-1.4,3.14]){
+          const tx=b.x+Math.cos(flee+turn)*(5+i*.45),ty=b.y+Math.sin(flee+turn)*(5+i*.45);
+          if(Math.hypot(tx-ax,ty-ay)>14||!clear(tx,ty))continue;
+          b.fromX=b.x;b.fromY=b.y;b.x=tx;b.y=ty;b.start=time;b.land=time+1.8;age=0;break;
+        }
+      }
+      const flying=age<1.8,t=Math.min(1,age/1.8),ease=t*t*(3-2*t);
+      const wx=flying?b.fromX+(b.x-b.fromX)*ease:b.x,wy=flying?b.fromY+(b.y-b.fromY)*ease:b.y;
+      const beat=(time*.62+i*.37)%1;
+      const lift=flying?Math.sin(t*Math.PI)*(1.4+i*.14):beat<.18?.18*Math.sin(beat/.18*Math.PI):0;
+      const z=floor(wx,wy)+.09;
+      mark(wx,wy,z,'.','#43453a99',9);
+      const peck=Math.sin(time*2.3+i*3.7)>.72;
+      mark(wx,wy,z+lift+.16,'o','#d2c8ac',14);
+      mark(wx,wy,z+lift+.1,flying?(Math.sin(age*18+i)>0?'\\v/':'/v\\'):(peck?'o,':"o'"),'#384245',14);
+    }
+  }
   for(let i=0;i<life.ripples.length;i++){
     const [wx,wy,dx,dy]=life.ripples[i];if(Math.abs(wx-x)+Math.abs(wy-y)>105)continue;
     const t=(time*.48+i*.618)%1;if(t>.08&&t<.94)mark(wx+dx*t*2.8,wy+dy*t*2.8,elevation(wx,wy)+.09,'~-','#a7d2ceaa',10);
@@ -62,6 +89,16 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
   if(Math.hypot(x-45.185,y+269.994)<135)for(let jet=0;jet<3;jet++)for(let k=0;k<7;k++){
     const wx=45.185+Math.cos(jet*2.094)*1.25,wy=-269.994+Math.sin(jet*2.094)*1.25,t=(time*1.15+k/7+jet*.28)%1;
     mark(wx+.28*t,wy,elevation(wx,wy)+.35+7.2*t*(1-t),t<.55?'|':"'",'#c1e3df',8);
+  }
+  // Rings expand across the water where each arc lands, then disappear before the rim.
+  if(Math.hypot(x-45.185,y+269.994)<85)for(let jet=0;jet<3;jet++){
+    const cx=45.465+Math.cos(jet*2.094)*1.25,cy=-269.994+Math.sin(jet*2.094)*1.25;
+    const phase=(time*.8+jet*.37)%1,radius=.13+.98*phase,z=elevation(cx,cy)+.39;
+    for(let j=0;j<12;j++){
+      const angle=j*Math.PI/6;
+      mark(cx+radius*Math.cos(angle),cy+radius*Math.sin(angle),z,j%3?'~':'.',
+           'rgba(198,228,217,'+(.78*(1-phase))+')',8);
+    }
   }
   for(let j=Math.floor(y/42)-3;j<=Math.floor(y/42)+3;j++)for(let i=Math.floor(x/42)-3;i<=Math.floor(x/42)+3;i++){
     const seed=(i*65719^j*93199)&65535,bird=seed%8===0,t=time*(bird?.19:.43)+seed;

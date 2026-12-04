@@ -300,6 +300,18 @@ public sealed partial class Walk
                              Color.FromArgb(174, 209, 225, 217));
                 }
             }
+        if(LengthOf(X-45.185,Y+269.994)<85)
+            for(int jet=0;jet<3;jet++){
+                double cx=45.465+Math.Cos(jet*2.094)*1.25,cy=-269.994+Math.Sin(jet*2.094)*1.25;
+                double phase=(Clock*.8+jet*.37)%1,radius=.13+.98*phase,z=World.Elev(cx,cy)+.39;
+                var color=Color.FromArgb((int)(199*(1-phase)),198,228,217);
+                for(int i=0;i<12;i++){
+                    double angle=i*Math.PI/6;
+                    PointF p;
+                    if(ActorPoint(cx+radius*Math.Cos(angle),cy+radius*Math.Sin(angle),z,0,zoom,ox,oy,w,h,out p))
+                        Text(g,i%3==0?".":"~",p.X,p.Y,F("Consolas",(float)(8*zoom),FontStyle.Bold),color);
+                }
+            }
         for (int i = 0; i < ripples.Count; i++)
         {
             PointF q = ripples[i];
@@ -315,6 +327,7 @@ public sealed partial class Walk
                 Text(g, t > .34 && t < .75 ? "~- " : "~", p.X, p.Y, F("Consolas", (float)(10 * zoom)),
                      Color.FromArgb(140, 166, 214, 209));
         }
+        Flocks(g,w,h,ox,oy,zoom);
         Air(g, w, h, ox, oy, zoom);
     }
 
@@ -454,6 +467,44 @@ public sealed partial class Walk
                  Color.FromArgb(unchecked((int)0xff000000) | m.Item5));
         sprites.Add(key, b);
         return b;
+    }
+    sealed class PlazaBird
+    {
+        public double X,Y,FromX,FromY,Start=-100;
+    }
+    readonly PlazaBird[] plazaBirds=new PlazaBird[15];
+    static readonly double[,] clearings={{55,-274},{32,115},{47,-211}};
+    static readonly double[] flightTurns={0,.7,-.7,1.4,-1.4,Math.PI};
+    void Flocks(Graphics g,int w,int h,double ox,double oy,double zoom)
+    {
+        for(int site=0;site<3;site++){
+            double ax=clearings[site,0],ay=clearings[site,1];
+            if(LengthOf(X-ax,Y-ay)>85)continue;
+            for(int i=0;i<5;i++){
+                int key=site*5+i;
+                var b=plazaBirds[key]??(plazaBirds[key]=new PlazaBird{X=ax+3*Math.Cos(i*2.4),Y=ay+2.6*Math.Sin(i*2.4)});
+                double age=Clock-b.Start;
+                if(age>3 && LengthOf(X-b.X,Y-b.Y)<4.5-i*.21){
+                    double flee=Math.Atan2(b.Y-Y,b.X-X)+Math.Sin(i)*.35;
+                    foreach(double turn in flightTurns){
+                        double tx=b.X+Math.Cos(flee+turn)*(5+i*.45),ty=b.Y+Math.Sin(flee+turn)*(5+i*.45);
+                        if(LengthOf(tx-ax,ty-ay)>14||!World.Clear(tx,ty))continue;
+                        b.FromX=b.X;b.FromY=b.Y;b.X=tx;b.Y=ty;b.Start=Clock;age=0;break;
+                    }
+                }
+                double t=Math.Min(1,age/1.8),ease=t*t*(3-2*t);
+                double x=b.FromX+(b.X-b.FromX)*ease,y=b.FromY+(b.Y-b.FromY)*ease,z=World.Floor(x,y)+.09;
+                PointF p;
+                if(ActorPoint(x,y,z,0,zoom,ox,oy,w,h,out p))
+                    Text(g,".",p.X,p.Y,F("Consolas",(float)(9*zoom),FontStyle.Bold),Color.FromArgb(140,67,69,58));
+                double beat=(Clock*.62+i*.37)%1;
+                double lift=t<1?Math.Sin(t*Math.PI)*(1.4+i*.14):(beat<.18?.18*Math.Sin(beat/.18*Math.PI):0);
+                if(!ActorPoint(x,y,z+lift+.1,0,zoom,ox,oy,w,h,out p))continue;
+                Text(g,"o",p.X,p.Y-(float)(2*zoom),F("Consolas",(float)(14*zoom),FontStyle.Bold),Color.FromArgb(210,200,172));
+                string glyph=t<1?(Math.Sin(age*18+i)>0?"\\v/":"/v\\"):(Math.Sin(Clock*2.3+i*3.7)>.72?"o,":"o'");
+                Text(g,glyph,p.X,p.Y,F("Consolas",(float)(14*zoom),FontStyle.Bold),Color.FromArgb(56,66,69));
+            }
+        }
     }
     void Air(Graphics g, int w, int h, double ox, double oy, double zoom)
     {
