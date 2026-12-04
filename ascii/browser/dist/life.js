@@ -1,3 +1,18 @@
+export function silhouetteAtlas(atlas){
+  const sheet=document.createElement('canvas');sheet.width=atlas.width;sheet.height=atlas.height;
+  const ink=sheet.getContext('2d');ink.drawImage(atlas,0,0);
+  ink.globalCompositeOperation='source-in';ink.fillStyle='rgba(17,26,33,.43)';
+  ink.fillRect(0,0,sheet.width,sheet.height);
+  return sheet;
+}
+
+export function castWalkingShadow(g,atlas,src,x,y,w,h,base,r,s){
+  g.save();g.translate(x,y);
+  g.transform(.55*r-.83*s,(.55*s+.83*r)*.49,-(.83*r+.55*s)*.72,-(.83*s-.55*r)*.72*.49,0,0);
+  g.drawImage(atlas,...src,-w/2,-base,w,h);
+  g.restore();
+}
+
 ﻿export async function loadCampusLife(){
   const [data,sprites,atlas]=await Promise.all([
     fetch('data/life.json').then(r=>r.json()), fetch('data/actors.json').then(r=>r.json()),
@@ -8,7 +23,7 @@
     const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
     for(let t=0;t<len;t+=2.8)ripples.push([a[0]+dx*t/len,a[1]+dy*t/len,dx/len,dy/len]);
   }
-  return {...data,atlas,sprites,ripples};
+  return {...data,atlas,shadows:silhouetteAtlas(atlas),sprites,ripples};
 }
 
 export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,clear}){
@@ -16,7 +31,7 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
     if(!visible(p,1.4))return;
-    figures.push([p,life.sprites[key],width,height,baseline]);
+    figures.push([p,life.sprites[key],width,height,baseline,key.startsWith('p/')]);
   }
   for(const route of life.routes){
     if(x<route.MinX-145||x>route.MaxX+145||y<route.MinY-145||y>route.MaxY+145)continue;
@@ -46,9 +61,10 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     figure('s/'+(1+i%7)+'/'+i%3+'/'+pose,wx,wy,elevation(wx,wy),36,36,32);
   });
   figures.sort((a,b)=>a[0].depth-b[0].depth);
-  for(const [p,src,w,h,base] of figures){
+  for(const [p,src,w,h,base,walking] of figures){
     if(!src)continue;
-    g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom);
+    if(walking)castWalkingShadow(g,life.shadows,src,p.x,p.y,w*zoom,h*zoom,base*zoom,r,s);
+    else {g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom)}
     g.drawImage(life.atlas,...src,p.x-w*zoom/2,p.y-base*zoom,w*zoom,h*zoom);
   }
   function mark(wx,wy,z,ch,color,size){

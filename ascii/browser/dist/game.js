@@ -1,4 +1,4 @@
-import {loadCampusLife,drawLife} from './life.js';
+import {loadCampusLife,drawLife,silhouetteAtlas,castWalkingShadow} from './life.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
@@ -24,7 +24,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const scales=[.25,.4375,.625,.875,1.25,1.75], headings=["north","east","campus"];
 const rights=[[Math.sqrt(1-.045**2),.045],[-.15,Math.sqrt(1-.15**2)],[-.72,-Math.sqrt(1-.72**2)]];
 const S=.49,C=Math.sqrt(1-S*S), cache=new Map(), held=new Map(), keys=new Set();
-let world,font,dem,block,atlas,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
+let world,font,dem,block,atlas,walkerShadow,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
 let cx,cy,travel=0,facing=0,last=0,frame=0,inFlight=0,failed=false;
 const colors=new Uint32Array(65536*32);
 for(let c=0;c<65536;c++){
@@ -221,8 +221,9 @@ function render(now){
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
  canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,clear,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
- ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
- ctx.drawImage(atlas,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
+ const pose=[(2+Math.round(step*2))*58,facing*116,58,116];
+ castWalkingShadow(ctx,walkerShadow,pose,px,py,48*scale,83*scale,75.53*scale,r,s);
+ ctx.drawImage(atlas,...pose,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
  locationInfo(now,r,s,waiting);
  if(now-lastSave>1250){save();lastSave=now}
  canvas.dataset.position=x.toFixed(2)+","+y.toFixed(2);canvas.dataset.ready=String(!waiting);
@@ -232,7 +233,7 @@ const controls={w:"up",a:"left",s:"down",d:"right",arrowup:"up",arrowleft:"left"
 function zoom(d){level=clamp(level+d,0,scales.length-1)}
 async function start(){
  const results=await Promise.all([fetch("data/world.json").then(r=>r.json()),read("font.bin"),read("terrain.bin.gz",true),read("collision.bin.gz",true),fetch("data/walker.png").then(r=>r.blob()).then(createImageBitmap)]);
- world=results[0];font=new Uint8Array(results[1]);dem=new Float32Array(results[2]);block=new Uint8Array(results[3]);atlas=results[4];
+ world=results[0];font=new Uint8Array(results[1]);dem=new Float32Array(results[2]);block=new Uint8Array(results[3]);atlas=results[4];walkerShadow=silhouetteAtlas(atlas);
  archives=new Set(Object.entries(world.tiles).flatMap(([h,list])=>list.map(n=>h+"/"+n)));
  segments=[];for(const e of [...world.decks,...world.stairs])for(let i=1;i<e.path.length;i++){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;

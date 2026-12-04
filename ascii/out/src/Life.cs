@@ -43,6 +43,7 @@ public sealed partial class Walk
         public Bitmap Sprite;
         public RectangleF Box;
         public double Depth;
+        public bool Walking;
     }
     readonly List<Stroll> students = new List<Stroll>();
     readonly List<Figure> visible = new List<Figure>();
@@ -167,6 +168,37 @@ public sealed partial class Walk
             image.Dispose();
         actorImages.Clear();
     }
+    readonly Dictionary<Bitmap, Bitmap> silhouettes = new Dictionary<Bitmap, Bitmap>();
+    void CastWalkingShadow(Graphics g, Bitmap pose, RectangleF box, float baseline)
+    {
+        Bitmap silhouette;
+        if (!silhouettes.TryGetValue(pose, out silhouette))
+        {
+            silhouette = new Bitmap(pose.Width, pose.Height);
+            using (var ink = Graphics.FromImage(silhouette))
+            using (var tint = new System.Drawing.Imaging.ImageAttributes())
+            {
+                var color = new System.Drawing.Imaging.ColorMatrix();
+                color.Matrix00 = color.Matrix11 = color.Matrix22 = 0;
+                color.Matrix40 = .065f; color.Matrix41 = .10f; color.Matrix42 = .13f;
+                color.Matrix33 = .43f;
+                tint.SetColorMatrix(color);
+                ink.DrawImage(pose, new Rectangle(0,0,pose.Width,pose.Height), 0,0,pose.Width,pose.Height,
+                              GraphicsUnit.Pixel,tint);
+            }
+            silhouettes.Add(pose,silhouette);
+        }
+        // The two axes lie on the pavement, along and across the afternoon sun.
+        double r=World.RX, s=World.RY;
+        var cross = new PointF((float)((.55*r-.83*s)*box.Width),
+                               (float)((.55*s+.83*r)*box.Width*.49));
+        var cast = new PointF((float)((.83*r+.55*s)*box.Height*.72),
+                              (float)((.83*s-.55*r)*box.Height*.72*.49));
+        var top = new PointF(box.X+box.Width*.5f-cross.X*.5f+baseline*cast.X,
+                             box.Y+box.Height*baseline-cross.Y*.5f+baseline*cast.Y);
+        g.DrawImage(silhouette,new PointF[]{top,new PointF(top.X+cross.X,top.Y+cross.Y),
+                                            new PointF(top.X-cast.X,top.Y-cast.Y)});
+    }
     void DrawFigure(Graphics g, Figure figure, double zoom)
     {
         var r = figure.Box;
@@ -176,12 +208,13 @@ public sealed partial class Walk
             image = new Bitmap(Math.Max(1, (int)Math.Round(r.Width)), Math.Max(1, (int)Math.Round(r.Height)));
             using (var gr = Graphics.FromImage(image))
             {
-                Text(gr, ";::::", image.Width * .40f, image.Height * .84f,
+                if (!figure.Walking) Text(gr, ";::::", image.Width * .40f, image.Height * .84f,
                      F("Consolas", (float)(12 * zoom), FontStyle.Bold), Color.FromArgb(125, 35, 45, 41));
                 gr.DrawImage(figure.Sprite, new Rectangle(0, 0, image.Width, image.Height));
             }
             actorImages.Add(figure.Sprite, image);
         }
+        if (figure.Walking) CastWalkingShadow(g,figure.Sprite,r,63f/71f);
         g.DrawImageUnscaled(image, (int)Math.Round(r.X), (int)Math.Round(r.Y));
     }
     void DrawLife(Graphics g, int w, int h, double camx, double camy, double zoom)
@@ -260,7 +293,7 @@ public sealed partial class Walk
                 box = new RectangleF(p.X - (float)(68 * zoom), p.Y - (float)(69 * zoom), (float)(136 * zoom),
                                      (float)(112 * zoom));
             }
-            visible.Add(new Figure { Sprite = sprite, Box = box, Depth = World.Depth(x, y, z) });
+            visible.Add(new Figure { Sprite = sprite, Box = box, Walking = s.Kind == 0, Depth = World.Depth(x, y, z) });
         }
         for (int i = 0; i < World.Geo.lawnSeats.Length; i++)
         {

@@ -2363,76 +2363,115 @@ def gate(sc):
     def P(t, h, d=0):
         return [*(c + u * t + n * d), z + h]
 
-    bronze = [67, 156, 146]
-    edge = [151, 207, 174]
-    stone = [230, 226, 210]
-    for t in [-10, -5.3, 5.3, 10]:
-        for off, size, h in [
-            (0, 1.68, 0.46),
-            (0.46, 1.38, 2.70),
-            (3.16, 1.65, 0.30),
-            (3.46, 1.02, 0.35),
-        ]:
-            sc.solid(c + u * t, u, size, size, h, stone, z + off)
-        sc.stroke(P(t, 3.8), P(t, 4.38), 0.34, [226, 229, 208], "@O")
+    patina = [86, 158, 140]
+    edge = [151, 187, 151]
+    recess = [43, 81, 73]
+    granite = [207, 204, 190]
 
-    def bar(a, b, r=0.17, col=bronze):
-        sc.stroke(P(*a), P(*b), r, col, "/X|s")
+    def bar(a, b, radius, color, marks):
+        sc.stroke(P(*a), P(*b), radius, color, marks)
 
     def arch(t):
-        return 4.10 + 1.86 * np.sqrt(max(0, 1 - (t / 5.45) ** 2))
+        return 4.10 + 1.86 * math.sqrt(max(0, 1 - (t / 5.45) ** 2))
 
-    for t in np.arange(-5.4, 5.39, 0.32):
-        for off in (0, 0.91):
-            bar((t, arch(t) + off), (t + 0.32, arch(t + 0.32) + off), 0.23, edge)
-        bar((t, arch(t)), (t + 0.27, arch(t) + 0.89), 0.105)
-    for side in [-1, 1]:
-        # The two smaller pedestrian portals are open to the bridge.
-        for h in (3.0, 3.71):
-            bar((side * 5.32, h), (side * 9.96, h), 0.18, edge)
-        for t in np.arange(5.4, 9.8, 0.40):
-            bar((side * t, 3.0), (side * (t + 0.28), 3.71), 0.11)
-        bar((side * 5.15, 3.3), (side * 5.15, 5.25), 0.26)
-    sc.stroke(P(0, 6.85), P(0, 7.66), 0.53, [211, 196, 130], "@&")
-    for side in (-1, 1):
-        for t in np.arange(5.25, 9.9, 0.33):
-            h = 3.55 + 1.04 * (1 - (t - 5.2) / 4.8)
-            bar((side * t, h), (side * (t + 0.32), h - 0.07), 0.19, edge)
-            bar((side * t, 3.0), (side * (t + 0.19), h), 0.11)
-        for t in (5.28, 9.96):
-            sc.solid(c + u * t * side, u, 1.32, 1.25, 0.20, edge, z + 3.94)
-            sc.stroke(P(side * t, 4.08), P(side * t, 4.58), 0.34, [232, 234, 216], "@O")
-    for side in (-1, 1):
-        for t in (5.28, 9.96):
-            for h, r, col in [
-                (3.93, 0.33, [63, 91, 83]),
-                (4.25, 0.33, [219, 230, 210]),
-                (4.55, 0.20, [87, 108, 96]),
-            ]:
-                sc.stroke(P(side * t, h), P(side * t, h + 0.16), r, col, "oO")
-        for t in (5.98, 9.22):
-            bar((side * t, 0.18), (side * t, 3.10), 0.16)
-    for j in range(26):
-        a, b = j * math.tau / 26, (j + 1) * math.tau / 26
-        bar(
-            (0.58 * math.cos(a), 7.29 + 0.70 * math.sin(a)),
-            (0.58 * math.cos(b), 7.29 + 0.70 * math.sin(b)),
-            0.14,
-            edge,
-        )
-    # The lettering is itself a row of printed characters embedded in the arch.
-    for j, letter in enumerate("SATHER GATE"):
+    # Project the arch and piers onto the receiving plane. Keep the paving glyphs
+    # visible through its shadow, including the gaps between the three portals.
+    def cast(t, h):
+        floor = c + u*t - SUN*h*.85
+        return np.asarray(project(*floor, z)[:2])
+
+    outline = [cast(t,h) for t in (-11,11) for h in (0,9)]
+    left,top = np.floor(np.min(outline,axis=0)-4).astype(int)
+    right,bottom = np.ceil(np.max(outline,axis=0)+4).astype(int)
+    if left >= sc.x0 and right <= sc.x0+sc.ww and top >= sc.y0 and bottom <= sc.y0+sc.hh:
+        size = (right-left,bottom-top)
+        mask = Image.new("L", tuple(3*d for d in size))
+        pen = ImageDraw.Draw(mask)
+        def shadow_point(t,h):
+            return tuple((cast(t,h)-[left,top])*3)
+        for t in (-10,-5.3,5.3,10):
+            pen.line([shadow_point(t,0),shadow_point(t,3.8)],fill=225,width=14)
+        for lo,hi in ((-9.9,-5.3),(-5.3,5.3),(5.3,9.9)):
+            points = [shadow_point(t,arch(t)+.42 if lo == -5.3 else 3.35)
+                      for t in np.linspace(lo,hi,32)]
+            pen.line(points,fill=195,width=8)
+        shade = np.asarray(mask.resize(size,Image.Resampling.LANCZOS))/255
+        region = sc.a[top-sc.y0:bottom-sc.y0,left-sc.x0:right-sc.x0]
+        rows = np.arange(top,bottom)[:,None]+.5
+        floor_depth = (rows/DY+z*C)*C/S + z*S
+        shade *= np.abs(region["depth"]/16-floor_depth)<2
+        for channel in ("fg","groundink"):
+            color = region[channel].astype("uint32")
+            rgb = np.stack([(color>>11)*255/31, ((color>>5)&63)*255/63,
+                            (color&31)*255/31], axis=-1)
+            region[channel][:] = np.where(shade>0,ink(rgb*(1-shade[:,:,None]*[.42,.34,.24])),color)
+
+    # Raised mouldings catch the sun above recessed marble panel fields.
+    for t in (-10, -5.3, 5.3, 10):
+        for bottom, width, height, color in (
+            (0, 1.68, .32, granite), (.32, 1.50, .18, [218, 214, 198]),
+            (.50, 1.36, 2.64, granite), (3.14, 1.52, .17, granite),
+            (3.31, 1.68, .19, [227, 223, 207]), (3.50, 1.15, .22, granite),
+        ):
+            sc.solid(c + u*t, u, width, width, height, color, z+bottom)
+        for side in (-1, 1):
+            sc.solid(c + u*t + n*(side*.69), u, .87, .09, 1.85,
+                     [183, 180, 165], z+.85)
+            sc.solid(c + u*t + n*(side*.75), u, .66, .05, 1.53,
+                     [223, 218, 198], z+1.02)
+        for low, high, radius, color, marks in (
+            (3.72, 3.90, .37, recess, "=-"), (3.94, 4.36, .33, [231, 232, 207], "o()"),
+            (4.38, 4.50, .30, patina, "=-"), (4.50, 4.67, .15, recess, "^"),
+        ):
+            bar((t,low), (t,high), radius, color, marks)
+
+    # The inscription occupies a solid ribbon. The narrow upper rail has open eyes.
+    samples = np.linspace(-5.40,5.40,55)
+    for a,b in zip(samples,samples[1:]):
+        for off, radius, color, marks in (
+            (.08,.14,recess,"-="), (.38,.32,patina,"=:-"), (.73,.16,edge,"-"),
+            (1.13,.12,patina,"=-"),
+        ):
+            bar((a,arch(a)+off), (b,arch(b)+off), radius,color,marks)
+    for t in np.arange(-5.05,5.2,.56):
+        bar((t,arch(t)+.75), (t,arch(t)+1.13), .11,recess,"()")
+    def shoulder(q):
+        return 3.32 + .96*((10-q)/4.7)**1.7
+
+    for side in (-1,1):
+        for t in np.linspace(5.3,9.65,16):
+            end=t+.29
+            bar((side*t,shoulder(t)), (side*end,shoulder(end)), .16,patina,"-/")
+        bar((side*5.30,3.02), (side*9.95,3.02), .16,recess,"=-")
+        for t in np.arange(5.7,9.8,.65):
+            bar((side*t,3.04), (side*(t+.20),shoulder(t)), .105,edge,"s/")
+        for t in (5.98,9.22):
+            bar((side*t,.18), (side*t,3.10), .13,patina,"|i")
+
+    # Open bronze wreath with paired leaf sprays and a radial centre.
+    for j in range(32):
+        a,b = j*math.tau/32,(j+1)*math.tau/32
+        bar((.72*math.cos(a),7.66+.82*math.sin(a)),
+            (.72*math.cos(b),7.66+.82*math.sin(b)),.14,patina,"o(")
+    for j in range(8):
+        a=j*math.tau/8
+        bar((0,7.66),(.46*math.cos(a),7.66+.53*math.sin(a)),.095,edge,"*/")
+    for side in (-1,1):
+        for j in range(4):
+            t=.51+.32*j
+            base=7.18-.09*j
+            bar((side*t,base), (side*(t+.37),base+.32-.035*j),.13,patina,"v/")
+    # Set raised letters on the camera-facing side of the ribbon in every view.
+    facing = 1 if n @ [NX, NY] >= 0 else -1
+    bar((0,7.58,.21*facing),(0,7.73,.21*facing),.19,[198,205,157],"*")
+    reading = 1 if u @ [RX, RY] >= 0 else -1
+    for j,letter in enumerate("SATHER GATE"):
         if letter == " ":
             continue
-        t = (j - 5) * 0.65 * (1 if RX > 0 else -1)
-        xx, yy, dd = project(*P(t, arch(t) + 0.46, 0.35))
-        sc.put(
-            np.array([round(xx)]),
-            np.array([round(yy)]),
-            np.array([dd + 0.37]),
-            np.array([ink([242, 219, 158])]),
-            np.array([ord(letter)], "B"),
-        )
+        t=(j-5)*.42*reading
+        xx,yy,dd=project(*P(t,arch(t)+.40,.21*facing))
+        sc.put(np.array([math.floor(xx)]),np.array([math.floor(yy)]),
+               np.array([dd+.31]),np.array([ink([219,224,185])]),np.array([ord(letter)],"B"))
 
 
 def furniture(sc):

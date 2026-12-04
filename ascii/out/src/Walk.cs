@@ -434,6 +434,7 @@ public sealed partial class Walk : IDisposable
         if (bells != null)
             bells.Dispose();
         ClearActorImages();
+        foreach (var shadow in silhouettes.Values) shadow.Dispose();
         foreach (var p in sprites.Values)
             p.Dispose();
         foreach (var p in typefaces.Values)
@@ -838,15 +839,10 @@ public sealed partial class Walk
         int facing = Math.Abs(FaceY) >= Math.Abs(FaceX) ? (FaceY >= 0 ? 1 : 0) : (FaceX < 0 ? 2 : 3);
         float z = (float)zoom, sw = 48 * z, sh = 83 * z,
               bob = moving ? (float)Math.Abs(Math.Sin(Travel * 4.3)) * 1.35f * z : 0;
-        var gs = g.Save();
-        g.TranslateTransform(pt.X, pt.Y);
-        g.ScaleTransform(z, z);
-        for (int q = 0; q < 4; q++)
-            Text(g, "::::::", -12 + q * 3, -5 + q * .95f, F("Consolas", 8, FontStyle.Bold),
-                 Color.FromArgb(105, 11, 18, 22));
-        g.Restore(gs);
+        Bitmap pose = Person(facing, stride);
+        CastWalkingShadow(g,pose,new RectangleF(pt.X-sw*.5f,pt.Y-sh*.91f,sw,sh),.91f);
         g.InterpolationMode = zoom >= 1.2 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
-        g.DrawImage(Person(facing, stride), new RectangleF(pt.X - sw * .5f, pt.Y - sh * .91f - bob, sw, sh));
+        g.DrawImage(pose, new RectangleF(pt.X - sw * .5f, pt.Y - sh * .91f - bob, sw, sh));
     }
 }
 }
