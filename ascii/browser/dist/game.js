@@ -1,4 +1,6 @@
+import {sites,directory,syncSearch,entryRooms} from './campus-sites.js';
 import {loadCampusLife,drawLife} from './life.js';
+import {campusField} from './campus-route.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
 const classrooms = document.querySelector('#classroom-view');
@@ -6,17 +8,36 @@ const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
  if(event.source===classroomFrame.contentWindow && event.origin===location.origin && event.data==='close-classrooms') classrooms.close();
 });
+classrooms.addEventListener('cancel',event=>event.preventDefault());
 classrooms.onclose=()=>{keys.clear(); enterButton.focus();};
 const enterButton = document.querySelector('#enter-wheeler');
-let wheeler;
+let roomRoute;
+function nearbySite(){
+ return Object.keys(sites).find(id=>Math.hypot(x-sites[id].goal[0],y-sites[id].goal[1])<2.5);
+}
+const roomMenu=document.querySelector('#campus-room');
+const routeHint=document.querySelector('#route-hint');
+const cancelRoom=document.querySelector('#cancel-room');
+function selectRoom(number){
+ roomMenu.value=number;syncSearch(roomMenu);
+ const site=sites[number.split('/')[0]];roomRoute=site&&entryRooms.has(number)?campusField(world,clear,site.goal,number.split('/')[0]):null;
+ cancelRoom.hidden=routeHint.hidden=!number;
+ routeHint.textContent=number?'Finding a walk to Wheeler south steps?':'';
+}
+roomMenu.onchange=()=>{selectRoom(roomMenu.value);roomMenu.blur();};
+cancelRoom.onclick=()=>selectRoom('');
+window.addEventListener('message',event=>{
+ if(event.source===classroomFrame.contentWindow && event.origin===location.origin &&
+    typeof event.data?.destination==='string') selectRoom(event.data.destination);
+});
 function atWheeler() {
- return wheeler && !guide?.mode && Math.hypot(x - wheeler.X, y - wheeler.Y) < wheeler.Range;
+ return !guide?.mode && nearbySite();
 }
 function enterWheeler() {
  if (!atWheeler() || classrooms.open) return;
  keys.clear();
  vx = vy = 0;
- const source='classrooms.html?floor=F01&scale='+scales[level];
+ const source='classrooms.html?building='+nearbySite()+'&scale='+scales[level]+'&destination='+encodeURIComponent(roomMenu.value);
  classroomFrame.src=source;
  classrooms.showModal(); classroomFrame.focus();
 }
@@ -177,6 +198,7 @@ function render(now){
  if(classrooms.open){requestAnimationFrame(render);return}
  if(guide.mode){requestAnimationFrame(render);return}move(dt);
  enterButton.hidden=!atWheeler();
+ if(!enterButton.hidden)enterButton.textContent="Enter "+sites[nearbySite()].name+" / E";
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
  windStep(u,v,now/1000);
@@ -239,6 +261,13 @@ function render(now){
   const [c,n]=cell,id=c[n+8]|c[n+9]<<8,off=id&&(understory||held.has(id))?10:3;
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
+ if(roomMenu.value && !roomRoute)routeHint.textContent="Room indexed. No continuous mapped route from the campus entrance.";
+ if(roomMenu.value && roomRoute){
+  const path=roomRoute.from(x,y);
+  const [id,,number]=roomMenu.value.split('/'),site=sites[id];
+  routeHint.textContent=site.name+' '+number+' / '+(nearbySite()===id?'Enter through the '+site.entry+' / E':path===undefined?'Finding a walk...':path?'Follow dots to the '+site.entry:'No mapped walk from here');
+  if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
+ }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
  canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
@@ -260,7 +289,7 @@ async function start(){
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
  life=await loadCampusLife();
- wheeler=life.places.find(place=>place.Name==='Wheeler Hall');
+ directory(roomMenu).catch(()=>{roomMenu.options[0].textContent='Room directory unavailable';});
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin}));
@@ -268,8 +297,8 @@ async function start(){
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
- onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
- if(classrooms.open){if(k==='escape')classrooms.close();return}
+ onkeydown=e=>{if(e.target===menu||e.target===roomMenu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ if(classrooms.open){if(k==='escape')classroomFrame.contentWindow.focus();return}
  if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}

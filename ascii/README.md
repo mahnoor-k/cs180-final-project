@@ -1,6 +1,18 @@
-﻿# Berkeley Campus Walks
+# Berkeley Campus Walks
 
 Explore the UC Berkeley campus as a colored ASCII world. This folder contains the Windows game, a static browser port, the runtime data for both, and the source and survey inputs used to rebuild them.
+
+## Walk to a room in the browser game
+
+Search by building, room number, or floor in the campus header. Follow the gold dots to the marked entrance and press E. Indoors, the map shows your current route, the destination door, and numbered stairs and elevators. Walk with the existing controls or select **Follow route**. The floor selector previews the drawing. **Return to walker** restores your physical floor. Selecting a room in another building routes you back to the exit before the outdoor leg.
+
+| Building | Sheets with indexed rooms | Campus entry |
+| --- | --- | --- |
+| Wheeler Hall | B01, B02, F01 through F04 | South entrance, F01 |
+| Dwinelle Hall | Levels A, B, C, D, E, G, FF1 and FF2 | Level D |
+| Social Sciences Building | B01 and F01 through F09 | F01 |
+
+The index includes rooms whose outlines are known but whose doors or connecting corridors could not be matched. The planner explains those gaps. More details and rebuild commands are in [the browser navigation notes](browser/NAVIGATION.md).
 
 ## Play in a desktop browser
 
