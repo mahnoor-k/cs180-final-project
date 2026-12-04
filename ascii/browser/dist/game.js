@@ -3,6 +3,8 @@ import {loadCampusLife,drawLife} from './life.js';
 import {campusField} from './campus-route.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
+import {campusTimeFeatures,estimateTraffic,loadCampusWeather,weatherAt} from './traffic.js';
+import {applyShirtTexture,setupAvatar} from './avatar.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
@@ -22,7 +24,7 @@ function selectRoom(number){
  roomMenu.value=number;syncSearch(roomMenu);
  const site=sites[number.split('/')[0]];roomRoute=site&&entryRooms.has(number)?campusField(world,clear,site.goal,number.split('/')[0]):null;
  cancelRoom.hidden=routeHint.hidden=!number;
- routeHint.textContent=number?'Finding a walk to Wheeler south steps?':'';
+ routeHint.textContent=number?'Finding a campus route...':'';
 }
 roomMenu.onchange=()=>{selectRoom(roomMenu.value);roomMenu.blur();};
 cancelRoom.onclick=()=>selectRoom('');
@@ -42,7 +44,18 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
+let weatherForecast=null, currentWeather=null, lifeTraffic=estimateTraffic(campusTimeFeatures());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
+function updateTraffic(){
+ lifeTraffic=estimateTraffic({...campusTimeFeatures(),weather:currentWeather});
+ const weather=currentWeather?`${Math.round(currentWeather.temperature)}°C · ${lifeTraffic.weatherNote}`:lifeTraffic.weatherNote;
+ document.querySelector('#traffic-estimate').textContent=`Outdoor foot traffic · ${lifeTraffic.label} · ${lifeTraffic.score}/100 relative estimate · ${weather} · historic hourly baseline`;
+}
+async function refreshWeather(){
+ try{weatherForecast=await loadCampusWeather();currentWeather=weatherAt(weatherForecast);}
+ catch(error){weatherForecast=null;currentWeather=null;console.info('Weather forecast unavailable; using the historic time-and-day estimate.',error);}
+ updateTraffic();
+}
 function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory}))}catch{}}
 function restore(){
  try{
@@ -64,7 +77,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const scales=[.25,.4375,.625,.875,1.25,1.75], headings=["north","east","campus"];
 const rights=[[Math.sqrt(1-.045**2),.045],[-.15,Math.sqrt(1-.15**2)],[-.72,-Math.sqrt(1-.72**2)]];
 const S=.49,C=Math.sqrt(1-S*S), cache=new Map(), held=new Map(), keys=new Set();
-let world,font,dem,block,atlas,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
+let world,font,dem,block,atlas,walker,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
 let cx,cy,travel=0,facing=0,last=0,frame=0,inFlight=0,failed=false;
 const colors=new Uint32Array(65536*32);
 for(let c=0;c<65536;c++){
@@ -269,10 +282,10 @@ function render(now){
   if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
  }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:lifeTraffic.peopleFraction});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
- ctx.drawImage(atlas,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
+ ctx.drawImage(walker,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
  locationInfo(now,r,s,waiting);
  if(now-lastSave>1250){save();lastSave=now}
  canvas.dataset.position=x.toFixed(2)+","+y.toFixed(2);canvas.dataset.ready=String(!waiting);
@@ -282,7 +295,8 @@ const controls={w:"up",a:"left",s:"down",d:"right",arrowup:"up",arrowleft:"left"
 function zoom(d){level=clamp(level+d,0,scales.length-1)}
 async function start(){
  const results=await Promise.all([fetch("data/world.json").then(r=>r.json()),read("font.bin"),read("terrain.bin.gz",true),read("collision.bin.gz",true),fetch("data/walker.png").then(r=>r.blob()).then(createImageBitmap)]);
- world=results[0];font=new Uint8Array(results[1]);dem=new Float32Array(results[2]);block=new Uint8Array(results[3]);atlas=results[4];
+ world=results[0];font=new Uint8Array(results[1]);dem=new Float32Array(results[2]);block=new Uint8Array(results[3]);atlas=results[4];walker=atlas;
+ setupAvatar(texture=>{walker=texture?applyShirtTexture(atlas,texture):atlas;});
  archives=new Set(Object.entries(world.tiles).flatMap(([h,list])=>list.map(n=>h+"/"+n)));
  segments=[];for(const e of [...world.decks,...world.stairs])for(let i=1;i<e.path.length;i++){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;
@@ -290,6 +304,10 @@ async function start(){
  }
  life=await loadCampusLife();
  directory(roomMenu).catch(()=>{roomMenu.options[0].textContent='Room directory unavailable';});
+ updateTraffic();
+ refreshWeather();
+ setInterval(()=>{currentWeather=weatherAt(weatherForecast);updateTraffic();},60_000);
+ setInterval(refreshWeather,24*60*60_000);
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin}));
@@ -299,6 +317,7 @@ async function start(){
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
  onkeydown=e=>{if(e.target===menu||e.target===roomMenu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(classrooms.open){if(k==='escape')classroomFrame.contentWindow.focus();return}
+ if(document.querySelector('#avatar-dialog').open)return;
  if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}

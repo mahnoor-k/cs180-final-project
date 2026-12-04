@@ -17,6 +17,9 @@ const params=new URLSearchParams(location.search);
 const building=Object.hasOwn(sites,params.get('building'))?params.get('building'):'wheelerhall';
 const site=sites[building], names={};
 document.querySelector('h1').textContent=site.name;
+stage.dataset.building=site.name.toUpperCase()+' / INDOOR WALK';
+document.querySelector('.seal').textContent=site.name[0];
+for(const item of document.querySelectorAll('[data-wheeler]'))item.hidden=building!=='wheelerhall';
 let activeKind, plans, state=null, selectedLift=null, route=[], text='';
 function trip(){
  const [id,level,number]=room.value.split('/');
@@ -290,5 +293,8 @@ try{
   const inward=entry.p.map((v,i)=>v+v-entry.outside[i]);
   scene.faceRoute(state.p,route.length?route:[inward],10);
   refresh();$('scene').focus({preventScroll:true});
+  if(new URLSearchParams(location.search).get('view')==='orbit'){
+    $('camera').value='orbit';$('zoomin').disabled=$('zoomout').disabled=false;scene.setOverview(true);
+  }
 
 }catch{$('message').textContent='Could not load the building drawings. Reload to try again.';}

@@ -3,6 +3,9 @@
     fetch('data/life.json').then(r=>r.json()), fetch('data/actors.json').then(r=>r.json()),
     fetch('data/actors.png').then(r=>r.blob()).then(createImageBitmap)
   ]);
+  for (const route of data.routes) {
+    if (route.Kind === 0) route.CrowdRank = crowdRank(route);
+  }
   const ripples=[];
   for(const path of data.creeks)for(let i=1;i<path.length;i++){
     const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
@@ -11,7 +14,16 @@
   return {...data,atlas,sprites,ripples};
 }
 
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible}){
+function crowdRank(route) {
+  let hash = 2166136261;
+  const point = route.Path[0];
+  for (const value of [point[0], point[1], route.Phase, route.Length]) {
+    hash = Math.imul(hash ^ Math.round(value * 100), 16777619);
+  }
+  return (hash >>> 0) / 4294967296;
+}
+
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -19,6 +31,7 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     figures.push([p,life.sprites[key],width,height,baseline]);
   }
   for(const route of life.routes){
+    if(route.Kind===0&&route.CrowdRank>=peopleFraction)continue;
     if(x<route.MinX-145||x>route.MaxX+145||y<route.MinY-145||y>route.MaxY+145)continue;
     const {Length:L,Kind:k,Color:color}=route;
     let phase=(time*route.Speed+route.Phase)%(2*L+(k===3?10:0));
