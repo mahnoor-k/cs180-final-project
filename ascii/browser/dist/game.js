@@ -29,7 +29,7 @@ let cx,cy,travel=0,facing=0,last=0,frame=0,inFlight=0,failed=false;
 const colors=new Uint32Array(65536*32);
 for(let c=0;c<65536;c++){
  const rgb=[c>>11,(c>>5)&63,c&31].map((v,i)=>Math.round(255*(Math.floor(v*255/(i===1?63:31))/255)**.88));
- const base=105+Math.floor((rgb[0]+2*rgb[1]+rgb[2])/23);
+ const base=84+Math.floor((rgb[0]+2*rgb[1]+rgb[2])/11);
  for(let k=0;k<32;k++){
   const a=base+Math.floor(k*(255-base)/31);
   const [r,g,b]=rgb.map((v,i)=>[16,25,32][i]+(((v-[16,25,32][i])*a)>>8));
@@ -143,7 +143,8 @@ function revealGround(u,v,px,py,scale,depth){
  const dst=new Uint32Array(openingBuf.data.buffer);dst.fill(0);
  const left=(Math.floor(u/5)-19)*5,top=(Math.floor(v/8)-14)*8;
  for(let j=0;j<25;j++)for(let i=0;i<39;i++){
-  const alpha=Math.floor(249*clamp((1-((i-19)/19.4)**2-((j-12)/12.4)**2)*2.8,0,1));
+  const fade=Math.max(0,1-((i-19)/19.4)**2-((j-12)/12.4)**2);
+  const alpha=Math.floor(249*fade*fade*(3-2*fade));
   if(!alpha)continue;const cell=sample(left+5*i,top+8*j);if(!cell)continue;
   const [c,p]=cell;if(((c[p+3]|c[p+4]<<8)<<16>>16)/16<depth+2)continue;
   const ink=(c[p+12]|c[p+13]<<8)*32,mask=c[p+14]*40;
@@ -203,7 +204,7 @@ function render(now){
   if(!t?.cells){waiting=true;continue;}paint(t,held);
   const l=Math.round(ox+i*800*scale),top=Math.round(oy+j*896*scale);
   ctx.drawImage(t.image,l,top,Math.round(ox+(i+1)*800*scale)-l,Math.round(oy+(j+1)*896*scale)-top);
-  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v);
+  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v,r,s);
  }
  for(const [name,t] of cache)if(cache.size>48&&frame-t.used>60)cache.delete(name);
  const px=ox+u*scale,py=oy+v*scale,step=Math.hypot(vx,vy)>.22?Math.sin(travel*4.3):0;

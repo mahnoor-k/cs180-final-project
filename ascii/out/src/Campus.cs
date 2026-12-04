@@ -300,7 +300,7 @@ public sealed partial class InkRenderer : IDisposable
             for (int i = 0; i < 32; i++)
             {
                 // Reflected daylight between impressions preserves broad material values.
-                int baseLight = 105 + (r + 2*g + b) / 23;
+                int baseLight = 84 + (r + 2*g + b) / 11;
                 int a = baseLight + i * (255 - baseLight) / 31;
                 colors[(col << 5) + i] =
                     unchecked((int)0xff000000) | Channel(16, r, a) << 16 | Channel(25, g, a) << 8 | Channel(32, b, a);
@@ -611,7 +611,8 @@ public sealed partial class InkRenderer : IDisposable
                         if ((short)(t.Cells[p + 3] + (t.Cells[p + 4] << 8)) / 16.0 < depth + 2)
                             continue;
                         double rad = Math.Pow((x - 19) / 19.4, 2) + Math.Pow((y - 12) / 12.4, 2);
-                        double fade = Math.Max(0, Math.Min(1, (1 - rad) * 2.8));
+                        double fade = Math.Max(0, 1 - rad);
+                        fade = fade * fade * (3 - 2 * fade);
                         int a = (int)(fade * 249);
                         if (a == 0)
                             continue;

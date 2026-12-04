@@ -326,7 +326,11 @@ public sealed partial class InkRenderer
                                 double lean = wave * (.35 + gust) + bend * (wx*5 < sight.X ? -2.2 : 2.2);
                                 int mark = bend > .45 ? (int)'_' : lean > .24 ? (int)'/' : lean < -.24 ? 92 : (int)'i';
                                 // Adjacent blades share a phase. Crossings and stone keep their silhouettes.
-                                int shine = (int)(7 + 22*gust + 7*wave);
+                                // A narrow sunward band travels over the slower oscillation of individual blades.
+                                double front = Math.Max(0, WindSin(wx*.026 + wy*.044 - Time*1.55 +
+                                                                    .78*WindSin(wy*.038 + Time*.26)));
+                                front *= front;
+                                int shine = (int)(4 + 15*gust + 7*wave + 46*front*front);
                                 for (int blade = 0; blade < 3 && i+blade<Tile.W; blade++)
                                 {
                                     int cell = p + blade*Tile.Stride;

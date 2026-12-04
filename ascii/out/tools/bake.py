@@ -106,6 +106,8 @@ class Scene:
         self.water_depth = (
             distance_transform_edt(self.land[..., 0] == 5).astype("f") * 0.5
         )
+        # A surveyed bank is a stronger cue to water direction than a screen-space wave.
+        self.lawn_edge = distance_transform_edt(np.isin(self.land[..., 0], (0, 1, 8))).astype("f") * .5
         pp = np.array(
             [
                 project(x, y, z)[:2]
@@ -286,27 +288,46 @@ class Scene:
             hue[shallows] = np.array([132, 125, 102]) * (
                 0.78 + 0.33 * bed[shallows, None]
             )
-            wave = np.sin(x * 2.2 + np.sin(y * 2) * 0.7 + y * 4.3)
-            light += water * (wave > 0.65) * (0.22 + 0.23 * r)
-            ch = palette(":-=+;x-=+", r)
-            drift = np.sin(x * 0.83 + y * 0.33 + 2.6 * cl)
+            depth = self.water_depth[iy, ix]
+            # Narrow, gently broken reflections run parallel to the shoal contours.
+            wave = np.cos(depth*5.4 + .85*np.sin(x*.72+y*.39) + 1.6*bed)
+            deep = water & ~shallows
+            hue[deep] = np.array([49,109,108]) + (bed[deep,None]-.35)*[26,47,42]
+            light += water * (wave > .66) * (.20 + .22*r)
+            beach = grass & (self.lawn_edge[iy,ix] < 1.6) & (k != 6) & (k != 7)
+            hue[...,0] += beach*(12+9*fine)
+            hue[...,1] -= beach*3
+            ch = palette("..:,;-", r)
+            drift = np.sin(x * 0.47 + y * 0.29 + 4.8 * cl + fine * 0.45)
             ch[grass] = np.where(
                 drift[grass] > 0.22,
-                palette("j/i", r[grass]),
+                palette(",//j", r[grass]),
                 np.where(
                     drift[grass] < -0.22,
-                    palette("vY'", r[grass]),
+                    palette("v\\,'", r[grass]),
                     palette(",;:", r[grass]),
                 ),
             )
 
-            ch[path | (k == 11) | (k == 12)] = palette(
-                "=+:-", r[path | (k == 11) | (k == 12)]
-            )
+            # Keep stone fields quiet; draw joints and brick courses at their actual coordinates.
+            ch[path] = palette("..,:'", r[path])
+            ch[path & seam] = byte("-")
+            mortar = np.mod(along, .48) < .12
+            perp = np.mod(across + np.floor(along/.48)*.46, .92) < .12
+            ch[brick] = palette(".,:;", r[brick])
+            ch[brick & mortar] = byte("-")
+            ch[brick & ~mortar & perp] = byte(":")
+            ch[tread] = np.where(steps[tread] < .36, byte("="), byte("."))
+            # A common golden-green light ties the lawn together in broad patches.
+            hue[...,0] += grass * (cl-.5)*15
+            hue[...,2] += grass * (1-cl)*8
             ch[water] = np.where(
                 wave[water] > 0.15, byte("~"), palette("._:", r[water])
             )
             ch[shallows] = palette("o~:-", r[shallows])
+            rocks = shallows & (bed > .61)
+            ch[rocks] = palette("oc:",r[rocks])
+            hue[rocks] += [22,16,7]
             ch[leaves] = byte("*")
             fg = ink(hue * light[..., None] * 1.04)
             dd = np.rint((n * C + z * S) * 16).astype("int16")
@@ -488,7 +509,12 @@ class Scene:
                 ao += np.clip((difference - 1.45) / 3.6, 0, 1) * np.clip(
                     (48 - difference) / 16, 0, 1
                 )
-            colors *= 1 - 0.072 * ao[:, :, None]
+            # Cool occluded planes; preserve warm stone glints along the projecting cornice.
+            colors *= 1 - ao[:,:,None] * np.array([.083,.071,.051])
+            luma = colors @ np.array([.27,.61,.12])
+            warmth = np.clip((luma-118)/95,0,1)
+            colors += warmth[:,:,None] * np.array([10,6,-1])
+
             colors += spread[:, :, None] * np.array([38, 23, 7])
             k = y - y0
             n = min(64, self.hh - y)
@@ -534,7 +560,7 @@ def shade(u, v, x, y, mat, p):
         return ink(tone * grain[:, None]), np.where(letters, byte("#"), byte("-"))
     if mat == "trim":
         color, br = p
-        return ink(np.array(color) * (grain * br)[:, None]), palette("xxnoe+=", r)
+        return ink(np.array(color) * (grain * br)[:, None]), palette(".,:--", r)
     if mat == "deck":
         seam = (np.mod(u, 0.90) < 0.15) | (
             np.mod(v + np.floor(u / 0.90) * 0.70, 1.45) < 0.12
@@ -561,12 +587,10 @@ def shade(u, v, x, y, mat, p):
         col[fins] = [231, 226, 211]
         col[(pane >= 0.26) & (pane < 0.48)] *= 0.67
         col[story < 0.31] = [190, 191, 178]
-        return ink(col * light[:, None]), palette("|H:x", r)
+        return ink(col * light[:, None]), np.where(fins,byte("|"),np.where(story < .31,byte("-"),palette(".:'i",r)))
     if mat == "flat":
         seams = (np.mod(u, 6.4) < 0.10) | (np.mod(v, 9.6) < 0.14)
-        return ink(np.array(p[0]) * (grain * (p[1] - seams * 0.11))[:, None]), palette(
-            "-=:+", r
-        )
+        return ink(np.array(p[0]) * (grain * (p[1] - seams * 0.11))[:, None]), np.where(seams,byte("-"),palette(".,:-",r))
     if mat == "roof":
         col, br = p
         tile = np.mod(u, 0.69) < 0.14
@@ -574,7 +598,7 @@ def shade(u, v, x, y, mat, p):
         shadev = grain * (
             br + 0.08 * tile - 0.10 * course + 0.07 * cloud(u * 0.10, v * 0.12)
         )
-        return ink(np.array(col) * shadev[:, None]), palette("xx/z=+", r)
+        return ink(np.array(col) * shadev[:, None]), np.where(course,byte("="),np.where(tile,byte("/"),palette(".,:-",r)))
     if mat == "facade":
         return campus_facade(u, v, r, grain, *p)
     width, height, br, style, seed, levels, north = p
@@ -596,13 +620,14 @@ def shade(u, v, x, y, mat, p):
     if style == "tower":
         stone = np.array([243, 238, 221])
     base = np.tile(stone, (len(u), 1)).astype(float)
-    glyph = palette("axznuoe+=", r)
+    glyph = palette(".,::+-", r)
     blockW = 0.68 if vic else 2.1 if classical else 3.4
     blockH = 0.29 if vic else 0.73 if classical else 1.44
     seams = (np.mod(u + (np.floor(v / blockH) % 2) * blockW / 2, blockW) < 0.12) | (
         np.mod(v, blockH) < 0.11
     )
     light = grain * (br + 0.10 * cloud(u * 0.085, v * 0.12)) * (1 - 0.21 * seams)
+    glyph[seams] = byte("-")
     # Moulded base, projecting stringcourses, dentil frieze and deep eaves.
     light *= np.where(v < 1, 0.76, 1)
     light *= np.where(v < 0.32, 1.27, 1)
@@ -783,10 +808,10 @@ def shade(u, v, x, y, mat, p):
     # let the deep reveals and white stonework read at ordinary walking zoom.
     reflection = cloud(u * 0.16 + seed, v * 0.23)
     stripe = 0.5 + 0.5 * np.cos(a * 0.83 + v * 0.22)
-    pane = 0.70 + 0.33 * reflection + 0.16 * stripe
+    pane = 0.52 + 0.48 * reflection + 0.22 * stripe + 0.27 * v / height
     base[win] = np.array([70, 105, 121]) * pane[win, None]
     light[win] = 0.78 + 0.23 * reflection[win]
-    glyph[win] = palette("|:xH", r[win])
+    glyph[win] = np.where(pane[win] > 1.04,byte("/"),palette(".:i",r[win]))
     if vic:
         trim = (arch & ~win) & (v > 0.8) & (v < height - 1.6)
         base[trim] = [218, 190, 150]
@@ -906,7 +931,7 @@ def campus_facade(u, v, r, grain, width, h, br, kind, levels, normal):
     axis = np.mod(u, period) / period - 0.5
     pane = (abs(axis) < 0.26) & (fv > story * 0.22) & (fv < story * 0.82)
     br = grain * br
-    glyph = palette(":-=+x", r)
+    glyph = palette("..,:-", r)
     bar = (abs(axis) < 0.024) | (abs(fv / story - 0.56) < 0.023)
     if kind == "garage":
         pane = (abs(axis) < 0.44) & (fv > 0.58) & (fv < story - 0.29)
@@ -975,9 +1000,11 @@ def campus_facade(u, v, r, grain, width, h, br, kind, levels, normal):
             1,
         )
     refl = cloud(u * 0.19, v * 0.17)
-    col[pane] = np.array([67, 94, 102]) * (0.72 + 0.45 * refl[pane, None])
+    # A continuous reflection runs across adjacent glazing, interrupted by the mullions.
+    sky_mix = np.clip(.12 + .60*refl + .26*(fv/story) + .16*v/h,0,1)
+    col[pane] = np.array([35,56,59]) + sky_mix[pane,None]**2 * np.array([94,122,132])
     col[pane & bar] = [116, 128, 122]
-    glyph[pane] = byte("|")
+    glyph[pane] = np.where(sky_mix[pane]>.76,byte("/"),byte(":"))
     glyph[pane & bar] = byte("H")
     return ink(col * br[:, None]), glyph
 
@@ -2276,7 +2303,12 @@ def vegetation(sc):
             col = hue[ii] * br[:, None] * 1.28
             col[:, 0] += micro * 10
             col[:, 2] -= micro * 6
-            glyph = palette("rvjnY&*%tx", grain)
+            # Crown interiors read as a dark mass; light grazes the outer leaf clusters.
+            lit = micro + .45*sky[ii] + .26*sun[ii]
+            glyph = np.where(lit < .52, palette("m&xv",grain),
+                             np.where(lit > .98,palette("vY'j",grain),palette("vj/:",grain)))
+            col[:,0] += 7*np.maximum(0,lit-.8)
+            col[:,2] += 5*np.maximum(0,.65-lit)
             sc.put(tx, ty, dep[ii] + nz * radius[ii], ink(col), glyph, ids[ii])
 
 

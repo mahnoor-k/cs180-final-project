@@ -5,7 +5,7 @@ export function windStep(u,v,time){
  if(!last||Math.hypot(u-last.u,v-last.v)>7){trail.push({u,v,time});if(trail.length>22)trail.shift()}
  while(trail.length&&time-trail[0].time>1.7)trail.shift();
 }
-export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v){
+export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v,rx,nx){
  const c=t.cells;
  const stride=scale<.35?13:scale<.5?8:5;
  if(!t.tufts||stride!==t.windStride){
@@ -33,13 +33,16 @@ export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v){
     continue;
    }
    if(material&8){
-    ink.fillStyle='rgba(252,237,167,'+(.11*gust*gust)+')';ink.fillRect(col,row,12*scale,5*scale);
+    ink.fillStyle='rgba(252,237,167,'+(.11*gust*gust)+')';ink.fillText(":'",col,row);
    }
    if(surface===1||surface===3){
-    ink.fillStyle='rgba(215,220,155,'+(.16+gust*.24)+')';
+    const front=Math.max(0,Math.sin(gx*.026+gy*.044-time*1.55+.78*Math.sin(gy*.038+time*.26)));
+    ink.fillStyle='rgba(215,220,155,'+(.14+gust*.17+.35*front**4)+')';
     ink.fillText(wave>.15?'//':wave<-.15?'\\\\':"''",col+wave*scale,row);
-   }else if(surface===2&&wave>.1){
-    ink.fillStyle='rgba(188,226,214,'+(.34*wave)+')';ink.fillText('~-',col,row);
+   }else if(surface===2){
+    const crest=Math.sin((-gx*rx-gy*nx)*.18-time*2.5+.9*Math.sin(gy*.10+gx*.035-time*.55));
+    if(crest<=.12)continue;
+    ink.fillStyle='rgba(188,226,214,'+(.48*crest)+')';ink.fillText('~-',col,row);
    }
   }
   // Local full-density layer follows the feet, leaving bent blades along the last few steps.
