@@ -24,6 +24,8 @@ The room footprints, circulation polygons and labeled floor connectors come from
 
 The browser floor plan index is available from the campus view’s **Floor plans** link. It includes the interactive Wheeler walkthrough and current UC Berkeley Library plans for Doe Library, Main (Gardner) Stacks, and Moffitt Library. The three library PDFs stay on Berkeley’s servers and need an internet connection.
 
+Use **Scan torso** on the campus page to map a pixelated shirt crop onto the walker. It needs camera permission and HTTPS or localhost. Only the small processed crop is saved in this browser; **Clear custom shirt** restores the default sprite. See [the camera avatar plan](CAMERA_AVATAR_PLAN.md) for scope and limitations.
+
 The campus view also shows a relative outdoor foot traffic estimate and uses it to vary the pedestrians on mapped paths. Its hourly baseline comes from approximate two-way counts at one UC Berkeley campus entrance, published as Figure A-8 in [NCHRP Report 797](https://escholarship.org/content/qt11q5p33w/qt11q5p33w.pdf). That chart describes a typical weekday during the academic term; it is not a campus-wide count. Weekend and weather adjustments are explicit provisional factors because no Berkeley dataset pairing pedestrian counts with weather was available. The estimate is not a live count or a trained weather model.
 
 Berkeley weather comes from [Open-Meteo](https://open-meteo.com/). The browser downloads a seven-day hourly forecast at startup, caches it for 24 hours, and interpolates the cached hourly values locally as time passes. This replaces 15-minute network polling while allowing the estimate to follow forecast conditions as they change.
