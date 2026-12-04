@@ -23,7 +23,6 @@ public sealed partial class Walk : IDisposable
     public InkRenderer Ink;
     public Bitmap Survey;
     static readonly PointF GatewaySouth = new PointF(-338,188);
-    public bool Paused;
     public double X, Y, VX, VY, CamX, CamY, Travel, Clock, FaceX, FaceY = -1;
     public double Feet;
     public int Zoom = 2, Visits, Pin = -1, Selected, Mode;
@@ -164,7 +163,6 @@ public sealed partial class Walk : IDisposable
     }
     public void Jump(int i, bool adjust)
     {
-        Paused = false;
         SetHeading(i == 3 ? 2 : i == 4 || i == 5 || i == 6 || i == 7 || i == 8 ? 1 : 0);
         Site s = Campus.Places[i];
         X = i == 7 ? GatewaySouth.X : s.X;
@@ -224,7 +222,6 @@ public sealed partial class Walk : IDisposable
     public void Step(double elapsed)
     {
         double dt = Math.Min(.065, elapsed);
-        if (Paused) return;
         if (Mode != 0)
         {
             VX = VY = 0;
@@ -365,12 +362,6 @@ public sealed partial class Walk : IDisposable
     }
     public void Key(Keys key)
     {
-        if (key == Keys.Space && Mode == 0)
-        {
-            Paused = !Paused;
-            KeysDown.Clear();
-            return;
-        }
         if (key == Keys.V)
         {
             Muted = !Muted;
@@ -697,7 +688,7 @@ public sealed partial class Walk
         Text(g, "Berkeley", 47, 6, F("Georgia", 27), cream);
         Rule(g, line, 160, 12, 160, 36);
         Caps(g, "Campus walks", 176, 19, muted, 11);
-        Right(g, (Paused ? "PAUSED   /   SPACE TO RESUME" : "AFTERNOON") + "    /    ELEV. " + Math.Round(World.Floor(X, Y)) + " M", w - 26, 19, F("Consolas", 11),
+        Right(g, "AFTERNOON    /    ELEV. " + Math.Round(World.Floor(X, Y)) + " M", w - 26, 19, F("Consolas", 11),
               gold);
     }
     void Compass(Graphics g, float x, float y)

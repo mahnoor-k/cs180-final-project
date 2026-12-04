@@ -25,7 +25,7 @@ const scales=[.25,.4375,.625,.875,1.25,1.75], headings=["north","east","campus"]
 const rights=[[Math.sqrt(1-.045**2),.045],[-.15,Math.sqrt(1-.15**2)],[-.72,-Math.sqrt(1-.72**2)]];
 const S=.49,C=Math.sqrt(1-S*S), cache=new Map(), held=new Map(), keys=new Set();
 let world,font,dem,block,atlas,walkerShadow,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
-let cx,cy,travel=0,facing=0,last=0,sceneTime=0,paused=false,frame=0,inFlight=0,failed=false;
+let cx,cy,travel=0,facing=0,last=0,sceneTime=0,frame=0,inFlight=0,failed=false;
 const colors=new Uint32Array(65536*32);
 for(let c=0;c<65536;c++){
  const rgb=[c>>11,(c>>5)&63,c&31].map((v,i)=>Math.round(255*(Math.floor(v*255/(i===1?63:31))/255)**.88));
@@ -79,7 +79,7 @@ function siteDistance(p){
  return p===life.places[7]?Math.min(d,Math.hypot(x-gatewaySouth[0],y-gatewaySouth[1])):d;
 }
 function jump(n){
- paused=false;heading=n===3?1:[4,5,6,7,8].includes(n)?0:2;
+ heading=n===3?1:[4,5,6,7,8].includes(n)?0:2;
  level=[1,1,0,2,2,3,1,2,2][n];
  [,x,y]=world.places[n];
  if(n===7)[x,y]=gatewaySouth;
@@ -164,7 +164,7 @@ function revealGround(u,v,px,py,scale,depth){
  ctx.drawImage(opening,px+(left-u)*scale,py+(top-v)*scale,195*scale,200*scale);
 }
 function render(now){
- frame++;const dt=Math.min(.045,(now-last)/1000);last=now;if(guide.mode){requestAnimationFrame(render);return}if(!paused){sceneTime+=dt;move(dt)}
+ frame++;const dt=Math.min(.045,(now-last)/1000);last=now;if(guide.mode){requestAnimationFrame(render);return}sceneTime+=dt;move(dt);
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=level===0&&h<695?(h<510?.15625:h<600?.1875:.21875):scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:level===2&&Math.hypot(x-life.places[3].X,y-life.places[3].Y)<life.places[3].Range?-h*.10:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
  windStep(u,v,sceneTime);
@@ -258,7 +258,6 @@ async function start(){
  onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
  if(guide.mode){e.preventDefault();guide.key(k);return}
- if(k===" " && !(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat){paused=!paused;keys.clear()}return}
  if(!e.repeat){
   if(k==='c')listen();if(k==='v'){muted=!muted;if(muted)bells.pause();notify(muted?'Sound muted':'Sound on');save()}
   if(k==='t'){understory=!understory;held.clear();notify(understory?'Understory view':'Canopy view')}
@@ -308,7 +307,7 @@ function locationInfo(now,r,s,waiting){
  }else if(best===Infinity)[name,district]=locationInfo.cached;
  document.querySelector('#locationName').textContent=name;
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
- status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):paused?'PAUSED   /   SPACE TO RESUME':district.toUpperCase();
+ status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
  if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';
  const north=['↑','↗','→','↘','↓','↙','←','↖'];
  const arrow=(dx,dy)=>north[(Math.round(Math.atan2(dx*r+dy*s,-dx*s+dy*r)*4/Math.PI)+8)%8];

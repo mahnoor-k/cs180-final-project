@@ -14,7 +14,7 @@ python3 browser/serve.py
 
 The first command that runs Python converts the three bundled glyph archives into independently streamable web tiles. Run it once after cloning and again after updating the campus data. The server opens the game in your browser. Close the server or press Ctrl+C to stop it. To use a fixed address and resume the same browser save across launches, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory browser/dist` and visit **http://127.0.0.1:8000**. After packaging, any static HTTP host can serve the entire `browser/dist/` folder.
 
-Use WASD or arrows to walk, Shift to run, Space to pause or resume, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
+Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
 
 ## Play on Windows
 

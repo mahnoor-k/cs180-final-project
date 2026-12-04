@@ -10,7 +10,6 @@ Walk from Upper Sproul through Sather Gate, past the Campanile and across Memori
 
 A new walk starts near Doe Library. Returning players resume their saved walk. To see the Sproul approach immediately, press **M**, select **Sather Gate** and press **Enter**. Walk through the central arch or either side opening.
 
-- **Space** pauses and resumes the entire scene.
 - **WASD / arrows** move relative to the screen. Walk at 4.9 m/s or hold **Shift** to run at 10.5 m/s.
 - **+ / − or the mouse wheel** changes zoom. **R** cycles through three camera headings. Map arrivals frame each landmark from a suitable direction. The widest zoom near the Campanile frames its spire.
 - **M** opens the map. Drag the map to pan. Click a marker or name, then **Start walk here** or **Pin to compass**. **J** opens the field journal. In either view, **1–9** or **↑ / ↓** selects a place, **Enter** starts there, **P** sets a pin and **Esc** returns.

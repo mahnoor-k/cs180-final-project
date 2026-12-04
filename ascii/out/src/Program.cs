@@ -478,13 +478,6 @@ public static class Program
                         test(g.World.Clear(g.X, g.Y) && g.Nearby == Campus.Places[i].Name,
                              "arrival and discovery at " + Campus.Places[i].Name);
                     }
-                    double beforePause = g.Clock;
-                    g.Key(Keys.Space);
-                    g.Step(.04);
-                    test(g.Paused && g.Clock == beforePause, "pause holds the scene clock");
-                    g.Key(Keys.Space);
-                    g.Step(.04);
-                    test(!g.Paused && g.Clock > beforePause, "resume advances from the held frame");
                     int heading = g.World.Heading;
                     int zoom = g.Zoom;
                     g.Key(Keys.R);
