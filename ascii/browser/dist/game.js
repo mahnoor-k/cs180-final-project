@@ -1,6 +1,7 @@
 import {loadCampusLife,drawLife} from './life.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
+import {campusTimeFeatures,estimateTraffic,loadCampusWeather,weatherAt} from './traffic.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
@@ -21,7 +22,18 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
+let weatherForecast=null, currentWeather=null, lifeTraffic=estimateTraffic(campusTimeFeatures());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
+function updateTraffic(){
+ lifeTraffic=estimateTraffic({...campusTimeFeatures(),weather:currentWeather});
+ const weather=currentWeather?`${Math.round(currentWeather.temperature)}°C · ${lifeTraffic.weatherNote}`:lifeTraffic.weatherNote;
+ document.querySelector('#traffic-estimate').textContent=`Outdoor foot traffic · ${lifeTraffic.label} · ${lifeTraffic.score}/100 relative estimate · ${weather} · historic hourly baseline`;
+}
+async function refreshWeather(){
+ try{weatherForecast=await loadCampusWeather();currentWeather=weatherAt(weatherForecast);}
+ catch(error){weatherForecast=null;currentWeather=null;console.info('Weather forecast unavailable; using the historic time-and-day estimate.',error);}
+ updateTraffic();
+}
 function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory}))}catch{}}
 function restore(){
  try{
@@ -240,7 +252,7 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:lifeTraffic.peopleFraction});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
  ctx.drawImage(atlas,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
@@ -260,6 +272,10 @@ async function start(){
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
  life=await loadCampusLife();
+ updateTraffic();
+ refreshWeather();
+ setInterval(()=>{currentWeather=weatherAt(weatherForecast);updateTraffic();},60_000);
+ setInterval(refreshWeather,24*60*60_000);
  wheeler=life.places.find(place=>place.Name==='Wheeler Hall');
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();

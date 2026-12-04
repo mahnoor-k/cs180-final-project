@@ -109,7 +109,7 @@ function draw(){
   for(const [n,r] of Object.entries(p.rooms)){
     const selected=n===room.value;
     polygon(r.outline,selected?'#a27828':'#9b624b',selected?'#ffe0a1':'#eac19b');
-    label(r.point,n);
+    if(selected)label(r.point,n);
   }
   if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
   for(const d of p.doors.filter(d=>d.room===room.value))marker(d.hallPoint,'#ffe3a1',.26);
@@ -306,5 +306,8 @@ try{
   floor.onchange=()=>{following=false;state=spawn();refresh();$('scene').focus({preventScroll:true});};
   room.onchange=transport.onchange=()=>{following=false;refresh();$('scene').focus({preventScroll:true});};
   refresh();$('scene').focus({preventScroll:true});
+  if(new URLSearchParams(location.search).get('view')==='orbit'){
+    $('camera').value='orbit';$('zoomin').disabled=$('zoomout').disabled=false;scene.setOverview(true);
+  }
 
 }catch{$('message').textContent='Could not load the Wheeler drawings. Reload to try again.';}

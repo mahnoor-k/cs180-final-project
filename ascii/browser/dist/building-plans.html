@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Berkeley Building Floor Plans</title>
+  <link rel="stylesheet" href="building-plans.css">
+</head>
+<body>
+  <header>
+    <a class="back" href="index.html">← Campus walk</a>
+    <div>
+      <p class="eyebrow">BERKELEY CAMPUS WALKS</p>
+      <h1>Building floor plans</h1>
+      <p class="intro">Four mapped buildings. Select one to explore its floors.</p>
+    </div>
+    <label for="building">Building</label>
+    <select id="building">
+      <option value="wheeler">Wheeler Hall · interactive walk</option>
+      <option value="doe">Doe Library</option>
+      <option value="stacks">Main (Gardner) Stacks</option>
+      <option value="moffitt">Moffitt Library</option>
+    </select>
+  </header>
+  <main>
+    <div class="map-heading">
+      <div>
+        <h2 id="map-title">Wheeler Hall</h2>
+        <p id="map-description" aria-live="polite">Walk the CAD-based classroom plan, follow routes, and change floors.</p>
+      </div>
+      <a id="open-source" href="classrooms.html" target="_blank" rel="noopener">Open full view ↗</a>
+    </div>
+    <iframe id="map" title="Wheeler Hall interactive floor plan" src="classrooms.html"></iframe>
+  </main>
+  <footer>
+    <span id="source-note">Wheeler room footprints and connectors are traced from supplied CAD sheets.</span>
+    <span>Library map PDFs are served by UC Berkeley Library.</span>
+  </footer>
+  <script type="module" src="building-plans.js"></script>
+</body>
+</html>
