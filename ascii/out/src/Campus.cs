@@ -297,6 +297,12 @@ public sealed partial class InkRenderer : IDisposable
             r = (int)Math.Round(255 * Math.Pow(r / 255.0, .88));
             g = (int)Math.Round(255 * Math.Pow(g / 255.0, .88));
             b = (int)Math.Round(255 * Math.Pow(b / 255.0, .88));
+            // Keep sunlit stone luminous and give blue-green shadows a cooler undertone.
+            int value = (r + 2*g + b) / 4;
+            int sun = Math.Max(0,value-94), shade = Math.Max(0,112-value);
+            r = Math.Max(0,Math.Min(255,r+(r-value)/9+sun/9-shade/16));
+            g = Math.Max(0,Math.Min(255,g+(g-value)/9+sun/17));
+            b = Math.Max(0,Math.Min(255,b+(b-value)/9-sun/22+shade/17));
             for (int i = 0; i < 32; i++)
             {
                 // Reflected daylight between impressions preserves broad material values.

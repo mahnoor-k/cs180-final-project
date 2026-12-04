@@ -25,10 +25,13 @@ const scales=[.25,.4375,.625,.875,1.25,1.75], headings=["north","east","campus"]
 const rights=[[Math.sqrt(1-.045**2),.045],[-.15,Math.sqrt(1-.15**2)],[-.72,-Math.sqrt(1-.72**2)]];
 const S=.49,C=Math.sqrt(1-S*S), cache=new Map(), held=new Map(), keys=new Set();
 let world,font,dem,block,atlas,walkerShadow,archives,segments,heading=0,level=2,x=59,y=-277,z=0,vx=0,vy=0;
-let cx,cy,travel=0,facing=0,last=0,frame=0,inFlight=0,failed=false;
+let cx,cy,travel=0,facing=0,last=0,sceneTime=0,paused=false,frame=0,inFlight=0,failed=false;
 const colors=new Uint32Array(65536*32);
 for(let c=0;c<65536;c++){
  const rgb=[c>>11,(c>>5)&63,c&31].map((v,i)=>Math.round(255*(Math.floor(v*255/(i===1?63:31))/255)**.88));
+ const value=Math.floor((rgb[0]+2*rgb[1]+rgb[2])/4), sun=Math.max(0,value-94), shade=Math.max(0,112-value);
+ const tint=[Math.floor(sun/9)-Math.floor(shade/16),Math.floor(sun/17),Math.floor(shade/17)-Math.floor(sun/22)];
+ for(let i=0;i<3;i++)rgb[i]=Math.max(0,Math.min(255,rgb[i]+Math.trunc((rgb[i]-value)/9)+tint[i]));
  const base=84+Math.floor((rgb[0]+2*rgb[1]+rgb[2])/11);
  for(let k=0;k<32;k++){
   const a=base+Math.floor(k*(255-base)/31);
@@ -70,11 +73,17 @@ function clear(x,y){
   const p=b*world.w*2+a;if(block[p>>3]&(1<<(p&7)))return false;
  }return true;
 }
+const gatewaySouth=[-338,188];
+function siteDistance(p){
+ const d=Math.hypot(x-p.X,y-p.Y);
+ return p===life.places[7]?Math.min(d,Math.hypot(x-gatewaySouth[0],y-gatewaySouth[1])):d;
+}
 function jump(n){
- heading=(n===5||n===6)?0:2;
- level=[1,1,0,1,2,3,1,1,1][n];
+ paused=false;heading=n===3?1:[4,5,6,7,8].includes(n)?0:2;
+ level=[1,1,0,2,2,3,1,2,2][n];
  [,x,y]=world.places[n];
- const [name,ax,ay]=world.places[n];
+ if(n===7)[x,y]=gatewaySouth;
+ const ax=x,ay=y;
  for(let radius=1;!clear(x,y)&&radius<20;radius++)
   for(let i=0;i<16;i++){x=ax+radius*Math.cos(i*Math.PI/8);y=ay+radius*Math.sin(i*Math.PI/8);if(clear(x,y))break}
  z=-2048;z=floor();vx=vy=0;held.clear();windReset();[cx,cy]=project();menu.value=n;
@@ -114,10 +123,10 @@ function scaledFont(w,h){
   mask[(c*h+j)*w+i]=Math.round(sum/((x1-x0)*(y1-y0)))>>3;
  }masks.set(id,mask);return mask;
 }
-function paint(t,hidden){
- const sig=level+':'+understory+':'+[...t.ids].filter(id=>hidden.has(id)).join(',');
+function paint(t,hidden,scale){
+ const sig=scale+':'+understory+':'+[...t.ids].filter(id=>hidden.has(id)).join(',');
  if(t.image&&sig===t.sig)return;t.sig=sig;
- const image=t.image??=document.createElement('canvas'),scale=scales[level];
+ const image=t.image??=document.createElement('canvas');
  image.width=Math.round(800*scale);image.height=Math.round(896*scale);
  const g=image.getContext('2d'),buf=g.createImageData(image.width,image.height),dst=new Uint32Array(buf.data.buffer),cells=t.cells;
  for(let j=0;j<112;j++)for(let i=0;i<160;i++){
@@ -155,10 +164,10 @@ function revealGround(u,v,px,py,scale,depth){
  ctx.drawImage(opening,px+(left-u)*scale,py+(top-v)*scale,195*scale,200*scale);
 }
 function render(now){
- frame++;const dt=Math.min(.045,(now-last)/1000);last=now;if(guide.mode){requestAnimationFrame(render);return}move(dt);
+ frame++;const dt=Math.min(.045,(now-last)/1000);last=now;if(guide.mode){requestAnimationFrame(render);return}if(!paused){sceneTime+=dt;move(dt)}
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
- const scale=scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
- windStep(u,v,now/1000);
+ const scale=level===0&&h<695?(h<510?.15625:h<600?.1875:.21875):scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:level===2&&Math.hypot(x-life.places[3].X,y-life.places[3].Y)<life.places[3].Range?-h*.10:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
+ windStep(u,v,sceneTime);
  const visible=[];for(let j=Math.floor(-oy/(896*scale));j<=Math.floor((h-oy)/(896*scale));j++)
  for(let i=Math.floor(-ox/(800*scale));i<=Math.floor((w-ox)/(800*scale));i++)visible.push([i,j]);
  visible.sort((a,b)=>Math.hypot(a[0]+.5-u/800,a[1]+.5-v/896)-Math.hypot(b[0]+.5-u/800,b[1]+.5-v/896));
@@ -167,7 +176,7 @@ function render(now){
   for(let j=-3;j<=2;j++)for(let i=-4;i<=4;i++){
    const cell=sample(u+i*radius,v+j*radius);if(!cell)continue;
    const [c,p]=cell,id=c[p+8]|c[p+9]<<8,d=(c[p+3]|c[p+4]<<8)<<16>>16;
-   if(id&&d/16>depth-3)held.set(id,now+1300);
+   if(id&&d/16>depth-3)held.set(id,sceneTime+1.3);
   }
  };
  observe(u,v-15,depth-5,40);observe(u,v-15,depth-2,8);
@@ -176,7 +185,7 @@ function render(now){
   observe((fx*r+fy*s)*25,((fx*s-fy*r)*S-fz*C)*25,(fx*s-fy*r)*C+fz*S-12,86);
  }
  // Reveal the foreground canopy along the nearest wall of the building being visited.
- const landmark=life.places.find(p=>Math.hypot(x-p.X,y-p.Y)<p.Range);
+ const landmark=life.places.find(p=>siteDistance(p)<p.Range);
  const focusName=landmark?.Name||locationInfo.cached?.[0];
  let focus;
  if(focusName==='Strawberry Creek')focus=[-155,-188,1.2];
@@ -198,13 +207,13 @@ function render(now){
  if(focus){const [fx,fy,h]=focus,fz=floor(fx,fy)+h;
   observe((fx*r+fy*s)*25,((fx*s-fy*r)*S-fz*C)*25,(fx*s-fy*r)*C+fz*S-12,86);
  }
- for(const [id,end] of held)if(end<now)held.delete(id);
+ for(const [id,end] of held)if(end<sceneTime)held.delete(id);
  ctx.fillStyle="#0d1319";ctx.fillRect(0,0,w,h);let waiting=false;
  for(const [i,j] of visible){if(!archives.has(key(i,j)))continue;const t=request(i,j);
-  if(!t?.cells){waiting=true;continue;}paint(t,held);
+  if(!t?.cells){waiting=true;continue;}paint(t,held,scale);
   const l=Math.round(ox+i*800*scale),top=Math.round(oy+j*896*scale);
   ctx.drawImage(t.image,l,top,Math.round(ox+(i+1)*800*scale)-l,Math.round(oy+(j+1)*896*scale)-top);
-  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v,r,s);
+  breeze(ctx,t,i,j,l,top,scale,sceneTime,held,understory,u,v,r,s);
  }
  for(const [name,t] of cache)if(cache.size>48&&frame-t.used>60)cache.delete(name);
  const px=ox+u*scale,py=oy+v*scale,step=Math.hypot(vx,vy)>.22?Math.sin(travel*4.3):0;
@@ -219,7 +228,7 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,clear,visible:visiblePoint});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,trees:world.leafTrees,zoom:scale,r,s,project:scenePoint,floor,elevation,clear,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
  const pose=[(2+Math.round(step*2))*58,facing*116,58,116];
  castWalkingShadow(ctx,walkerShadow,pose,px,py,48*scale,83*scale,75.53*scale,r,s);
@@ -249,6 +258,7 @@ async function start(){
  onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
  if(guide.mode){e.preventDefault();guide.key(k);return}
+ if(k===" " && !(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat){paused=!paused;keys.clear()}return}
  if(!e.repeat){
   if(k==='c')listen();if(k==='v'){muted=!muted;if(muted)bells.pause();notify(muted?'Sound muted':'Sound on');save()}
   if(k==='t'){understory=!understory;held.clear();notify(understory?'Understory view':'Canopy view')}
@@ -277,7 +287,7 @@ function drawBeds(beds,project,visible,scale){
 function locationInfo(now,r,s,waiting){
  let best=Infinity,name='Campus Park',district=x< -170?'West campus':y>180?'North campus':'Central campus';
  for(const [i,p] of life.places.entries()){
-  const d=Math.hypot(x-p.X,y-p.Y);
+  const d=siteDistance(p);
   if(d>=p.Range)continue;
   if(!(visits&(1<<i))){visits|=1<<i;notify('Field note discovered')}
   if(pin===i)pin=-1;
@@ -298,7 +308,7 @@ function locationInfo(now,r,s,waiting){
  }else if(best===Infinity)[name,district]=locationInfo.cached;
  document.querySelector('#locationName').textContent=name;
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
- status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
+ status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):paused?'PAUSED   /   SPACE TO RESUME':district.toUpperCase();
  if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';
  const north=['↑','↗','→','↘','↓','↙','←','↖'];
  const arrow=(dx,dy)=>north[(Math.round(Math.atan2(dx*r+dy*s,-dx*s+dy*r)*4/Math.PI)+8)%8];

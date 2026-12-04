@@ -22,6 +22,8 @@ public sealed partial class Walk : IDisposable
     public Campus World;
     public InkRenderer Ink;
     public Bitmap Survey;
+    static readonly PointF GatewaySouth = new PointF(-338,188);
+    public bool Paused;
     public double X, Y, VX, VY, CamX, CamY, Travel, Clock, FaceX, FaceY = -1;
     public double Feet;
     public int Zoom = 2, Visits, Pin = -1, Selected, Mode;
@@ -162,17 +164,18 @@ public sealed partial class Walk : IDisposable
     }
     public void Jump(int i, bool adjust)
     {
-        SetHeading(i == 5 || i == 6 ? 1 : 0);
+        Paused = false;
+        SetHeading(i == 3 ? 2 : i == 4 || i == 5 || i == 6 || i == 7 || i == 8 ? 1 : 0);
         Site s = Campus.Places[i];
-        X = s.X;
-        Y = s.Y;
+        X = i == 7 ? GatewaySouth.X : s.X;
+        Y = i == 7 ? GatewaySouth.Y : s.Y;
         if (!World.Clear(X, Y))
         {
             bool found = false;
             for (int r = 1; r < 20 && !found; r++)
                 for (int a = 0; a < 16 && !found; a++)
                 {
-                    double x = s.X + r * Math.Cos(a * Math.PI / 8), y = s.Y + r * Math.Sin(a * Math.PI / 8);
+                    double x = X + r * Math.Cos(a * Math.PI / 8), y = Y + r * Math.Sin(a * Math.PI / 8);
                     if (World.Clear(x, y))
                     {
                         X = x;
@@ -187,7 +190,7 @@ public sealed partial class Walk : IDisposable
         Mode = 0;
         Selected = i;
         if (adjust)
-            Zoom = i == 2 ? 0 : i == 5 ? 3 : (i == 0 || i == 1 || i == 3 || i == 6 || i == 7 || i == 8) ? 1 : 2;
+            Zoom = i == 2 ? 0 : i == 5 ? 3 : (i == 0 || i == 1 || i == 6) ? 1 : 2;
         Ink.ResetSight();
         Snap();
         Locate();
@@ -221,12 +224,13 @@ public sealed partial class Walk : IDisposable
     public void Step(double elapsed)
     {
         double dt = Math.Min(.065, elapsed);
-        Clock += dt;
+        if (Paused) return;
         if (Mode != 0)
         {
             VX = VY = 0;
             return;
         }
+        Clock += dt;
         double sx = (Held(Keys.D, Keys.Right) ? 1 : 0) - (Held(Keys.A, Keys.Left) ? 1 : 0);
         double sy = (Held(Keys.S, Keys.Down) ? 1 : 0) - (Held(Keys.W, Keys.Up) ? 1 : 0);
         double mag = Math.Sqrt(sx * sx + sy * sy);
@@ -306,6 +310,7 @@ public sealed partial class Walk : IDisposable
         {
             Site s = Campus.Places[i];
             double d = Math.Sqrt((X - s.X) * (X - s.X) + (Y - s.Y) * (Y - s.Y));
+            if (i == 7) d = Math.Min(d,LengthOf(X-GatewaySouth.X,Y-GatewaySouth.Y));
             if (d < s.Range)
             {
                 Visits |= 1 << i;
@@ -360,6 +365,12 @@ public sealed partial class Walk : IDisposable
     }
     public void Key(Keys key)
     {
+        if (key == Keys.Space && Mode == 0)
+        {
+            Paused = !Paused;
+            KeysDown.Clear();
+            return;
+        }
         if (key == Keys.V)
         {
             Muted = !Muted;
@@ -555,6 +566,8 @@ public sealed partial class Walk
         }
         int top = Bare ? 0 : 49, foot = Bare ? 0 : 39, sh = h - top - foot;
         double scale = Scales[Zoom];
+        // A short window still needs enough sky above the Campanile at skyline zoom.
+        if (Zoom == 0 && sh < 695) scale = sh < 510 ? .15625 : sh < 600 ? .1875 : .21875;
         var state = g.Save();
         g.SetClip(new Rectangle(0, top, w, sh));
         g.TranslateTransform(0, top);
@@ -563,6 +576,8 @@ public sealed partial class Walk
         double lift = Zoom == 0 ? Math.Max(0, Math.Min(1, (85 - towerDistance) / 48)) * sh * .205 / scale : 0;
         if (Zoom == 1 && (Nearby == "Doe Memorial Library" || Nearby == "Memorial Glade" || Nearby == "Wheeler Hall"))
             lift = sh * .075 / scale;
+        if (Zoom == 2 && Nearby == "South Hall")
+            lift = -sh * .10 / scale;
         double viewY = CamY - lift;
         var bp = Point();
         double pd = World.Depth(X, Y, Feet);
@@ -682,7 +697,7 @@ public sealed partial class Walk
         Text(g, "Berkeley", 47, 6, F("Georgia", 27), cream);
         Rule(g, line, 160, 12, 160, 36);
         Caps(g, "Campus walks", 176, 19, muted, 11);
-        Right(g, "AFTERNOON    /    ELEV. " + Math.Round(World.Floor(X, Y)) + " M", w - 26, 19, F("Consolas", 11),
+        Right(g, (Paused ? "PAUSED   /   SPACE TO RESUME" : "AFTERNOON") + "    /    ELEV. " + Math.Round(World.Floor(X, Y)) + " M", w - 26, 19, F("Consolas", 11),
               gold);
     }
     void Compass(Graphics g, float x, float y)

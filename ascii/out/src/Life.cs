@@ -361,6 +361,7 @@ public sealed partial class Walk
                      Color.FromArgb(140, 166, 214, 209));
         }
         Flocks(g,w,h,ox,oy,zoom);
+        FallingLeaves(g,w,h,ox,oy,zoom);
         Air(g, w, h, ox, oy, zoom);
     }
 
@@ -536,6 +537,34 @@ public sealed partial class Walk
                 Text(g,"o",p.X,p.Y-(float)(2*zoom),F("Consolas",(float)(14*zoom),FontStyle.Bold),Color.FromArgb(210,200,172));
                 string glyph=t<1?(Math.Sin(age*18+i)>0?"\\v/":"/v\\"):(Math.Sin(Clock*2.3+i*3.7)>.72?"o,":"o'");
                 Text(g,glyph,p.X,p.Y,F("Consolas",(float)(14*zoom),FontStyle.Bold),Color.FromArgb(56,66,69));
+            }
+        }
+    }
+    // Leaves release in small groups, turn edge-on in descent, then skim the ground.
+    void FallingLeaves(Graphics g, int w, int h, double ox, double oy, double zoom)
+    {
+        for (int index = 0; index < World.Geo.trees.Length; index += 4)
+        {
+            var tree = World.Geo.trees[index];
+            if (Math.Abs(tree[0]-X)+Math.Abs(tree[1]-Y) > 100) continue;
+            int id = index/4;
+            double period = 7 + id%5;
+            for (int leaf = 0; leaf < 3; leaf++)
+            {
+                double age = (Clock + id*2.39 + leaf*.46) % period;
+                double fall = 3.5 + (id%4)*.3;
+                if (age > fall+1.2) continue;
+                double t = Math.Min(1,age/fall), angle = id + leaf*2.1 + age*2.65;
+                double x = tree[0]+2*Math.Cos(id)+1.45*age+.67*Math.Sin(angle);
+                double y = tree[1]+2*Math.Sin(id)+.58*age+.48*Math.Cos(angle);
+                double z = World.Elev(x,y)+.12+Math.Min(9,tree[2]*.62)*(1-t*t);
+                PointF p;
+                if (!ActorPoint(x,y,z,0,zoom,ox,oy,w,h,out p)) continue;
+                double turn = Math.Sin(angle);
+                string mark = age>fall ? "-" : turn>.38 ? "/" : turn<-.38 ? "\\" : "'";
+                int alpha = (int)(200*Math.Min(1,age*4)*Math.Min(1,(fall+1.2-age)*2));
+                var ink = turn>.1 ? Color.FromArgb(alpha,228,203,130) : Color.FromArgb(alpha,132,123,65);
+                Text(g,mark,p.X,p.Y,F("Consolas",(float)(11*zoom),FontStyle.Bold),ink);
             }
         }
     }

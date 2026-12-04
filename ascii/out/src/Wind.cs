@@ -133,15 +133,22 @@ public sealed partial class InkRenderer
             double x = worldX + run.X, y = worldY + run.Y;
             double crest = WindSin(clock - x * .057 - y * .082 + 1.5 * WindSin(y * .029 + clock * .41));
             int a;
+            bool cool = false;
             if ((run.Material & 8) != 0)
-                a = (int)(Math.Max(0, crest * WindSin(.105 * x - .065 * y + clock * .62)) * 28);
+            {
+                double light = crest * WindSin(.105*x-.065*y+clock*.62);
+                cool = light < 0;
+                a = (int)(Math.Abs(light) * (cool ? 22 : 36));
+            }
             else if ((run.Material & 7) == 2)
                 a = (int)(Math.Max(0, WindSin(x * .16 + y * .31 + clock * 1.6) - .38) * 31);
             else
                 a = (int)(Math.Max(0, crest - .12) * 15);
             if (a < 2)
                 continue;
-            int color = (a << 24) | ((a * 237 / 255) << 16) | ((a * 231 / 255) << 8) | a * 172 / 255;
+            int color = cool
+                ? (a << 24) | ((a*38/255) << 16) | ((a*64/255) << 8) | a*74/255
+                : (a << 24) | ((a*237/255) << 16) | ((a*231/255) << 8) | a*172/255;
             for (int j = y0; j < y1; j++)
                 for (int i = j * w + x0, end = j * w + x1; i < end; i++)
                     pixels[i] = color;

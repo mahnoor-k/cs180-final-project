@@ -26,7 +26,7 @@ export function castWalkingShadow(g,atlas,src,x,y,w,h,base,r,s){
   return {...data,atlas,shadows:silhouetteAtlas(atlas),sprites,ripples};
 }
 
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,clear}){
+export function drawLife(life,g,{x,y,time,trees,zoom,r,s,project,floor,elevation,visible,clear}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -114,6 +114,21 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
       const angle=j*Math.PI/6;
       mark(cx+radius*Math.cos(angle),cy+radius*Math.sin(angle),z,j%3?'~':'.',
            'rgba(198,228,217,'+(.78*(1-phase))+')',8);
+    }
+  }
+  for(const [id,tree] of (trees||[]).entries()){
+    if(Math.abs(tree[0]-x)+Math.abs(tree[1]-y)>100)continue;
+    const period=7+id%5,fall=3.5+(id%4)*.3;
+    for(let leaf=0;leaf<3;leaf++){
+      const age=(time+id*2.39+leaf*.46)%period;
+      if(age>fall+1.2)continue;
+      const t=Math.min(1,age/fall),angle=id+leaf*2.1+age*2.65,turn=Math.sin(angle);
+      const wx=tree[0]+2*Math.cos(id)+1.45*age+.67*turn;
+      const wy=tree[1]+2*Math.sin(id)+.58*age+.48*Math.cos(angle);
+      const wz=elevation(wx,wy)+.12+Math.min(9,tree[2]*.62)*(1-t*t);
+      const alpha=.785*Math.min(1,age*4)*Math.min(1,(fall+1.2-age)*2);
+      const color=turn>.1?'228,203,130':'132,123,65';
+      mark(wx,wy,wz,age>fall?'-':turn>.38?'/':turn<-.38?'\\':"'","rgba("+color+","+alpha+")",11);
     }
   }
   for(let j=Math.floor(y/42)-3;j<=Math.floor(y/42)+3;j++)for(let i=Math.floor(x/42)-3;i<=Math.floor(x/42)+3;i++){

@@ -33,7 +33,15 @@ export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v,rx,nx){
     continue;
    }
    if(material&8){
-    ink.fillStyle='rgba(252,237,167,'+(.11*gust*gust)+')';ink.fillText(":'",col,row);
+    const sun=time*1.45;
+    const crest=Math.sin(sun-gx*.057-gy*.082+1.5*Math.sin(gy*.029+sun*.41));
+    const light=crest*Math.sin(.105*gx-.065*gy+sun*.62);
+    ink.fillStyle=light<0?'rgba(38,64,74,'+(-light*.22)+')':'rgba(237,231,172,'+(light*.31)+')';
+    for(let tip=0;tip<3&&i+tip<160;tip++){
+     const cell=p+tip*16;
+     if(!(c[cell+15]&8)||c[cell+8]!==c[p+8]||c[cell+9]!==c[p+9])break;
+     ink.fillText(String.fromCharCode(c[cell+(id?7:2)]),col+tip*5*scale,row+7*scale);
+    }
    }
    if(surface===1||surface===3){
     const front=Math.max(0,Math.sin(gx*.026+gy*.044-time*1.55+.78*Math.sin(gy*.038+time*.26)));
