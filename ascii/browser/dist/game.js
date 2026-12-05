@@ -3,7 +3,7 @@ import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
 import {createConditions} from './conditions.js';
 import {createCrowd,loadClassFlows} from './crowd.js';
-import {drawSky,lampPosts} from './sky.js';
+import {drawSky,lampPosts,loadStreetLamps,gatePoints} from './sky.js';
 import {applyShirtTexture,setupAvatar} from './avatar.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
@@ -273,9 +273,9 @@ async function start(){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
- const flows=loadClassFlows();
+ const flows=loadClassFlows(),streetLamps=loadStreetLamps();
  life=await loadCampusLife();
- lamps=lampPosts(life);
+ lamps=lampPosts(life,{mapped:await streetLamps,world,block,avoid:gatePoints(life)});
  crowd=createCrowd({world,block,life,flows:await flows});
  conditions.bind();
  updateTraffic();

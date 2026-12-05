@@ -1,4 +1,5 @@
 import { LAMP_HEAD } from './life.js';
+import { toWorld, GATES } from './crowd.js';
 // Sky state and screen-space weather rendering. The state is either derived from
 // the live Open-Meteo hour for Berkeley or set by hand from the weather panel.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -73,9 +74,46 @@ function sprite(size, stops) {
 let glow, mist;
 const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
-// Lamp posts: sampled every ~26 m along mapped footpaths, at least 18 m apart.
-export function lampPosts(life) {
-  const lamps = [], seen = new Map();
+// Lamp posts. Mapped OpenStreetMap lamps are used where they exist. Paths far
+// from any mapped lamp get evenly spaced posts. Filler posts stay off gates,
+// walls and doorways.
+export async function loadStreetLamps(fetcher = fetch) {
+  try {
+    const response = await fetcher('data/street-lamps.json');
+    return response.ok ? (await response.json()).lamps || [] : [];
+  } catch { return []; }
+}
+
+export const gatePoints = life => [
+  ...GATES.map(g => toWorld(g.lat, g.lon)),
+  ...life.places.filter(p => /\bGate\b/.test(p.Name || '')).map(p => [p.X, p.Y])
+];
+
+export function lampPosts(life, { mapped = [], world = null, block = null, avoid = [] } = {}) {
+  const W2 = world ? world.w * 2 : 0;
+  const blocked = (x, y) => {
+    if (!world || !block) return false;
+    const a = Math.floor((x - world.west) * 2), b = Math.floor((y - world.south) * 2);
+    if (a < 0 || b < 0 || a >= W2 || b >= world.h * 2) return true;
+    const p = b * W2 + a; return !!(block[p >> 3] & (1 << (p & 7)));
+  };
+  const clear = (x, y, r) => {
+    for (let dy = -r; dy <= r; dy += 0.5) for (let dx = -r; dx <= r; dx += 0.5) if (dx * dx + dy * dy <= r * r && blocked(x + dx, y + dy)) return false;
+    return true;
+  };
+  const lamps = [], real = [];
+  for (const [lat, lon] of mapped) {
+    const [x, y] = toWorld(lat, lon);
+    if (world && (x < world.west || y < world.south || x > world.west + world.w || y > world.south + world.h)) continue;
+    // Survey and model can disagree by a metre or two; nudge posts out of walls.
+    let spot = null;
+    for (let r = 0; r <= 3 && !spot; r += 0.5) for (let k = 0; k < (r ? 16 : 1) && !spot; k++) {
+      const px = x + r * Math.cos(k * Math.PI / 8), py = y + r * Math.sin(k * Math.PI / 8);
+      if (!blocked(px, py)) spot = [px, py];
+    }
+    if (spot) { lamps.push(spot); real.push(spot); }
+  }
+  const near = (list, x, y, d) => list.some(([px, py]) => Math.hypot(px - x, py - y) < d);
   for (const route of life.routes) {
     if (route.Kind !== 0) continue;
     let carry = 13;
@@ -83,11 +121,8 @@ export function lampPosts(life) {
       const [ax, ay] = route.Path[i - 1], [bx, by] = route.Path[i], len = Math.hypot(bx - ax, by - ay);
       for (; carry < len; carry += 26) {
         const x = ax + (bx - ax) * carry / len + (by - ay) / len * 2.2, y = ay + (by - ay) * carry / len - (bx - ax) / len * 2.2;
-        const cx = Math.floor(x / 18), cy = Math.floor(y / 18);
-        let near = false;
-        for (let j = cy - 1; j <= cy + 1 && !near; j++) for (let i = cx - 1; i <= cx + 1 && !near; i++)
-          near = (seen.get(i + ',' + j) || []).some(([px, py]) => Math.hypot(px - x, py - y) < 18);
-        if (!near) { const cell = cx + ',' + cy; seen.set(cell, [...(seen.get(cell) || []), [x, y]]); lamps.push([x, y]); }
+        if (near(real, x, y, 60) || near(avoid, x, y, 16) || near(lamps, x, y, 18) || !clear(x, y, 1.5)) continue;
+        lamps.push([x, y]);
       }
       carry -= len;
     }
