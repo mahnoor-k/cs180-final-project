@@ -5,7 +5,9 @@ export function windStep(u,v,time){
  if(!last||Math.hypot(u-last.u,v-last.v)>7){trail.push({u,v,time});if(trail.length>22)trail.shift()}
  while(trail.length&&time-trail[0].time>1.7)trail.shift();
 }
-export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v){
+// wind: {speed (km/h), su, sv (screen direction it blows toward)}; grass leans downwind and gusts travel with it.
+export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v,wind={speed:12,su:1,sv:0}){
+ const strength=Math.min(1.6,wind.speed/22),rate=1.2+strength*2.4,lean=Math.max(-1,Math.min(1,wind.su))*Math.min(1,wind.speed/28);
  const c=t.cells;
  const stride=scale<.35?13:scale<.5?8:5;
  if(!t.tufts||stride!==t.windStride){
@@ -18,17 +20,17 @@ export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v){
   }
  }
  const tick=Math.floor(time*15);
- if(t.windTick!==tick||t.windSig!==t.sig){
+ if(t.windTick!==tick||t.windSig!==t.sig||t.windKey!==wind.speed+','+wind.su){
   const layer=t.wind??=document.createElement('canvas');
   if(layer.width!==t.image.width||layer.height!==t.image.height){layer.width=t.image.width;layer.height=t.image.height}
   const ink=layer.getContext('2d');ink.clearRect(0,0,layer.width,layer.height);
   ink.font='bold '+Math.max(3,8*scale)+'px monospace';
   for(const [i,j,p,id] of t.tufts){
    const gx=tx*160+i,gy=ty*112+j,wx=gx*5,wy=gy*8;
-   const wave=Math.sin(time*2.2+gx*.042+gy*.053),gust=.5+.5*Math.sin(time*1.11-gx*.018+gy*.035);
+   const wave=Math.sin(time*rate+gx*.042+gy*.053)*(.45+.55*strength)+lean*.8,gust=.5+.5*Math.sin(time*rate*.5-(gx*wind.su+gy*wind.sv*1.6)*.025);
    const col=i*5*scale,row=j*8*scale,material=c[p+15],surface=material&7;
    if(id&&!bare&&!hidden.has(id)){
-    const sway=wave*(1+3*gust)*scale;
+    const sway=wave*(1+3*gust*strength)*scale;
     ink.drawImage(t.image,col,row,5*scale,8*scale,col+sway,row+wave*scale,5*scale,8*scale);
     continue;
    }
@@ -57,7 +59,7 @@ export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v){
    ink.fillStyle='rgba(44,58,32,'+(.7*bend)+')';ink.fillText('m',i*5*scale,j*8*scale);
    ink.fillStyle='rgba(210,223,150,'+(.82*Math.sqrt(bend))+')';ink.fillText(bend>.65?'_':side<0?'\\':'/',(i*5+3*side*bend)*scale,j*8*scale);
   }
-  t.windTick=tick;t.windSig=t.sig;
+  t.windTick=tick;t.windSig=t.sig;t.windKey=wind.speed+','+wind.su;
  }
  g.drawImage(t.wind,left,top);
 }

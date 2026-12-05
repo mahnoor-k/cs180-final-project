@@ -13,3 +13,4 @@ browser/dist/data/collision.bin.gz
 browser/dist/data/terrain.bin.gz
 browser/dist/data/font.bin
 browser/dist/data/world.json
+.class-cache/
