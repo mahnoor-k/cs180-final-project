@@ -2,6 +2,7 @@
 import { campusTimeFeatures, estimateTraffic, loadCampusWeather, weatherAt, weatherDemand } from './traffic.js';
 import { campusEventState } from './campus-events.js';
 import { createCrowdVisionBridge } from './crowd-vision.js';
+import { setupCrowdCamera } from './crowd-camera.js';
 import { liveSky, PRESETS, solarElevation, daylight, demandWeather } from './sky.js';
 import { berkeleyDay, academicDay } from './campus-calendar.js';
 
@@ -36,6 +37,7 @@ export function createConditions(onPanel = () => {}) {
     settings.changed = true;
     if (features) { resolve(); show(lastStats); }
   });
+  const crowdCamera = setupCrowdCamera();
   let forecast = null, live = null, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
 
@@ -110,7 +112,7 @@ export function createConditions(onPanel = () => {}) {
   function bind() {
     populateDays();
     const toggle = $('conditions-toggle'), panel = $('conditions');
-    toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); onPanel(!panel.hidden); };
+    toggle.onclick = () => { panel.hidden = !panel.hidden; if (panel.hidden) crowdCamera.stop(); toggle.setAttribute('aria-expanded', String(!panel.hidden)); onPanel(!panel.hidden); };
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; resolve(); show(); });
     const custom = () => { if (state.mode !== 'custom') Object.assign(state, { rain: sky.rain, fog: sky.fog, wind: sky.wind }); state.mode = 'custom'; };
     $('c-rain').oninput = e => { custom(); state.rain = e.target.value / 100; resolve(); show(); };
@@ -137,6 +139,7 @@ export function createConditions(onPanel = () => {}) {
     bind, refresh, show, settings,
     get traffic() { return traffic; },
     get vision() { return vision; },
+    get crowdCamera() { return crowdCamera; },
     get sky() { return sky; },
     get calendar() { return calendar; },
     // Called every frame; re-resolves weather/calendar at most once a second.
