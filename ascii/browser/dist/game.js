@@ -1,7 +1,9 @@
 import {loadCampusLife,drawLife} from './life.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
-import {campusTimeFeatures,estimateTraffic,loadCampusWeather,weatherAt} from './traffic.js';
+import {createConditions} from './conditions.js';
+import {createCrowd,loadClassFlows} from './crowd.js';
+import {drawSky,lampPosts} from './sky.js';
 import {applyShirtTexture,setupAvatar} from './avatar.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
@@ -23,17 +25,12 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
-let weatherForecast=null, currentWeather=null, lifeTraffic=estimateTraffic(campusTimeFeatures());
+let crowd=null, lamps=[];
+const conditions=createConditions(()=>keys.clear());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function updateTraffic(){
- lifeTraffic=estimateTraffic({...campusTimeFeatures(),weather:currentWeather});
- const weather=currentWeather?`${Math.round(currentWeather.temperature)}°C · ${lifeTraffic.weatherNote}`:lifeTraffic.weatherNote;
- document.querySelector('#traffic-estimate').textContent=`Outdoor foot traffic · ${lifeTraffic.label} · ${lifeTraffic.score}/100 relative estimate · ${weather} · historic hourly baseline`;
-}
-async function refreshWeather(){
- try{weatherForecast=await loadCampusWeather();currentWeather=weatherAt(weatherForecast);}
- catch(error){weatherForecast=null;currentWeather=null;console.info('Weather forecast unavailable; using the historic time-and-day estimate.',error);}
- updateTraffic();
+ conditions.show(crowd?.stats);
+ document.querySelector('#traffic-estimate').textContent=conditions.summary(crowd?.stats);
 }
 function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory}))}catch{}}
 function restore(){
@@ -193,6 +190,8 @@ function render(now){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
  windStep(u,v,now/1000);
+ const cond=conditions.frame(r,s);
+ if(crowd)crowd.update(cond.features,cond.ms/1000,cond.settings);
  const visible=[];for(let j=Math.floor(-oy/(896*scale));j<=Math.floor((h-oy)/(896*scale));j++)
  for(let i=Math.floor(-ox/(800*scale));i<=Math.floor((w-ox)/(800*scale));i++)visible.push([i,j]);
  visible.sort((a,b)=>Math.hypot(a[0]+.5-u/800,a[1]+.5-v/896)-Math.hypot(b[0]+.5-u/800,b[1]+.5-v/896));
@@ -238,7 +237,7 @@ function render(now){
   if(!t?.cells){waiting=true;continue;}paint(t,held);
   const l=Math.round(ox+i*800*scale),top=Math.round(oy+j*896*scale);
   ctx.drawImage(t.image,l,top,Math.round(ox+(i+1)*800*scale)-l,Math.round(oy+(j+1)*896*scale)-top);
-  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v);
+  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v,cond.wind);
  }
  for(const [name,t] of cache)if(cache.size>48&&frame-t.used>60)cache.delete(name);
  const px=ox+u*scale,py=oy+v*scale,step=Math.hypot(vx,vy)>.22?Math.sin(travel*4.3):0;
@@ -253,10 +252,11 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:lifeTraffic.peopleFraction});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[]});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
  ctx.drawImage(walker,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
+ drawSky(ctx,cond.sky,{w,h,time:now/1000,scale,ox,oy,r,s,x,y,lamps,light:cond.light,project:scenePoint,visible:visiblePoint,elevation});
  locationInfo(now,r,s,waiting);
  if(now-lastSave>1250){save();lastSave=now}
  canvas.dataset.position=x.toFixed(2)+","+y.toFixed(2);canvas.dataset.ready=String(!waiting);
@@ -273,11 +273,15 @@ async function start(){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
+ const flows=loadClassFlows();
  life=await loadCampusLife();
+ lamps=lampPosts(life);
+ crowd=createCrowd({world,block,life,flows:await flows});
+ conditions.bind();
  updateTraffic();
- refreshWeather();
- setInterval(()=>{currentWeather=weatherAt(weatherForecast);updateTraffic();},60_000);
- setInterval(refreshWeather,24*60*60_000);
+ conditions.refresh().then(updateTraffic);
+ setInterval(updateTraffic,1000);
+ setInterval(()=>conditions.refresh(),30*60_000);
  wheeler=life.places.find(place=>place.Name==='Wheeler Hall');
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
@@ -286,7 +290,7 @@ async function start(){
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
- onkeydown=e=>{if(e.target===menu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ onkeydown=e=>{if(e.target===menu||e.target.closest?.('#conditions')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(classrooms.open){if(k==='escape')classrooms.close();return}
  if(document.querySelector('#avatar-dialog').open)return;
  if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}

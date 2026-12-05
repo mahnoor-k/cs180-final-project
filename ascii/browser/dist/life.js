@@ -23,7 +23,7 @@ function crowdRank(route) {
   return (hash >>> 0) / 4294967296;
 }
 
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1}){
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1,walkers=[]}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -52,6 +52,11 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
       figure('p/'+color+'/'+face+'/'+Math.round(Math.sin(d*3.8+color)*2),wx,wy,z,42,71,63);
     }else if(k===3)figure('q/'+Number(vx<0)+'/'+Number(Math.sin(d*8)>0),wx,wy,z,36,22,18);
     else figure('v/'+k+'/'+(Math.round(Math.atan2(vy,vx)*8/Math.PI+16)%16)+'/'+color,wx,wy,z,136,112,69);
+  }
+  // Directional trips from the crowd model: [x, y, dirX, dirY, color, distance].
+  for(const [wx,wy,dx,dy,color,d] of walkers){
+    const vx=dx*r+dy*s,vy=dx*s-dy*r,face=Math.abs(vx)>.72?(vx<0?2:3):(vy>0?1:0);
+    figure('p/'+color+'/'+face+'/'+Math.round(Math.sin(d*3.8+color)*2),wx,wy,floor(wx,wy),42,71,63);
   }
   life.seats.forEach(([wx,wy],i)=>{
     if(Math.hypot(wx-x,wy-y)>145)return;
