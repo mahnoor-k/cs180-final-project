@@ -5,6 +5,7 @@ import {createConditions} from './conditions.js';
 import {createCrowd,loadClassFlows} from './crowd.js';
 import {drawSky,lampPosts,loadStreetLamps,gatePoints} from './sky.js';
 import {applyShirtTexture,setupAvatar} from './avatar.js';
+import {createFacultyWalker,facultyReplyHook} from './faculty.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
@@ -25,7 +26,7 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
-let crowd=null, lamps=[];
+let crowd=null, lamps=[], facultyWalker=null;
 const conditions=createConditions(()=>keys.clear());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function updateTraffic(){
@@ -41,6 +42,22 @@ function restore(){
  }catch{}
 }
 function notify(text){document.querySelector('#discover').textContent=text;noticeEnd=performance.now()+3500}
+function showFacultyCard(){
+ const profile=facultyWalker?.profile;if(!profile)return;
+ const dialog=document.querySelector('#faculty-pokedex');
+ dialog.querySelector('[data-faculty-name]').textContent=profile.name;
+ dialog.querySelector('[data-faculty-department]').textContent=profile.department;
+ dialog.querySelector('[data-faculty-research]').textContent=profile.research;
+ dialog.querySelector('[data-faculty-source]').textContent=profile.placeholder?'FICTIONAL PLACEHOLDER · REPLACE WITH VERIFIED PUBLIC PROFILE':profile.source;
+ dialog.querySelector('[data-chat-output]').textContent='Ask a question about research or teaching.';
+ dialog.showModal();
+}
+async function askFacultyQuestion(){
+ const dialog=document.querySelector('#faculty-pokedex'),output=dialog.querySelector('[data-chat-output]'),input=dialog.querySelector('[data-faculty-question]');
+ const prompt=input.value.trim();if(!prompt){output.textContent='Type a question first.';input.focus();return}
+ output.textContent='Looking for a grounded response…';
+ try{output.textContent=await facultyReplyHook(facultyWalker.profile,prompt)}catch(error){output.textContent=`Conversation adapter failed: ${error.message}`}
+}
 function listen(){
  if(muted||Math.hypot(x-190.53,y-6.67)>=85){notify(muted?'Bells muted':'Listen near Sather Tower');return}
  if(performance.now()/1000-lastBell<4)return;lastBell=performance.now()/1000;
@@ -252,7 +269,8 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1)*cond.settings.eventScale*cond.settings.visionScale,walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ facultyWalker?.draw(ctx,{time:now/1000,x,y,zoom:scale,floor,project:scenePoint,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
  ctx.drawImage(walker,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
@@ -275,6 +293,8 @@ async function start(){
  }
  const flows=loadClassFlows(),streetLamps=loadStreetLamps();
  life=await loadCampusLife();
+ facultyWalker=createFacultyWalker(life);
+ const facultyPrompt=document.createElement('small');facultyPrompt.id='faculty-prompt';document.querySelector('aside').append(facultyPrompt);
  lamps=lampPosts(life,{mapped:await streetLamps,world,block,avoid:gatePoints(life)});
  crowd=createCrowd({world,block,life,flows:await flows});
  conditions.bind();
@@ -287,13 +307,23 @@ async function start(){
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin}));
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
+ document.querySelector('#faculty-pokedex-open').onclick=showFacultyCard;
+ const facultyDialog=document.querySelector('#faculty-pokedex');
+ facultyDialog.querySelector('[data-faculty-ask]').onclick=askFacultyQuestion;
+ facultyDialog.querySelector('[data-faculty-question]').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();askFacultyQuestion()}};
+ facultyDialog.querySelector('[data-faculty-close]').onclick=()=>facultyDialog.close();
+ facultyDialog.onclose=()=>keys.clear();
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
  onkeydown=e=>{if(e.target===menu||e.target.closest?.('#conditions')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(classrooms.open){if(k==='escape')classrooms.close();return}
- if(document.querySelector('#avatar-dialog').open)return;
- if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
+ if(document.querySelector('#avatar-dialog').open||document.querySelector('#faculty-pokedex').open)return;
+ if(k==='e'){
+  e.preventDefault();
+  if(!e.repeat){if(facultyWalker&&facultyWalker.distanceTo(x,y,performance.now()/1000)<14)showFacultyCard();else if(atWheeler())enterWheeler()}
+  return;
+ }
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
  if(guide.mode){e.preventDefault();guide.key(k);return}
@@ -345,6 +375,8 @@ function locationInfo(now,r,s,waiting){
   locationInfo.cached=[name,district];
  }else if(best===Infinity)[name,district]=locationInfo.cached;
  document.querySelector('#locationName').textContent=name;
+ const facultyNear=facultyWalker&&facultyWalker.distanceTo(x,y,now/1000)<14;
+ document.querySelector('#faculty-prompt').textContent=facultyNear?'Sample faculty NPC nearby · press E to talk':'';
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
  status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
  if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';

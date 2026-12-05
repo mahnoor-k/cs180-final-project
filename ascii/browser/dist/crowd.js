@@ -1,3 +1,5 @@
+import { CAMPUS_CROWD_ZONES } from './crowd-vision.js';
+
 // Directional campus crowds: walkers make one-way trips between campus gates and
 // buildings. Trip volumes come from the public class schedule (class-flows.json),
 // the academic calendar and a time-of-day ambient curve. Routes are found with A*
@@ -36,6 +38,16 @@ const rand = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e37
 
 export function toWorld(lat, lon) {
   return [(lon - LON) * MX, (lat - LAT) * MY];
+}
+
+const VISION_ZONES = CAMPUS_CROWD_ZONES.map(zone => ({ ...zone, point: toWorld(zone.lat, zone.lon) }));
+function zoneForPoint(x, y) {
+  let nearest = null, distance = Infinity;
+  for (const zone of VISION_ZONES) {
+    const d = Math.hypot(x - zone.point[0], y - zone.point[1]);
+    if (d < distance) { nearest = zone; distance = d; }
+  }
+  return nearest && distance <= nearest.radiusM ? nearest.id : null;
 }
 
 function buildGrid(world, block, life) {
@@ -186,10 +198,10 @@ function pick(weights, total) {
 
 export function createCrowd({ world, block, life, flows }) {
   const grid = buildGrid(world, block, life), search = makeSearch(grid);
-  const nodes = [];  // {name, cell, kind}
+  const nodes = [];  // {name, cell, kind, zoneId}
   const gateNodes = GATES.map(gate => {
     const [x, y] = toWorld(gate.lat, gate.lon);
-    nodes.push({ name: gate.name, cell: snap(grid, x, y, 40), kind: 'gate' });
+    nodes.push({ name: gate.name, cell: snap(grid, x, y, 40), kind: 'gate', zoneId: zoneForPoint(x, y) });
     return nodes.length - 1;
   });
   const byName = new Map(life.buildings.filter(b => b.name).map(b => [b.name, b]));
@@ -198,7 +210,7 @@ export function createCrowd({ world, block, life, flows }) {
     if (buildingNode.has(name)) return buildingNode.get(name);
     const b = byName.get(name);
     const cell = b ? snap(grid, b.center[0], b.center[1], 30) : -1;
-    const id = cell >= 0 ? (nodes.push({ name, cell, kind: 'building' }), nodes.length - 1) : -1;
+    const id = cell >= 0 ? (nodes.push({ name, cell, kind: 'building', zoneId: zoneForPoint(b.center[0], b.center[1]) }), nodes.length - 1) : -1;
     buildingNode.set(name, id);
     return id;
   };
@@ -294,24 +306,32 @@ export function createCrowd({ world, block, life, flows }) {
 
   function step(features, dtMin, settings, born) {
     const { minute, weekday, phase } = features;
-    const s = demand(minute, weekday, phase, settings, features.classScale), nb = classNodes.length, per = settings.scale * dtMin / PEOPLE_PER_WALKER;
+    const densityScale = settings.scale * (settings.eventScale ?? 1) * (settings.visionScale ?? 1);
+    const s = demand(minute, weekday, phase, settings, features.classScale), nb = classNodes.length, per = densityScale * dtMin / PEOPLE_PER_WALKER;
     const fOut = s.D > 0 ? 1 - s.B / s.D : 1, fIn = s.A > 0 ? 1 - s.B / s.A : 1;
     const depW = new Float32Array(nb), arrW = new Float32Array(nb);
+    const localScale = nodeId => settings.zoneScales?.[nodes[nodeId]?.zoneId] ?? 1;
+    let depBase = 0, arrBase = 0, depWeighted = 0, arrWeighted = 0;
     const at = () => born - rand() * dtMin * 60;
     for (let b = 0; b < nb; b++) {
       if (classNodes[b] < 0) continue;
-      const d = s.dep[b * 1440 + s.m] * s.classScale, a = s.arr[b * 1440 + s.m] * s.classScale;
+      const zoneScale = localScale(classNodes[b]);
+      const rawD = s.dep[b * 1440 + s.m] * s.classScale, rawA = s.arr[b * 1440 + s.m] * s.classScale;
+      const d = rawD * zoneScale, a = rawA * zoneScale;
+      depBase += rawD; arrBase += rawA; depWeighted += d; arrWeighted += a;
       depW[b] = d; arrW[b] = a;
       acc[2 * b] += d * fOut * per; acc[2 * b + 1] += a * fIn * per;
       while (acc[2 * b] >= 1) { acc[2 * b]--; spawn(classNodes[b], gateNodes[pick(gateShares, gateTotal)], at(), false); }
       while (acc[2 * b + 1] >= 1) { acc[2 * b + 1]--; spawn(gateNodes[pick(gateShares, gateTotal)], classNodes[b], at(), true); }
     }
-    accBetween += s.B * per;
-    if (accBetween >= 1 && s.D > 0 && s.A > 0) {
-      while (accBetween >= 1) { accBetween--; spawn(classNodes[pick(depW, s.D)], classNodes[pick(arrW, s.A)], at(), null); }
+    const depTotal = depW.reduce((sum, value) => sum + value, 0), arrTotal = arrW.reduce((sum, value) => sum + value, 0);
+    const betweenScale = (depBase && arrBase) ? (depWeighted / depBase + arrWeighted / arrBase) / 2 : 1;
+    accBetween += s.B * betweenScale * per;
+    if (accBetween >= 1 && depTotal > 0 && arrTotal > 0) {
+      while (accBetween >= 1) { accBetween--; spawn(classNodes[pick(depW, depTotal)], classNodes[pick(arrW, arrTotal)], at(), null); }
     }
     const libraryBoost = phase === 'rrr' || phase === 'finals' ? 4 : 1;
-    const hubWeights = hubNodes.map(h => h.weight * (h.library ? libraryBoost : 1)), hubTotal = hubWeights.reduce((a, b) => a + b, 0);
+    const hubWeights = hubNodes.map(h => h.weight * (h.library ? libraryBoost : 1) * localScale(h.node)), hubTotal = hubWeights.reduce((a, b) => a + b, 0);
     accAmbIn += s.ambIn * per; accAmbOut += s.ambOut * per;
     while (accAmbIn >= 1) { accAmbIn--; spawn(gateNodes[pick(gateShares, gateTotal)], hubNodes[pick(hubWeights, hubTotal)].node, at(), true); }
     while (accAmbOut >= 1) { accAmbOut--; spawn(hubNodes[pick(hubWeights, hubTotal)].node, gateNodes[pick(gateShares, gateTotal)], at(), false); }
@@ -362,7 +382,7 @@ export function createCrowd({ world, block, life, flows }) {
         if (w.d >= w.route.length) { walkers[i] = walkers[walkers.length - 1]; walkers.pop(); }
       }
       const s = demand(features.minute, features.weekday, features.phase, settings, features.classScale);
-      const per = settings.scale;
+      const per = settings.scale * (settings.eventScale ?? 1) * (settings.visionScale ?? 1);
       const between = s.B * per, fromClassOut = (s.D - s.B) * per, toClassIn = (s.A - s.B) * per;
       stats.inbound = Math.round(toClassIn + s.ambIn * per);
       stats.outbound = Math.round(fromClassOut + s.ambOut * per);
