@@ -252,11 +252,11 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[]});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
  ctx.drawImage(walker,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
- drawSky(ctx,cond.sky,{w,h,time:now/1000,scale,ox,oy,r,s,x,y,lamps,light:cond.light,project:scenePoint,visible:visiblePoint,elevation});
+ drawSky(ctx,cond.sky,{w,h,time:now/1000,scale,ox,oy,r,s,x,y,lamps,light:cond.light,project:scenePoint,visible:visiblePoint,elevation,floor});
  locationInfo(now,r,s,waiting);
  if(now-lastSave>1250){save();lastSave=now}
  canvas.dataset.position=x.toFixed(2)+","+y.toFixed(2);canvas.dataset.ready=String(!waiting);

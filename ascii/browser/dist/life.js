@@ -23,7 +23,19 @@ function crowdRank(route) {
   return (hash >>> 0) / 4294967296;
 }
 
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1,walkers=[]}){
+// Campus lamp post, pixel art: 9 x 40 cells of 3 px, baseline at the bottom row.
+const LAMP_ROWS=['....o....','...ooo...','..ommmo..','.ommmmmo.','..ogGgo..','..oGWGo..','..oGWGo..','..ogGgo..','...omo...',
+ ...Array(28).fill('....mh...'),'...mmmh..','..ommmmo.','.ooooooo.'];
+export const LAMP_HEAD=101; // px above the base at zoom 1, centre of the lantern
+const lampSprites={};
+function lampSprite(lit){
+  const key=lit?1:0;if(lampSprites[key])return lampSprites[key];
+  const c=document.createElement('canvas');c.width=27;c.height=LAMP_ROWS.length*3;const g=c.getContext('2d');
+  const colors={o:'#1b2420',m:'#2e3b35',h:'#5b6b62',g:lit?'#ffd98a':'#b9b49e',G:lit?'#ffeab8':'#cfcab4',W:lit?'#fffdf0':'#e2ddc8'};
+  LAMP_ROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{if(colors[ch]){g.fillStyle=colors[ch];g.fillRect(i*3,j*3,3,3)}}));
+  return lampSprites[key]=c;
+}
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1,walkers=[],lamps=[],lit=0}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -58,13 +70,20 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     const vx=dx*r+dy*s,vy=dx*s-dy*r,face=Math.abs(vx)>.72?(vx<0?2:3):(vy>0?1:0);
     figure('p/'+color+'/'+face+'/'+Math.round(Math.sin(d*3.8+color)*2),wx,wy,floor(wx,wy),42,71,63);
   }
+  const lampImage=lampSprite(lit>.3);
+  for(const [wx,wy] of lamps){
+    if(Math.abs(wx-x)+Math.abs(wy-y)>150)continue;
+    const p=project(wx,wy,floor(wx,wy));
+    if(visible(p,1.4))figures.push([p,null,27,120,119,lampImage]);
+  }
   life.seats.forEach(([wx,wy],i)=>{
     if(Math.hypot(wx-x,wy-y)>145)return;
     const gesture=(time+i*2.73)%(6.5+i%4),pose=gesture<1.1?2:gesture<1.5||gesture>6.2+i%4?1:0;
     figure('s/'+(1+i%7)+'/'+i%3+'/'+pose,wx,wy,elevation(wx,wy),36,36,32);
   });
   figures.sort((a,b)=>a[0].depth-b[0].depth);
-  for(const [p,src,w,h,base] of figures){
+  for(const [p,src,w,h,base,image] of figures){
+    if(image){g.fillStyle='#26332d70';g.fillRect(p.x-6*zoom,p.y,13*zoom,2*zoom);g.drawImage(image,p.x-13.5*zoom,p.y-base*zoom,w*zoom,h*zoom);continue}
     if(!src)continue;
     g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom);
     g.drawImage(life.atlas,...src,p.x-w*zoom/2,p.y-base*zoom,w*zoom,h*zoom);

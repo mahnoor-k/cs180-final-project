@@ -1,3 +1,4 @@
+import { LAMP_HEAD } from './life.js';
 // Sky state and screen-space weather rendering. The state is either derived from
 // the live Open-Meteo hour for Berkeley or set by hand from the weather panel.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -72,17 +73,21 @@ function sprite(size, stops) {
 let glow, mist;
 const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
-// Lamp posts: sampled every ~26 m along mapped footpaths.
+// Lamp posts: sampled every ~26 m along mapped footpaths, at least 18 m apart.
 export function lampPosts(life) {
-  const lamps = [], seen = new Set();
+  const lamps = [], seen = new Map();
   for (const route of life.routes) {
     if (route.Kind !== 0) continue;
     let carry = 13;
     for (let i = 1; i < route.Path.length; i++) {
       const [ax, ay] = route.Path[i - 1], [bx, by] = route.Path[i], len = Math.hypot(bx - ax, by - ay);
       for (; carry < len; carry += 26) {
-        const x = ax + (bx - ax) * carry / len, y = ay + (by - ay) * carry / len, key = Math.round(x / 14) + ',' + Math.round(y / 14);
-        if (!seen.has(key)) { seen.add(key); lamps.push([x + (by - ay) / len * 2.2, y - (bx - ax) / len * 2.2]); }
+        const x = ax + (bx - ax) * carry / len + (by - ay) / len * 2.2, y = ay + (by - ay) * carry / len - (bx - ax) / len * 2.2;
+        const cx = Math.floor(x / 18), cy = Math.floor(y / 18);
+        let near = false;
+        for (let j = cy - 1; j <= cy + 1 && !near; j++) for (let i = cx - 1; i <= cx + 1 && !near; i++)
+          near = (seen.get(i + ',' + j) || []).some(([px, py]) => Math.hypot(px - x, py - y) < 18);
+        if (!near) { const cell = cx + ',' + cy; seen.set(cell, [...(seen.get(cell) || []), [x, y]]); lamps.push([x, y]); }
       }
       carry -= len;
     }
@@ -114,14 +119,19 @@ export function drawSky(g, sky, view) {
   // Lamp glows after dusk.
   if (night > 0.25 && view.lamps) {
     g.globalCompositeOperation = 'lighter';
-    const a = clamp((night - 0.25) / 0.5, 0, 1), size = 150 * scale * (1 + sky.fog * 0.6);
+    const a = clamp((night - 0.25) / 0.5, 0, 1), size = 120 * scale * (1 + sky.fog * 0.6);
     for (const [lx, ly] of view.lamps) {
       if (Math.abs(lx - view.x) + Math.abs(ly - view.y) > 150) continue;
-      const p = view.project(lx, ly, view.elevation(lx, ly) + 3.2);
-      if (p.x < -size || p.y < -size || p.x > w + size || p.y > h + size || !view.visible(p, 0.3)) continue;
-      g.globalAlpha = a * (0.75 + 0.06 * Math.sin(time * 3 + lx));
-      g.drawImage(glow, p.x - size / 2, p.y - size / 2, size, size);
-      g.globalAlpha = a; g.fillStyle = '#ffe9b0'; g.fillRect(p.x - 1.5 * scale, p.y - 2 * scale, 3 * scale, 3 * scale);
+      const base = view.project(lx, ly, view.floor(lx, ly)), hx = base.x, hy = base.y - LAMP_HEAD * scale;
+      if (hx < -size || hy < -size || hx > w + size || base.y > h + size || !view.visible(base, 1.4)) continue;
+      const flicker = 0.75 + 0.06 * Math.sin(time * 3 + lx);
+      g.globalAlpha = a * flicker * 0.55;
+      g.drawImage(glow, hx - size * 0.9, base.y - size * 0.22, size * 1.8, size * 0.44);
+      g.globalAlpha = a * flicker;
+      g.drawImage(glow, hx - size / 2, hy - size / 2, size, size);
+      // Redraw the glass above the night tint so the lantern itself reads as lit.
+      g.globalAlpha = a; g.fillStyle = '#ffe2a0'; g.fillRect(hx - 4.5 * scale, hy - 6 * scale, 9 * scale, 12 * scale);
+      g.fillStyle = '#fffbe8'; g.fillRect(hx - 1.5 * scale, hy - 3 * scale, 3 * scale, 6 * scale);
     }
     g.globalAlpha = 1;
   }
