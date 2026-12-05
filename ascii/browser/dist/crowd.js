@@ -1,8 +1,8 @@
-// Directional campus crowds: walkers make one-way trips between campus gates and
-// buildings. Trip volumes come from the public class schedule (class-flows.json),
-// the academic calendar and a time-of-day ambient curve. Routes are found with A*
-// over the game's own collision mask, so walkers stay on walkable ground and
-// prefer the mapped footpaths.
+import { collegeSocialFlows } from './campus-events.js';
+
+// A stochastic college-life flow model: class changes, daytime campus trips,
+// light weekend/night traffic, and recurring Tuesday/Thursday social routes.
+// Routes use the game's collision mask so walkers stay on mapped paths/grounds.
 const LAT = 37.872, LON = -122.260, MX = 111320 * Math.cos(LAT * Math.PI / 180), MY = 110990;
 const CELL = 2, SUB = 4;               // 2 m nav cells built from the 0.5 m collision bitmask
 const PEOPLE_PER_WALKER = 10;
@@ -23,6 +23,12 @@ const HUBS = [
   ['Doe Memorial Library', 3, 1], ['Moffitt Undergraduate Library', 3, 1], ['Martin Luther King Jr. Student Union', 2.5, 0],
   ['Recreational Sports Facility', 1.5, 0], ['Sproul Hall', 1, 0], ['C V Starr East Asian Library', 0.8, 1],
   ['Valley Life Sciences Building', 1, 0.5], ['Eshleman Hall', 1, 0], ['Evans Hall', 0.6, 0], ['Chou Hall (North Academic Building)', 0.6, 0.5]
+];
+// Southside nightlife destinations sit on or just beyond the walkable campus edge.
+const SOCIAL_DESTINATIONS = [
+  { name: 'Frat Row · Piedmont', lat: 37.8694, lon: -122.2527, weight: 0.56 },
+  { name: 'Kip’s · Durant Avenue', lat: 37.8674, lon: -122.2584, weight: 0.25 },
+  { name: 'Telegraph bar area', lat: 37.8676, lon: -122.2590, weight: 0.19 }
 ];
 // Hourly shape of outdoor foot traffic (NCHRP Report 797, Fig. A-8), used for non-class trips.
 const AMBIENT = [11, 5, 4, 3, 2, 2, 11, 75, 273, 461, 397, 490, 610, 468, 481, 490, 359, 441, 363, 188, 104, 70, 37, 20];
@@ -204,6 +210,16 @@ export function createCrowd({ world, block, life, flows }) {
   };
   const classNodes = (flows?.buildings || []).map(addBuilding);
   const hubNodes = HUBS.map(([name, weight, library]) => ({ node: addBuilding(name), weight, library })).filter(h => h.node >= 0);
+  const socialNodes = SOCIAL_DESTINATIONS.map(place => {
+    const [x, y] = toWorld(place.lat, place.lon), cell = snap(grid, x, y, 60);
+    if (cell < 0) return null;
+    nodes.push({ name: place.name, cell, kind: 'social' });
+    return { node: nodes.length - 1, weight: place.weight };
+  }).filter(Boolean);
+  const socialOrigins = [...hubNodes.map(h => ({ node: h.node, weight: h.weight })), ...gateNodes.map(node => ({ node, weight: 0.35 }))];
+  const socialOriginTotal = socialOrigins.reduce((sum, item) => sum + item.weight, 0);
+  const socialDestinationTotal = socialNodes.reduce((sum, item) => sum + item.weight, 0);
+  const socialOriginWeights = socialOrigins.map(item => item.weight), socialDestinationWeights = socialNodes.map(item => item.weight);
   const gateShares = GATES.map(g => g.share), gateTotal = gateShares.reduce((a, b) => a + b, 0);
   const lectureVolume = new Float32Array(classNodes.length);
   for (const [b, , start, end, people] of flows?.meetings || []) if (end - start >= 50) lectureVolume[b] += people;
@@ -239,6 +255,7 @@ export function createCrowd({ world, block, life, flows }) {
   const routes = new Map(), queue = [], walkers = [];
   const pending = new Map();  // route key -> [walker]
   let acc = new Float32Array(classNodes.length * 2), accBetween = 0, accAmbIn = 0, accAmbOut = 0;
+  let accSocialOut = 0, accSocialHome = 0, noiseBucket = -1, activityNoise = 1;
   const stats = { inbound: 0, outbound: 0, between: 0, ambient: 0, next: null, phase: '', walkers: 0, nearIn: 0, nearOut: 0 };
 
   function routeFor(a, b) {
@@ -246,7 +263,7 @@ export function createCrowd({ world, block, life, flows }) {
     return { key, route: routes.get(key), reverse: a > b };
   }
   function spawn(a, b, born, inward) {
-    if (a < 0 || b < 0 || a === b || nodes[a].cell === nodes[b].cell || walkers.length + queue.length > MAX_WALKERS) return;
+    if (a < 0 || b < 0 || nodes[a].cell < 0 || nodes[b].cell < 0 || a === b || nodes[a].cell === nodes[b].cell || walkers.length + queue.length > MAX_WALKERS) return;
     const walker = { a, b, born, inward, speed: 1.15 + rand() * 0.45, off: (rand() - 0.5) * 1.6, color: 1 + Math.floor(rand() * 7), seg: 1, d: 0 };
     const { key, route, reverse } = routeFor(a, b);
     walker.reverse = reverse;
@@ -278,15 +295,16 @@ export function createCrowd({ world, block, life, flows }) {
   function demand(minute, weekday, phase, settings, calendarScale = 1) {
     const { dep, arr, totals } = table(weekday, phase === 'finals' ? 'finals' : 'classes');
     const m = clamp(Math.floor(minute), 0, 1439), hour = minute / 60;
-    const classScale = (phase === 'finals' ? 1 : calendarScale) * settings.classWeather;
+    const weekend = weekday === 0 || weekday === 6;
+    const classScale = (phase === 'finals' ? 1 : calendarScale) * settings.classWeather * (weekend ? 0.08 : 1);
     const D = totals[m] * classScale, A = totals[1440 + m] * classScale;
     const friday = weekday === 5 && hour >= 12;
     const stay = (hour >= 15 ? 0.4 : 0.55) * (friday ? 0.55 : 1);
     const B = Math.min(D, A) * stay;
     const low = Math.floor(hour) % 24, frac = hour - Math.floor(hour);
     const shape = (AMBIENT[low] * (1 - frac) + AMBIENT[(low + 1) % 24] * frac) / 610;
-    const weekend = weekday === 0 || weekday === 6;
-    const ambient = AMBIENT_PEAK_PER_MIN * shape * (weekend ? 0.42 : 1) * settings.ambientScale * settings.weather;
+    const nightScale = hour >= 22 || hour < 6 ? 0.22 : hour >= 18 ? 0.55 : 1;
+    const ambient = AMBIENT_PEAK_PER_MIN * shape * (weekend ? 0.1 : nightScale) * settings.ambientScale * settings.weather;
     let inShare = weekend ? 0.5 : hour < 10 ? 0.82 : hour < 12 ? 0.62 : hour < 14 ? 0.5 : hour < 17 ? 0.36 : 0.26;
     if (friday) inShare *= 0.6;
     return { dep, arr, m, classScale, D, A, B, ambIn: ambient * inShare, ambOut: ambient * (1 - inShare), totals };
@@ -294,7 +312,10 @@ export function createCrowd({ world, block, life, flows }) {
 
   function step(features, dtMin, settings, born) {
     const { minute, weekday, phase } = features;
-    const s = demand(minute, weekday, phase, settings, features.classScale), nb = classNodes.length, per = settings.scale * dtMin / PEOPLE_PER_WALKER;
+    const bucket = weekday * 288 + Math.floor(minute / 5);
+    if (bucket !== noiseBucket) { noiseBucket = bucket; activityNoise = 0.78 + rand() * 0.44; }
+    const s = demand(minute, weekday, phase, settings, features.classScale), nb = classNodes.length;
+    const per = settings.scale * activityNoise * dtMin / PEOPLE_PER_WALKER;
     const fOut = s.D > 0 ? 1 - s.B / s.D : 1, fIn = s.A > 0 ? 1 - s.B / s.A : 1;
     const depW = new Float32Array(nb), arrW = new Float32Array(nb);
     const at = () => born - rand() * dtMin * 60;
@@ -315,6 +336,23 @@ export function createCrowd({ world, block, life, flows }) {
     accAmbIn += s.ambIn * per; accAmbOut += s.ambOut * per;
     while (accAmbIn >= 1) { accAmbIn--; spawn(gateNodes[pick(gateShares, gateTotal)], hubNodes[pick(hubWeights, hubTotal)].node, at(), true); }
     while (accAmbOut >= 1) { accAmbOut--; spawn(hubNodes[pick(hubWeights, hubTotal)].node, gateNodes[pick(gateShares, gateTotal)], at(), false); }
+    if (socialNodes.length && socialOriginTotal > 0) {
+      const social = collegeSocialFlows(minute, weekday, phase);
+      accSocialOut += social.outbound * per;
+      accSocialHome += social.returning * per;
+      while (accSocialOut >= 1) {
+        accSocialOut--;
+        const origin = socialOrigins[pick(socialOriginWeights, socialOriginTotal)].node;
+        const destination = socialNodes[pick(socialDestinationWeights, socialDestinationTotal)].node;
+        spawn(origin, destination, at(), false);
+      }
+      while (accSocialHome >= 1) {
+        accSocialHome--;
+        const origin = socialNodes[pick(socialDestinationWeights, socialDestinationTotal)].node;
+        const destination = socialOrigins[pick(socialOriginWeights, socialOriginTotal)].node;
+        spawn(origin, destination, at(), true);
+      }
+    }
     return s;
   }
 
@@ -344,7 +382,7 @@ export function createCrowd({ world, block, life, flows }) {
       const jumped = lastClock === null || Math.abs(clock - lastClock) > 120 || settings.changed;
       if (jumped) {
         walkers.length = 0; queue.length = 0; pending.clear();
-        acc.fill(0); accBetween = accAmbIn = accAmbOut = 0;
+        acc.fill(0); accBetween = accAmbIn = accAmbOut = accSocialOut = accSocialHome = 0;
         // Warm start: replay the last 12 minutes so the scene is mid-flow, not empty.
         for (let k = 24; k > 0; k--) {
           const back = k * 0.5;
@@ -362,10 +400,11 @@ export function createCrowd({ world, block, life, flows }) {
         if (w.d >= w.route.length) { walkers[i] = walkers[walkers.length - 1]; walkers.pop(); }
       }
       const s = demand(features.minute, features.weekday, features.phase, settings, features.classScale);
-      const per = settings.scale;
+      const per = settings.scale * activityNoise;
       const between = s.B * per, fromClassOut = (s.D - s.B) * per, toClassIn = (s.A - s.B) * per;
-      stats.inbound = Math.round(toClassIn + s.ambIn * per);
-      stats.outbound = Math.round(fromClassOut + s.ambOut * per);
+      const social = collegeSocialFlows(features.minute, features.weekday, features.phase);
+      stats.inbound = Math.round(toClassIn + s.ambIn * per + social.returning * per);
+      stats.outbound = Math.round(fromClassOut + s.ambOut * per + social.outbound * per);
       stats.between = Math.round(between);
       stats.next = nextPulse(features, settings);
       stats.walkers = walkers.length;

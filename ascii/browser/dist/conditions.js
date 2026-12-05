@@ -1,5 +1,6 @@
 // Simulated clock, weather and calendar state behind the "Weather & crowds" panel.
 import { campusTimeFeatures, estimateTraffic, loadCampusWeather, weatherAt, weatherDemand } from './traffic.js';
+import { campusEventState } from './campus-events.js';
 import { liveSky, PRESETS, solarElevation, daylight, demandWeather } from './sky.js';
 import { berkeleyDay, academicDay } from './campus-calendar.js';
 
@@ -9,6 +10,7 @@ const compass = deg => COMPASS[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16
 const wallFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 const labelFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 const clockFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Berkeley wall-clock day (YYYY-MM-DD) + minutes after midnight → epoch ms (DST aware).
 export function zonedTime(day, minutes) {
@@ -29,6 +31,7 @@ export function createConditions(onPanel = () => {}) {
   const $ = id => document.getElementById(id);
   const state = { mode: 'live', rain: 0, fog: 0, wind: 8, dir: 270, clock: 'live', day: berkeleyDay(), minute: 720, setAt: 0, classWeek: false };
   const settings = { scale: 1, classWeather: 1, weather: 1, ambientScale: 1, changed: true };
+  let lastStats = null;
   let forecast = null, live = null, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
 
@@ -51,6 +54,7 @@ export function createConditions(onPanel = () => {}) {
   }
 
   function show(stats) {
+    if (stats) lastStats = stats;
     const ms = now(), sliders = state.mode === 'live' ? { rain: sky.rain, fog: sky.fog, wind: sky.wind, dir: sky.windDir } : state.mode === 'custom' ? state : { ...sky, dir: state.dir };
     for (const [id, value, text] of [['c-rain', sliders.rain * 100, `${Math.round(sliders.rain * 100)}%`], ['c-fog', sliders.fog * 100, `${Math.round(sliders.fog * 100)}%`], ['c-wind', sliders.wind, `${Math.round(sliders.wind)} km/h`], ['c-dir', sliders.dir ?? sliders.windDir, compass(sliders.dir ?? sliders.windDir)]]) {
       const input = $(id);
@@ -58,18 +62,21 @@ export function createConditions(onPanel = () => {}) {
       input.nextElementSibling.textContent = text;
     }
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
-    document.querySelectorAll('[data-clock]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clock === state.clock)));
+    $('conditions-default').setAttribute('aria-pressed', String(state.mode === 'live' && state.clock === 'live' && !state.classWeek));
     const when = live?.time ? (live.time * 1000 > Date.now() + 3600e3 ? 'forecast' : live.time * 1000 < Date.now() - 3600e3 ? 'recorded' : 'now') : '';
     const reading = live ? `${liveSky(live).label}, ${Math.round(live.temperature)}°C, wind ${Math.round(live.wind)} km/h from ${compass(live.windDirection ?? 0)}, visibility ${Math.round((live.visibility ?? 0) / 1000)} km` : 'Live weather unavailable';
     $('weather-reading').textContent = state.mode === 'live' ? `Berkeley ${when ? '(' + when + ')' : ''}: ${reading}` : `${sky.label} override · actual Berkeley: ${reading}`;
     const minute = features.minute + (ms - features.at) / 60000;
     $('calendar-reading').textContent = `${labelFormat.format(ms)} · ${clockFormat.format(ms)} · ${calendar.label} · ${light > 0.7 ? 'daylight' : light > 0.15 ? 'twilight' : 'night'}`;
     const time = $('c-time');
-    if (document.activeElement !== time) time.value = Math.floor(minute / 10) * 10;
-    time.nextElementSibling.textContent = minuteLabel(minute);
+    if (document.activeElement !== time) {
+      const rounded = Math.floor(minute / 10) * 10;
+      time.value = `${String(Math.floor(rounded / 60)).padStart(2, '0')}:${String(rounded % 60).padStart(2, '0')}`;
+    }
     $('c-day').value = berkeleyDay(new Date(ms));
     $('c-scale').nextElementSibling.textContent = Math.round(settings.scale * 100) + '%';
     $('c-classweek').checked = state.classWeek;
+    $('crowd-rhythm-reading').textContent = campusEventState(features.weekday, minute, calendar.phase).note;
     if (stats) {
       $('flow-in').textContent = stats.inbound.toLocaleString();
       $('flow-out').textContent = stats.outbound.toLocaleString();
@@ -83,29 +90,44 @@ export function createConditions(onPanel = () => {}) {
   function populateDays() {
     const select = $('c-day'), today = berkeleyDay(), base = zonedTime(today, 720), weekday = campusTimeFeatures(new Date(base)).weekday;
     select.replaceChildren();
-    for (let k = -weekday; k < 7 - weekday; k++) {
-      const ms = base + k * 86400e3, day = berkeleyDay(new Date(ms));
+    let days = [...new Set((forecast?.times || []).map(time => berkeleyDay(new Date(time * 1000))))].sort();
+    if (!days.length) days = Array.from({ length: 15 }, (_, i) => berkeleyDay(new Date(base + (i - 7) * 86400e3)));
+    for (const day of days) {
+      const ms = zonedTime(day, 720);
       select.add(new Option(labelFormat.format(ms) + (day === today ? ' (today)' : ''), day));
     }
+    const wanted = state.clock === 'live' ? today : state.day;
+    select.value = days.includes(wanted) ? wanted : today;
   }
 
   function setClock(day, minute) {
-    state.clock = 'pick'; state.day = day; state.minute = minute; state.setAt = performance.now(); settings.changed = true; resolve();
+    state.clock = 'pick'; state.day = day; state.minute = clamp(minute, 0, 1439); state.setAt = performance.now(); settings.changed = true; resolve();
   }
   function bind() {
     populateDays();
     const toggle = $('conditions-toggle'), panel = $('conditions');
     toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); onPanel(!panel.hidden); };
+    $('conditions-close').onclick = () => { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); onPanel(false); };
+    $('conditions-default').onclick = () => {
+      state.mode = 'live'; state.clock = 'live'; state.day = berkeleyDay();
+      state.minute = campusTimeFeatures(new Date()).hour * 60; state.setAt = 0; state.classWeek = false;
+      $('c-day').value = state.day;
+      const rounded = Math.floor(state.minute / 10) * 10;
+      $('c-time').value = `${String(Math.floor(rounded / 60)).padStart(2, '0')}:${String(rounded % 60).padStart(2, '0')}`;
+      settings.changed = true; resolve(); show();
+    };
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; resolve(); show(); });
     const custom = () => { if (state.mode !== 'custom') Object.assign(state, { rain: sky.rain, fog: sky.fog, wind: sky.wind }); state.mode = 'custom'; };
     $('c-rain').oninput = e => { custom(); state.rain = e.target.value / 100; resolve(); show(); };
     $('c-fog').oninput = e => { custom(); state.fog = e.target.value / 100; resolve(); show(); };
     $('c-wind').oninput = e => { custom(); state.wind = +e.target.value; resolve(); show(); };
     $('c-dir').oninput = e => { if (state.mode === 'live') custom(); state.dir = +e.target.value; resolve(); show(); };
-    document.querySelector('[data-clock=live]').onclick = () => { state.clock = 'live'; settings.changed = true; resolve(); show(); };
-    document.querySelector('[data-clock=pick]').onclick = () => { const f = features; setClock(berkeleyDay(new Date(now())), Math.floor((f.minute + (now() - f.at) / 60000) / 10) * 10); show(); };
-    $('c-day').onchange = e => { const f = features; setClock(e.target.value, Math.floor(f.minute + (now() - f.at) / 60000)); show(); };
-    $('c-time').oninput = e => { setClock(berkeleyDay(new Date(now())), +e.target.value); show(); };
+    $('c-day').onchange = e => { const current = features.minute + (now() - features.at) / 60000; setClock(e.target.value, current); show(); };
+    $('c-time').oninput = e => {
+      if (!e.target.value) return;
+      const [hour, minute] = e.target.value.split(':').map(Number);
+      setClock($('c-day').value, hour * 60 + minute); show();
+    };
     $('c-classweek').onchange = e => { state.classWeek = e.target.checked; settings.changed = true; resolve(); show(); };
     $('c-scale').oninput = e => { settings.scale = e.target.value / 100; show(); };
   }
@@ -113,6 +135,7 @@ export function createConditions(onPanel = () => {}) {
   async function refresh() {
     try { forecast = await loadCampusWeather(); }
     catch (error) { console.info('Weather forecast unavailable; using clear skies.', error); }
+    if (document.getElementById('c-day')) populateDays();
     resolve();
   }
 
