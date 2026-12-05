@@ -1,7 +1,6 @@
 // Simulated clock, weather and calendar state behind the "Weather & crowds" panel.
 import { campusTimeFeatures, estimateTraffic, loadCampusWeather, weatherAt, weatherDemand } from './traffic.js';
 import { campusEventState } from './campus-events.js';
-import { createCrowdDataBridge } from './crowd-data.js';
 import { liveSky, PRESETS, solarElevation, daylight, demandWeather } from './sky.js';
 import { berkeleyDay, academicDay } from './campus-calendar.js';
 
@@ -29,13 +28,9 @@ export const minuteLabel = minute => {
 
 export function createConditions(onPanel = () => {}) {
   const $ = id => document.getElementById(id);
-  const state = { mode: 'live', rain: 0, fog: 0, wind: 8, dir: 270, clock: 'live', day: berkeleyDay(), minute: 720, setAt: 0, classWeek: false, eventMode: 'auto' };
-  const settings = { scale: 1, classWeather: 1, weather: 1, ambientScale: 1, eventScale: 1, crowdDataScale: 1, changed: true };
+  const state = { mode: 'live', rain: 0, fog: 0, wind: 8, dir: 270, clock: 'live', day: berkeleyDay(), minute: 720, setAt: 0, classWeek: false };
+  const settings = { scale: 1, classWeather: 1, weather: 1, ambientScale: 1, changed: true };
   let lastStats = null;
-  const crowdData = createCrowdDataBridge(() => {
-    settings.changed = true;
-    if (features) { resolve(); show(lastStats); }
-  });
   let forecast = null, live = null, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
 
@@ -50,9 +45,6 @@ export function createConditions(onPanel = () => {}) {
     light = daylight(solarElevation(ms));
     const demand = state.mode === 'live' ? live : demandWeather(sky, live?.temperature);
     traffic = estimateTraffic({ ...time, weather: demand, ambient: calendar.ambient });
-    settings.eventScale = campusEventState(state.eventMode).crowdScale;
-    settings.crowdDataScale = crowdData.multiplier;
-    settings.zoneScales = crowdData.zoneScales;
     settings.weather = weatherDemand(demand).multiplier;
     settings.classWeather = sky.rain > 0.5 ? 0.94 : 1;
     settings.ambientScale = calendar.ambient;
@@ -81,10 +73,7 @@ export function createConditions(onPanel = () => {}) {
     $('c-day').value = berkeleyDay(new Date(ms));
     $('c-scale').nextElementSibling.textContent = Math.round(settings.scale * 100) + '%';
     $('c-classweek').checked = state.classWeek;
-    const event = campusEventState(state.eventMode);
-    $('event-reading').textContent = event.note;
-    $('crowd-data-reading').textContent = crowdData.status;
-    $('c-event').value = state.eventMode;
+    $('crowd-rhythm-reading').textContent = campusEventState(features.weekday, minute, calendar.phase).note;
     if (stats) {
       $('flow-in').textContent = stats.inbound.toLocaleString();
       $('flow-out').textContent = stats.outbound.toLocaleString();
@@ -123,7 +112,6 @@ export function createConditions(onPanel = () => {}) {
     $('c-time').oninput = e => { setClock(berkeleyDay(new Date(now())), +e.target.value); show(); };
     $('c-classweek').onchange = e => { state.classWeek = e.target.checked; settings.changed = true; resolve(); show(); };
     $('c-scale').oninput = e => { settings.scale = e.target.value / 100; show(); };
-    $('c-event').onchange = e => { state.eventMode = e.target.value; settings.changed = true; resolve(); show(lastStats); };
   }
 
   async function refresh() {
@@ -136,7 +124,6 @@ export function createConditions(onPanel = () => {}) {
   return {
     bind, refresh, show, settings,
     get traffic() { return traffic; },
-    get crowdData() { return crowdData; },
     get sky() { return sky; },
     get calendar() { return calendar; },
     // Called every frame; re-resolves weather/calendar at most once a second.

@@ -1,26 +1,26 @@
-// Event previews are deliberately separate from live event feeds. A future
-// Berkeley calendar adapter can resolve official game dates and localized
-// route targets into this same shape.
-export const EVENT_PREVIEWS = {
-  telegraph: {
-    title: 'Telegraph / Frat Row evening',
-    zone: 'Sather Gate · Telegraph Avenue',
-    anchor: { lat: 37.86902, lon: -122.25898 },
-    crowdScale: 1.45,
-    source: 'preview'
-  },
-  stadium: {
-    title: 'Memorial Stadium game day',
-    zone: 'California Memorial Stadium · Gayley Road',
-    anchor: { lat: 37.8707, lon: -122.2506 },
-    crowdScale: 1.8,
-    source: 'preview'
-  }
-};
+// Recurring college-night patterns, not a live event feed.
+const clamp01 = value => Math.max(0, Math.min(1, value));
+const triangle = (hour, start, peak, end) => hour < start || hour > end
+  ? 0
+  : hour <= peak ? (hour - start) / (peak - start) : (end - hour) / (end - peak);
 
-export function campusEventState(mode = 'auto') {
-  const event = EVENT_PREVIEWS[mode];
-  return event
-    ? { ...event, active: true, note: `${event.title} preview · modeled campus-wide crowd boost; connect an event calendar for live timing.` }
-    : { title: 'Class schedule', zone: 'Campus routes', anchor: null, crowdScale: 1, source: 'schedule', active: false, note: 'Class-change rushes use the loaded Berkeley class schedule.' };
+export function collegeSocialFlows(minute, weekday, phase = 'classes') {
+  const hour = minute / 60;
+  const previousNight = (weekday === 3 || weekday === 5) && hour < 1;
+  const socialNight = weekday === 2 || weekday === 4 || previousNight;
+  if (!socialNight) return { outbound: 0, returning: 0 };
+
+  const socialHour = previousNight ? hour + 24 : hour;
+  const season = phase === 'classes' ? 1 : phase === 'rrr' ? 0.72 : phase === 'finals' ? 0.58 : 0.42;
+  return {
+    outbound: 14 * season * clamp01(triangle(socialHour, 17.5, 19.5, 21.7)),
+    returning: 12 * season * clamp01(triangle(socialHour, 20.8, 23, 25))
+  };
+}
+
+export function campusEventState(weekday, minute, phase = 'classes') {
+  const flows = collegeSocialFlows(minute, weekday, phase);
+  if (flows.outbound > 0.5) return { note: 'Tuesday/Thursday evening · students are heading toward Frat Row and the Telegraph/Durant bar area.' };
+  if (flows.returning > 0.5) return { note: 'Tuesday/Thursday late evening · students are heading home from Frat Row and Telegraph/Durant.' };
+  return { note: 'Weekday campus crowds follow class-day routines; late nights and weekends are quieter.' };
 }
