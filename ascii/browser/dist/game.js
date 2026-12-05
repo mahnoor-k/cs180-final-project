@@ -269,7 +269,7 @@ function render(now){
   return ((c[n+off]|c[n+off+1]<<8)<<16>>16)/16<=p.depth+height*S+1.2;
  };
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1)*cond.settings.eventScale*cond.settings.visionScale,walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1)*cond.settings.eventScale*cond.settings.crowdDataScale,walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
  facultyWalker?.draw(ctx,{time:now/1000,x,y,zoom:scale,floor,project:scenePoint,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();

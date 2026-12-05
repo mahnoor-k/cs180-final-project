@@ -1,4 +1,4 @@
-import { CAMPUS_CROWD_ZONES } from './crowd-vision.js';
+import { CAMPUS_CROWD_ZONES } from './crowd-data.js';
 
 // Directional campus crowds: walkers make one-way trips between campus gates and
 // buildings. Trip volumes come from the public class schedule (class-flows.json),
@@ -40,10 +40,10 @@ export function toWorld(lat, lon) {
   return [(lon - LON) * MX, (lat - LAT) * MY];
 }
 
-const VISION_ZONES = CAMPUS_CROWD_ZONES.map(zone => ({ ...zone, point: toWorld(zone.lat, zone.lon) }));
+const DATA_ZONES = CAMPUS_CROWD_ZONES.map(zone => ({ ...zone, point: toWorld(zone.lat, zone.lon) }));
 function zoneForPoint(x, y) {
   let nearest = null, distance = Infinity;
-  for (const zone of VISION_ZONES) {
+  for (const zone of DATA_ZONES) {
     const d = Math.hypot(x - zone.point[0], y - zone.point[1]);
     if (d < distance) { nearest = zone; distance = d; }
   }
@@ -306,7 +306,7 @@ export function createCrowd({ world, block, life, flows }) {
 
   function step(features, dtMin, settings, born) {
     const { minute, weekday, phase } = features;
-    const densityScale = settings.scale * (settings.eventScale ?? 1) * (settings.visionScale ?? 1);
+    const densityScale = settings.scale * (settings.eventScale ?? 1) * (settings.crowdDataScale ?? 1);
     const s = demand(minute, weekday, phase, settings, features.classScale), nb = classNodes.length, per = densityScale * dtMin / PEOPLE_PER_WALKER;
     const fOut = s.D > 0 ? 1 - s.B / s.D : 1, fIn = s.A > 0 ? 1 - s.B / s.A : 1;
     const depW = new Float32Array(nb), arrW = new Float32Array(nb);
@@ -382,7 +382,7 @@ export function createCrowd({ world, block, life, flows }) {
         if (w.d >= w.route.length) { walkers[i] = walkers[walkers.length - 1]; walkers.pop(); }
       }
       const s = demand(features.minute, features.weekday, features.phase, settings, features.classScale);
-      const per = settings.scale * (settings.eventScale ?? 1) * (settings.visionScale ?? 1);
+      const per = settings.scale * (settings.eventScale ?? 1) * (settings.crowdDataScale ?? 1);
       const between = s.B * per, fromClassOut = (s.D - s.B) * per, toClassIn = (s.A - s.B) * per;
       stats.inbound = Math.round(toClassIn + s.ambIn * per);
       stats.outbound = Math.round(fromClassOut + s.ambOut * per);

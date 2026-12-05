@@ -3,8 +3,7 @@ const STALE_MS = 30_000;
 const BASELINE_PEOPLE_PER_100M2 = 8;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-// Feed zones are calibrated in the camera adapter with ground-plane masks.
-// Their anchors associate modeled paths/buildings with camera-count regions.
+// Zones map historical or privacy-safe, pre-aggregated observations to game paths.
 export const CAMPUS_CROWD_ZONES = [
   { id: 'sproul', name: 'Sproul Plaza', lat: 37.86975, lon: -122.2594, radiusM: 85, baselinePeoplePer100m2: 8 },
   { id: 'telegraph', name: 'Telegraph / Sather Gate', lat: 37.8683, lon: -122.2588, radiusM: 90, baselinePeoplePer100m2: 8 },
@@ -13,9 +12,8 @@ export const CAMPUS_CROWD_ZONES = [
 ];
 const ZONE_BY_ID = new Map(CAMPUS_CROWD_ZONES.map(zone => [zone.id, zone]));
 
-// Adapter contract for an optional local CNN / imagery provider. Providers
-// publish counts and confidence; this module handles freshness and scaling.
-// No image is accepted here or sent anywhere by the game.
+// Provider contract for historical profiles or privacy-safe GPS zone aggregates.
+// Individual device locations are never accepted or stored by this module.
 export function normalizeCrowdEstimate(value, now = Date.now()) {
   if (!value || typeof value !== 'object') return null;
   const capturedAt = Number(value.capturedAt ?? now);
@@ -41,7 +39,7 @@ export function normalizeCrowdEstimate(value, now = Date.now()) {
     peoplePer100m2: hasAggregate ? people / areaM2 * 100 : null,
     confidence: hasAggregate ? confidence : null,
     capturedAt,
-    source: String(value.source || 'vision adapter').slice(0, 80),
+    source: String(value.source || 'crowd data provider').slice(0, 80),
     zones
   };
 }
@@ -50,7 +48,7 @@ export function publishCrowdEstimate(estimate) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: estimate }));
 }
 
-export function createCrowdVisionBridge(onChange = () => {}) {
+export function createCrowdDataBridge(onChange = () => {}) {
   let estimate = null;
   const receive = event => {
     estimate = normalizeCrowdEstimate(event.detail);
@@ -77,8 +75,8 @@ export function createCrowdVisionBridge(onChange = () => {}) {
     get status() {
       const current = this.estimate;
       return current
-        ? `Vision active: ${current.zones.length} zone(s)${current.peoplePer100m2 === null ? '' : ` · ${current.peoplePer100m2.toFixed(1)} people / 100 m²`} · ${current.source}`
-        : 'Vision hook ready · no imagery/CNN provider connected; schedule model is active.';
+        ? `Aggregate active: ${current.zones.length} zone(s)${current.peoplePer100m2 === null ? '' : ` · ${current.peoplePer100m2.toFixed(1)} people / 100 m²`} · ${current.source}`
+        : 'Historical schedule model active · no aggregate GPS feed connected.';
     },
     dispose() { window.removeEventListener(EVENT, receive); }
   };
