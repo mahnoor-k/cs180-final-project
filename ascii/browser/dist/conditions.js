@@ -102,7 +102,7 @@ export function createConditions(onPanel = () => {}) {
     } else if (cvReading) {
       const status = prediction?.status || 'unavailable';
       cvReading.textContent = status === 'model_missing' ? 'Satellite crop available; CNN model is not installed.' : status === 'inference_error' ? 'The satellite model could not run.' : 'No recent satellite estimate is available.';
-      cvMeta.textContent = satellite?.captured_at ? `Last crop ${new Date(satellite.captured_at).toLocaleString()}` : 'Start the local server with the CV requirements installed.';
+      cvMeta.textContent = satellite?.captured_at ? `Last crop ${new Date(satellite.captured_at).toLocaleString()}` : 'The local launcher starts the satellite refresh with the game.';
       cvState.textContent = status === 'model_missing' ? 'model missing' : 'waiting';
     }
     const minute = features.minute + (ms - features.at) / 60000;

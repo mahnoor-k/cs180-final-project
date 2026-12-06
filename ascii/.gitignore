@@ -15,4 +15,5 @@ browser/dist/data/font.bin
 browser/dist/data/world.json
 weather_cv/data/
 browser/dist/data/weather-cv/latest.*
+/.weather-cv-venv/
 .class-cache/
