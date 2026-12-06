@@ -13,7 +13,9 @@ from goes import (
     crop_abi_channel,
     false_color_preview,
     geostationary_fixed_grid,
+    latest_paired_keys,
     parse_scan_time,
+    recent_paired_keys,
 )
 
 
@@ -29,6 +31,14 @@ class FakeS3:
         start, end = map(int, kwargs["Range"][6:].split("-"))
         self.ranges.append((start, end))
         return {"Body": io.BytesIO(self.data[start : end + 1])}
+
+
+class FakeListingS3:
+    def __init__(self, keys):
+        self.keys = keys
+
+    def list_objects_v2(self, **kwargs):
+        return {"Contents": [{"Key": key} for key in self.keys if key.startswith(kwargs["Prefix"])]}
 
 
 class GoesVisionTests(unittest.TestCase):
@@ -49,6 +59,20 @@ class GoesVisionTests(unittest.TestCase):
     def test_scan_timestamp_includes_tenth_second(self):
         parsed = parse_scan_time("OR_ABI-L1b-RadC-M6C02_G18_s20263400641191_e20263400643564_c20263400643582.nc")
         self.assertEqual(parsed, datetime(2026, 12, 6, 6, 41, 19, 100000, tzinfo=timezone.utc))
+
+    def test_recent_paired_scans_returns_two_scans_newest_first(self):
+        prefix = "ABI-L1b-RadC/2026/340/06/"
+        keys = []
+        for stamp in ("20263400641191", "20263400646191"):
+            for channel in ("02", "13"):
+                keys.append(f"{prefix}OR_ABI-L1b-RadC-M6C{channel}_G18_s{stamp}_e20263400648564_c20263400648582.nc")
+        client = FakeListingS3(keys)
+        now = datetime(2026, 12, 6, 6, 50, tzinfo=timezone.utc)
+        recent = recent_paired_keys(client, now, count=2)
+        self.assertIn("C02", recent[0][0])
+        self.assertIn("C13", recent[0][1])
+        self.assertEqual(parse_scan_time(recent[0][1]), datetime(2026, 12, 6, 6, 46, 19, 100000, tzinfo=timezone.utc))
+        self.assertEqual(latest_paired_keys(client, now), recent[0])
 
     def test_s3_reader_uses_and_caches_byte_ranges(self):
         client = FakeS3(bytes(range(64)))

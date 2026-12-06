@@ -180,8 +180,15 @@ class S3RangeFile:
         return bytes(output)
 
 
-def latest_paired_keys(client: Any, now: datetime | None = None, lookback_hours: int = 6) -> tuple[str, str]:
-    """Find the latest scan with both visible red (C02) and thermal IR (C13)."""
+def recent_paired_keys(
+    client: Any,
+    now: datetime | None = None,
+    count: int = 2,
+    lookback_hours: int = 6,
+) -> list[tuple[str, str]]:
+    """Find recent common C02/C13 scans, newest first, for display and motion."""
+    if count < 1:
+        raise ValueError("count must be positive")
     now = now or datetime.now(timezone.utc)
     bucket = "noaa-goes18"
     channel_keys: dict[int, dict[str, datetime]] = {2: {}, 13: {}}
@@ -198,13 +205,22 @@ def latest_paired_keys(client: Any, now: datetime | None = None, lookback_hours:
             scan_time = parse_scan_time(key)
             if scan_time <= now:
                 channel_keys[channel][key] = scan_time
-        common = set(channel_keys[2].values()) & set(channel_keys[13].values())
-        if common:
-            chosen = max(common)
-            key2 = next(key for key, stamp in channel_keys[2].items() if stamp == chosen)
-            key13 = next(key for key, stamp in channel_keys[13].items() if stamp == chosen)
-            return key2, key13
+        visible_by_time = {stamp: key for key, stamp in channel_keys[2].items()}
+        infrared_by_time = {stamp: key for key, stamp in channel_keys[13].items()}
+        common = sorted(visible_by_time.keys() & infrared_by_time.keys(), reverse=True)
+        if len(common) >= count:
+            return [(visible_by_time[stamp], infrared_by_time[stamp]) for stamp in common[:count]]
+    visible_by_time = {stamp: key for key, stamp in channel_keys[2].items()}
+    infrared_by_time = {stamp: key for key, stamp in channel_keys[13].items()}
+    common = sorted(visible_by_time.keys() & infrared_by_time.keys(), reverse=True)
+    if common:
+        return [(visible_by_time[stamp], infrared_by_time[stamp]) for stamp in common[:count]]
     raise RuntimeError(f"No paired GOES C02/C13 scans found in the last {lookback_hours} hours")
+
+
+def latest_paired_keys(client: Any, now: datetime | None = None, lookback_hours: int = 6) -> tuple[str, str]:
+    """Find the latest scan with both visible red (C02) and thermal IR (C13)."""
+    return recent_paired_keys(client, now=now, count=1, lookback_hours=lookback_hours)[0]
 
 
 def read_s3_patch(

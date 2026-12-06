@@ -21,11 +21,12 @@ if __package__:
         PATCH_WIDTH_KM,
         combine_channels,
         false_color_preview,
-        latest_paired_keys,
+        recent_paired_keys,
         parse_scan_time,
         read_s3_patch,
     )
     from .inference import predict_crop
+    from .motion import estimate_cloud_motion
 else:
     from goes import (
         BERKELEY_LAT,
@@ -33,11 +34,12 @@ else:
         PATCH_WIDTH_KM,
         combine_channels,
         false_color_preview,
-        latest_paired_keys,
+        recent_paired_keys,
         parse_scan_time,
         read_s3_patch,
     )
     from inference import predict_crop
+    from motion import estimate_cloud_motion
 
 
 BUCKET = "noaa-goes18"
@@ -54,9 +56,35 @@ def create_s3_client():
 def acquire_latest(output_dir: Path, client=None, now: datetime | None = None) -> dict:
     client = client or create_s3_client()
     now = now or datetime.now(timezone.utc)
-    key_visible, key_ir = latest_paired_keys(client, now)
+    paired_scans = recent_paired_keys(client, now, count=6)
+    key_visible, key_ir = paired_scans[0]
     visible, visible_info, visible_transfer = read_s3_patch(client, BUCKET, key_visible)
     infrared, infrared_info, infrared_transfer = read_s3_patch(client, BUCKET, key_ir)
+    motion = {"status": "unavailable", "reason": "a previous paired scan was not found"}
+    motion_transfer = {"current": None, "previous": None}
+    if len(paired_scans) > 1:
+        _, previous_key_ir = paired_scans[-1]
+        try:
+            previous_ir, _, motion_transfer["previous"] = read_s3_patch(
+                client, BUCKET, previous_key_ir, width_km=512.0
+            )
+            current_motion_ir, _, motion_transfer["current"] = read_s3_patch(
+                client, BUCKET, key_ir, width_km=512.0
+            )
+            motion = estimate_cloud_motion(
+                previous_ir,
+                current_motion_ir,
+                parse_scan_time(previous_key_ir),
+                parse_scan_time(key_ir),
+                patch_width_km=512.0,
+            )
+            motion.update({
+                "field_width_km": 512,
+                "start_scan": parse_scan_time(previous_key_ir).isoformat().replace("+00:00", "Z"),
+                "end_scan": parse_scan_time(key_ir).isoformat().replace("+00:00", "Z"),
+            })
+        except Exception as error:
+            motion = {"status": "unavailable", "reason": f"{type(error).__name__}: {error}"}
     image = combine_channels(visible, infrared)
     output_dir.mkdir(parents=True, exist_ok=True)
     preview = false_color_preview(image)
@@ -82,7 +110,8 @@ def acquire_latest(output_dir: Path, client=None, now: datetime | None = None) -
         "display": "false-color preview (visible reflectance + infrared cloud temperature)",
         "channels": {"visible": visible_info, "infrared": infrared_info},
         "prediction": prediction,
-        "transfer": {"visible": visible_transfer, "infrared": infrared_transfer},
+        "motion": motion,
+        "transfer": {"visible": visible_transfer, "infrared": infrared_transfer, "motion_field": motion_transfer},
         "objects": {"visible": key_visible, "infrared": key_ir},
     }
 
