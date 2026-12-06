@@ -315,8 +315,10 @@ async function start(){
  conditions.bind();
  updateTraffic();
  conditions.refresh().then(updateTraffic);
+ conditions.refreshSatellite();
  setInterval(updateTraffic,1000);
  setInterval(()=>conditions.refresh(),30*60_000);
+ setInterval(()=>conditions.refreshSatellite(),60_000);
  wheeler=life.places.find(place=>place.Name==='Wheeler Hall');
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();

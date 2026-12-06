@@ -4,15 +4,14 @@ Explore the UC Berkeley campus as a colored ASCII world. This folder contains th
 
 ## Play in a desktop browser
 
-From the repository root, run these commands with Python 3.12 (standard library only). On Windows, use `py -3.12` in place of `python3`.
+From the repository root, run the launcher with Python 3.12. On Windows, use `py -3.12` in place of `python3`.
 
 ```sh
 cd ascii
-python3 browser/package_assets.py
 python3 browser/serve.py
 ```
 
-The first command that runs Python converts the three bundled glyph archives into independently streamable web tiles. Run it once after cloning and again after updating the campus data. The server opens the game in your browser. Close the server or press Ctrl+C to stop it. To use a fixed address and resume the same browser save across launches, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory browser/dist` and visit **http://127.0.0.1:8000**. After packaging, any static HTTP host can serve the entire `browser/dist/` folder.
+The launcher packages missing browser assets automatically, opens the game, and starts the satellite model refresh alongside it. If the CV packages are not installed, it creates an ignored `.weather-cv-venv` in this folder and installs them on first launch. The game opens while this one-time setup runs; the satellite estimate appears after setup and the first data fetch complete. Close the launcher or press Ctrl+C to stop the server and refresh worker. Static hosting still works for the map, but only this launcher runs the live satellite refresh.
 
 Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
 
@@ -28,7 +27,9 @@ Use **Scan torso** on the campus page to map a pixelated shirt crop onto the wal
 
 ### Weather and crowds
 
-Open **Weather & crowds** in the campus view. In **Live** mode the sky follows Berkeley's actual weather from [Open-Meteo](https://open-meteo.com/). The browser fetches hourly temperature, rain, snow, weather code, cloud cover, visibility and wind for the past seven days plus the forecast. It caches the data for an hour. The scene renders rain, fog, snow, lightning, cloud tint, and wind that bends the grass. It also renders the real day and night cycle with lamp glows. **Clear**, **Fog**, **Rain** and **Storm** override the live sky. The sliders adjust rain, fog, wind speed and wind direction. **Pick a time** jumps to any time this week. Past days use the recorded weather and later days use the forecast.
+Open **Weather & crowds** in the campus view. **Live data** follows Berkeley's weather from [Open-Meteo](https://open-meteo.com/); the browser fetches hourly temperature, rain, snow, weather code, cloud cover, visibility and wind for the available recent days and forecast, then caches it for an hour. Choose a date and Berkeley-local time to preview that point in the weather data. **Clear**, **Fog**, **Rain** and **Storm** are manual sky previews. **Current conditions** returns to today's live weather and time. The scene renders rain, fog, snow, lightning, cloud tint, wind-bent grass, and day/night lighting. The detailed sliders adjust rain, fog, wind speed and direction.
+
+See the [satellite computer-vision weather plan](WEATHER_CV_PLAN.md) for a proposal to add GOES-West imagery and a lightweight CNN estimate of Berkeley cloud conditions to this panel.
 
 Lamp posts come from the street lamps mapped in [OpenStreetMap](https://www.openstreetmap.org/copyright) (`highway=street_lamp`, © OpenStreetMap contributors, ODbL). `python3 browser/fetch_street_lamps.py` refreshes `browser/dist/data/street-lamps.json`. OSM covers only parts of campus, mainly around Doe, Wheeler and the northeast corner. On paths more than 60 m from a mapped lamp, the game adds evenly spaced posts. Those posts stay at least 16 m from campus gates and 1.5 m from walls.
 
