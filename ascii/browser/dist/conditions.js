@@ -11,6 +11,10 @@ const wallFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numer
 const labelFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 const clockFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const satelliteFresh = () => {
+    const time = Date.parse(satellite?.scan_start || satellite?.captured_at || '');
+    return Number.isFinite(time) && Date.now() >= time && Date.now() - time <= 30 * 60_000;
+  };
 
 // Berkeley wall-clock day (YYYY-MM-DD) + minutes after midnight → epoch ms (DST aware).
 export function zonedTime(day, minutes) {
@@ -32,7 +36,7 @@ export function createConditions(onPanel = () => {}) {
   const state = { mode: 'live', rain: 0, fog: 0, wind: 8, dir: 270, clock: 'live', day: berkeleyDay(), minute: 720, setAt: 0, classWeek: false };
   const settings = { scale: 1, classWeather: 1, weather: 1, ambientScale: 1, changed: true };
   let lastStats = null;
-  let forecast = null, live = null, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
+  let forecast = null, live = null, satellite = null, useSatellite = false, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
 
   function resolve() {
@@ -40,7 +44,13 @@ export function createConditions(onPanel = () => {}) {
     calendar = academicDay(berkeleyDay(date));
     if (state.classWeek && calendar.phase !== 'classes') calendar = { ...calendar, phase: 'classes', classScale: 1, ambient: 1, label: calendar.label + ' (treated as a class day)' };
     live = weatherAt(forecast, ms);
-    if (state.mode === 'live') sky = liveSky(live);
+    if (state.mode === 'live') {
+      sky = liveSky(live);
+      const prediction = satellite?.prediction;
+      if (useSatellite && state.clock === 'live' && prediction?.scene_eligible && satelliteFresh() && Number.isFinite(prediction.cloud_cover)) {
+        sky = { ...sky, cloud: clamp(sky.cloud * 0.75 + prediction.cloud_cover * 0.25, 0, 1) };
+      }
+    }
     else if (state.mode === 'custom') sky = { rain: state.rain, fog: state.fog, cloud: Math.max(0.15, state.rain * 0.95, state.fog * 0.8), wind: state.wind, windDir: state.dir, storm: state.rain >= 0.85 && state.wind >= 30, label: 'Custom' };
     else sky = { ...PRESETS[state.mode], windDir: state.dir, label: state.mode[0].toUpperCase() + state.mode.slice(1) };
     light = daylight(solarElevation(ms));
@@ -66,6 +76,35 @@ export function createConditions(onPanel = () => {}) {
     const when = live?.time ? (live.time * 1000 > Date.now() + 3600e3 ? 'forecast' : live.time * 1000 < Date.now() - 3600e3 ? 'recorded' : 'now') : '';
     const reading = live ? `${liveSky(live).label}, ${Math.round(live.temperature)}°C, wind ${Math.round(live.wind)} km/h from ${compass(live.windDirection ?? 0)}, visibility ${Math.round((live.visibility ?? 0) / 1000)} km` : 'Live weather unavailable';
     $('weather-reading').textContent = state.mode === 'live' ? `Berkeley ${when ? '(' + when + ')' : ''}: ${reading}` : `${sky.label} override · actual Berkeley: ${reading}`;
+    const prediction = satellite?.prediction;
+    const currentSatellite = Boolean(prediction?.scene_eligible && satelliteFresh());
+    const cvReading = $('satellite-reading');
+    const cvMeta = $('satellite-meta');
+    const cvState = $('satellite-state');
+    const cvToggle = $('satellite-toggle');
+    if (cvToggle) {
+      cvToggle.checked = useSatellite;
+      cvToggle.disabled = !(currentSatellite && state.mode === 'live' && state.clock === 'live');
+    }
+    const preview = $('satellite-preview');
+    if (preview && satellite?.available) {
+      preview.hidden = false;
+      preview.src = `./data/weather-cv/latest.png?v=${encodeURIComponent(satellite.scan_start || satellite.captured_at || '')}`;
+    } else if (preview) preview.hidden = true;
+    if (cvReading && satellite?.available && prediction?.status === 'ready') {
+      const label = (prediction.label || 'unknown').replaceAll('_', ' ');
+      cvReading.textContent = `${label[0]?.toUpperCase()}${label.slice(1)} · ${Math.round(prediction.confidence * 100)}% confidence · ${Math.round(prediction.cloud_cover * 100)}% cloud estimate`;
+      const scan = satellite.scan_start ? new Date(satellite.scan_start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'unknown time';
+      const scanTime = Date.parse(satellite.scan_start || satellite.captured_at || '');
+      const age = Number.isFinite(scanTime) ? Math.max(0, (Date.now() - scanTime) / 60_000) : prediction.age_minutes;
+      cvMeta.textContent = `GOES-18 C13 · scanned ${scan} UTC · ${Math.round(age)} min old`;
+      cvState.textContent = currentSatellite ? 'fresh estimate' : 'low confidence or stale';
+    } else if (cvReading) {
+      const status = prediction?.status || 'unavailable';
+      cvReading.textContent = status === 'model_missing' ? 'Satellite crop available; CNN model is not installed.' : status === 'inference_error' ? 'The satellite model could not run.' : 'No recent satellite estimate is available.';
+      cvMeta.textContent = satellite?.captured_at ? `Last crop ${new Date(satellite.captured_at).toLocaleString()}` : 'Start the local server with the CV requirements installed.';
+      cvState.textContent = status === 'model_missing' ? 'model missing' : 'waiting';
+    }
     const minute = features.minute + (ms - features.at) / 60000;
     $('calendar-reading').textContent = `${labelFormat.format(ms)} · ${clockFormat.format(ms)} · ${calendar.label} · ${light > 0.7 ? 'daylight' : light > 0.15 ? 'twilight' : 'night'}`;
     const time = $('c-time');
@@ -116,6 +155,7 @@ export function createConditions(onPanel = () => {}) {
       $('c-time').value = `${String(Math.floor(rounded / 60)).padStart(2, '0')}:${String(rounded % 60).padStart(2, '0')}`;
       settings.changed = true; resolve(); show();
     };
+    $('satellite-toggle').onchange = event => { useSatellite = event.target.checked; settings.changed = true; resolve(); show(); };
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; resolve(); show(); });
     const custom = () => { if (state.mode !== 'custom') Object.assign(state, { rain: sky.rain, fog: sky.fog, wind: sky.wind }); state.mode = 'custom'; };
     $('c-rain').oninput = e => { custom(); state.rain = e.target.value / 100; resolve(); show(); };
@@ -139,9 +179,23 @@ export function createConditions(onPanel = () => {}) {
     resolve();
   }
 
+  async function refreshSatellite() {
+    try {
+      const response = await fetch(`./data/weather-cv/latest.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      satellite = await response.json();
+    } catch (error) {
+      satellite = null;
+      console.info('Satellite CV estimate unavailable; live weather remains active.', error);
+    }
+    resolve();
+    if (document.getElementById('satellite-reading')) show();
+  }
+
   resolve();
   return {
     bind, refresh, show, settings,
+    refreshSatellite,
     get traffic() { return traffic; },
     get sky() { return sky; },
     get calendar() { return calendar; },

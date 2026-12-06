@@ -4,13 +4,28 @@
 
 We use recent NOAA GOES-West satellite imagery and a lightweight CNN to estimate cloud cover and short-term weather conditions over Berkeley, then use the model confidence to shape the campus sky. The current weather feed remains the baseline, while the vision model adds a visible computer-vision component and can fall back cleanly when imagery is delayed or uncertain.
 
-## What the demo would do
+## Prototype implemented on this branch
 
-1. Fetch the newest GOES-West ABI image sequence and crop a small region around UC Berkeley.
-2. Convert a few visible and infrared bands into normalized image channels. Use infrared channels at night, when visible imagery is unavailable.
-3. Run a compact transfer-learned CNN, such as MobileNetV3-Small, on the last three frames. Predict clear, partly cloudy, overcast, rain-risk, and fog-risk probabilities, plus a cloud-cover estimate and confidence score.
-4. Show the satellite crop, capture time, model label, confidence, and a small trend arrow in the Weather panel.
-5. Blend the vision estimate into the live campus sky. Let the user keep the existing weather presets and **Current conditions** reset.
+1. The local app fetches paired GOES-18 ABI C02/C13 scans anonymously from NOAA's public S3 bucket, reads only the Berkeley crop with HTTP byte ranges, and stores a 64×64 patch plus a higher-contrast preview. The crop covers about 32 km, so it describes regional conditions.
+2. A compact CNN uses the calibrated C13 infrared crop. It predicts four coarse classes (clear, partly cloudy, overcast, rain) and a cloud-cover fraction. Fog remains a separate, low-confidence visibility/humidity signal; the satellite model does not claim to classify it.
+3. The panel shows the image, scan time, class confidence, and cloud estimate. A user-controlled checkbox can make a small cloud-only blend when the current scan is under 30 minutes old and class confidence is at least 40%. It never adds satellite rain or fog. Historical time selection and manual presets bypass the satellite blend.
+4. `serve.py` runs acquisition in an optional background thread, refreshing every five minutes. Missing dependencies, data, or a model leave the existing weather experience available. Install the optional Python requirements with `python3 -m pip install -r ascii/weather_cv/requirements.txt`.
+
+### Data and evaluation
+
+`collect_dataset.py` pairs hourly Open-Meteo weather model labels with GOES scans from the same time window. These are **weak labels**, not independent satellite ground truth or station observations. A recent smoke run collected 78 examples across four classes. Training holds out the latest two whole dates to reduce adjacent-frame leakage.
+
+On the current small sample, the held-out model reached 50% class accuracy (12 samples) against a 25% majority-class baseline. Cloud-cover MAE was 0.29 against 0.44 for the training-mean baseline. This is a working demonstration, not a validated forecast model; confidence gating and the existing measured weather remain important.
+
+To reproduce collection and training:
+
+```sh
+python3 ascii/weather_cv/collect_dataset.py
+python3 ascii/weather_cv/train.py
+python3 -m unittest discover -s ascii/weather_cv -p 'test_*.py' -v
+```
+
+Raw training data is written under the ignored `ascii/weather_cv/data/` directory. The small trained model and its evaluation metadata are packaged with the browser app.
 
 GOES-West is NOAA's operational geostationary satellite for the western U.S. Its ABI imagery can provide frequent views of the region, and NOAA distributes GOES data through open data platforms including AWS. Channel resolution varies: the best visible band is about 0.5 km per pixel and infrared bands are coarser. This is useful for regional cloud patterns, but it cannot resolve individual campus blocks. [NOAA GOES satellites](https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites) · [ABI scan modes and channel summary](https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/abi-scan-mode-information-and-channel-summary) · [NOAA GOES open data on AWS](https://registry.opendata.aws/noaa-goes/)
 
@@ -32,18 +47,14 @@ The image model should estimate visual sky conditions, not claim to measure rain
 
 ## Labels and evaluation
 
-- Align each satellite sequence with hourly weather-code, cloud-cover, precipitation, visibility, and temperature observations for the same time window.
-- Use nearby METAR/ASOS observations where available as the strongest labels for visibility, precipitation, and cloud layers. Keep the campus weather API as the live baseline, not as the only ground truth.
-- Split training and evaluation by whole dates, so adjacent satellite frames do not leak into both sets.
-- Report macro-F1 for the five classes, mean absolute error for cloud cover, and a confidence calibration score. Compare against simple baselines: previous-frame persistence and the existing live weather feed.
-- Show the model's confidence and source timestamp. If the frame is stale, missing, or low-confidence, use the current live weather and mark the CV estimate unavailable.
+- The initial collector aligns GOES C13 scans with Open-Meteo hourly weather-code, cloud-cover, precipitation, visibility, and humidity values. At present, Open-Meteo model values are the only training labels; they are not independent truth.
+- Whole UTC dates are held out from training. The report includes macro-F1, accuracy, cloud-cover MAE, and majority-class / training-mean baselines. The small current dataset does not support reliable calibration claims.
+- A next data-quality step is to add nearby METAR/ASOS observations as independently sourced labels, then grow the date range across seasons before treating outputs as forecasts.
+- The card shows model confidence and source timestamp. Stale or uncertain estimates stay out of the live scene blend.
 
-## Integration stages
+## Prototype integration
 
-1. **Data proof:** fetch and display a Berkeley-area GOES-West crop with a timestamp; document refresh delay, missing frames, and image scale.
-2. **Model proof:** train/evaluate the small classifier on date-separated samples and save a compact model artifact. Keep preprocessing identical between training and inference.
-3. **UI proof:** add an “Imagery estimate” card with crop, predicted state, confidence, and a CV on/off switch. Do not change the existing day, time, manual presets, or current-conditions reset.
-4. **Scene blend:** use high-confidence predictions to adjust cloud tint and fog amount; require agreement with measured precipitation before rendering rain. Fall back to the existing weather feed when the model is uncertain.
+The current branch includes the data proof, compact model artifact, weather-panel card, and optional cloud-only scene blend. Preprocessing is shared between training and inference. The next step is independent ground-truth collection, then a larger chronological evaluation before expanding the scene blend.
 
 ## Scope and limitations
 

@@ -1,0 +1,41 @@
+{
+  "model": "compact_goes_ir_cnn",
+  "input": {
+    "shape": [
+      64,
+      64,
+      1
+    ],
+    "channel": "GOES-18 ABI C13 brightness temperature normalized to [0,1]"
+  },
+  "classes": [
+    "clear",
+    "partly_cloudy",
+    "overcast",
+    "rain"
+  ],
+  "training_samples": 66,
+  "training_class_counts": {
+    "partly_cloudy": 12,
+    "clear": 18,
+    "overcast": 21,
+    "rain": 15
+  },
+  "dataset": "cs180-weather-cv-dataset.npz",
+  "label_note": "Weak hourly Open-Meteo model labels, not independent satellite ground truth.",
+  "split": "chronological whole-date holdout",
+  "metrics": {
+    "holdout_sample_count": 12,
+    "holdout_dates": [
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    "accuracy": 0.5,
+    "macro_f1": 0.29292929292929293,
+    "majority_class_baseline_accuracy": 0.25,
+    "cloud_cover_mae": 0.2920054495334625,
+    "cloud_cover_mean_baseline_mae": 0.4365151822566986,
+    "mean_prediction_confidence": 0.3946720063686371
+  },
+  "trained_at": "2026-12-06T07:08:00.923042+00:00"
+}
