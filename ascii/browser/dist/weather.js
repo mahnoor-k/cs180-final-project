@@ -30,7 +30,7 @@ export function breeze(g,t,tx,ty,left,top,scale,time,hidden,bare,u,v,rx,nx,wind=
    const wave=Math.sin(time*rate+gx*.042+gy*.053)*(.45+.55*strength)+lean*.8,gust=.5+.5*Math.sin(time*rate*.5-(gx*wind.su+gy*wind.sv*1.6)*.025);
    const col=i*5*scale,row=j*8*scale,material=c[p+15],surface=material&7;
    if(id&&!bare&&!hidden.has(id)){
-    const sway=wave*(1+3*gust*strength)*scale;
+    const sway=wave*(1+5*gust*strength)*scale;
     ink.drawImage(t.image,col,row,5*scale,8*scale,col+sway,row+wave*scale,5*scale,8*scale);
     continue;
    }

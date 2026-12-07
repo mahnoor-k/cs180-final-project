@@ -222,7 +222,11 @@ function jump(n){
 function move(dt){
  let sx=+keys.has("right")-keys.has("left"),sy=+keys.has("down")-keys.has("up");
  const mag=Math.hypot(sx,sy);if(mag){sx/=mag;sy/=mag;facing=Math.abs(sx)>Math.abs(sy)?(sx<0?2:3):(sy>0?1:0);}
- const [r,s]=rights[heading], speed=keys.has("shift")?10.5:4.9,k=1-Math.exp(-dt*(mag?8.7:13));
+ const [r,s]=rights[heading],wind=conditions.sky,angle=(wind.windDir??270)*Math.PI/180;
+ const wx=sx*r+sy*s,wy=sx*s-sy*r,windX=-Math.sin(angle),windY=-Math.cos(angle);
+ const alignment=mag?(wx*windX+wy*windY)/(Math.hypot(wx,wy)||1):0;
+ const windFactor=clamp(1+clamp((wind.wind||0)/32,0,1)*.22*alignment,.78,1.22);
+ const speed=(keys.has("shift")?10.5:4.9)*windFactor,k=1-Math.exp(-dt*(mag?8.7:13));
  vx+=((sx*r+sy*s)*speed-vx)*k;vy+=((sx*s-sy*r)*speed-vy)*k;
  const steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/.16)),ox=x,oy=y;
  for(let n=0;n<steps;n++){if(clear(x+vx*dt/steps,y))x+=vx*dt/steps;if(clear(x,y+vy*dt/steps))y+=vy*dt/steps;}
@@ -372,7 +376,7 @@ function render(now){
   if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
  }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,faculty:facultyWalkers.map(f=>f.figure(now/1000,x,y)).filter(Boolean),facultySprites,trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,faculty:facultyWalkers.map(f=>f.figure(now/1000,x,y)).filter(Boolean),facultySprites,trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light,wind:{speed:cond.sky.wind,dir:cond.sky.windDir}});
  revealGround(u,v,px,py,scale,depth);
  const pose=[(2+Math.round(step*2))*58,facing*116,58,116];
  // Draw the player at crowd height (71 px) so everyone shares one scale.

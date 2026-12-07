@@ -151,6 +151,45 @@ export function drawSky(g, sky, view) {
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`; g.fillRect(0, 0, w, h);
   }
+  // Wind streaks make speed and direction visible even when the sky is clear.
+  if (sky.wind > 3) {
+    const count = Math.min(72, Math.round(12 + sky.wind * 1.1));
+    const travel = time * (24 + sky.wind * 5.5), length = 12 + sky.wind * 0.95;
+    g.save();
+    g.strokeStyle = night > 0.5 ? 'rgba(207,231,255,0.94)' : 'rgba(255,249,222,0.98)';
+    g.lineWidth = Math.max(1.8, scale * 2.3); g.lineCap = 'round';
+    g.globalAlpha = clamp(sky.wind / 24, 0.5, 1);
+    g.beginPath();
+    for (let i = 0; i < count; i++) {
+      const seedX = hash(i * 17 + 3) * w, seedY = hash(i * 29 + 7) * h;
+      const px = ((seedX + su * travel) % w + w) % w;
+      const py = ((seedY + sv * travel) % h + h) % h;
+      g.moveTo(px, py); g.lineTo(px - su * length, py - sv * length);
+    }
+    g.stroke();
+
+    // A few curling gusts make the moving air legible at a glance.
+    const swirls = Math.min(10, Math.max(4, Math.round(3 + sky.wind / 4.5)));
+    g.strokeStyle = night > 0.5 ? 'rgba(126,198,255,1)' : 'rgba(255,209,91,1)';
+    g.lineWidth = Math.max(2.8, scale * 3.2);
+    g.globalAlpha = clamp(sky.wind / 22, 0.72, 1);
+    for (let i = 0; i < swirls; i++) {
+      const seedX = hash(i * 41 + 11) * w, seedY = hash(i * 53 + 13) * h;
+      const px = ((seedX + su * travel * 0.58) % w + w) % w;
+      const py = ((seedY + sv * travel * 0.58) % h + h) % h;
+      const size = (17 + Math.min(30, sky.wind * 0.75)) * (0.88 + 0.12 * Math.sin(time * 2.1 + i));
+      g.save(); g.translate(px, py); g.rotate(Math.atan2(sv, su)); g.beginPath();
+      for (let step = 0; step <= 24; step++) {
+        const t = step / 24, angle = t * Math.PI * 2.15;
+        const radius = size * (0.12 + t * 0.88), x = radius * Math.cos(angle), y = radius * Math.sin(angle) * 0.62;
+        if (step === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+      g.beginPath(); g.moveTo(-size * 1.65, size * 0.18); g.quadraticCurveTo(-size * 0.9, 0, -size * 0.4, 0); g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
   // Lamp glows after dusk.
   if (night > 0.25 && view.lamps) {
     g.globalCompositeOperation = 'lighter';

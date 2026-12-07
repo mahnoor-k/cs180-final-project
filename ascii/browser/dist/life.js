@@ -57,7 +57,7 @@ function drawBadge(g,x,y,zoom,label){
   g.fillStyle='#332a1e';g.font=`bold ${Math.max(8,10*zoom)}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(label),x,y);
   g.textAlign='start';g.textBaseline='alphabetic';
 }
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,trees,clear,peopleFraction=1,walkers=[],faculty=[],facultySprites=null,lamps=[],lit=0}){
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,trees,clear,peopleFraction=1,walkers=[],faculty=[],facultySprites=null,lamps=[],lit=0,wind={speed:0,dir:270}}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -175,12 +175,14 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
   for(const [id,tree] of (trees||[]).entries()){
     if(Math.abs(tree[0]-x)+Math.abs(tree[1]-y)>100)continue;
     const period=7+id%5,fall=3.5+(id%4)*.3;
+    const direction=wind.dir*Math.PI/180,drift=wind.speed/24;
+    const windX=-Math.sin(direction),windY=-Math.cos(direction);
     for(let leaf=0;leaf<3;leaf++){
       const age=(time+id*2.39+leaf*.46)%period;
       if(age>fall+1.2)continue;
       const t=Math.min(1,age/fall),angle=id+leaf*2.1+age*2.65,turn=Math.sin(angle);
-      const wx=tree[0]+2*Math.cos(id)+1.45*age+.67*turn;
-      const wy=tree[1]+2*Math.sin(id)+.58*age+.48*Math.cos(angle);
+      const wx=tree[0]+2*Math.cos(id)+1.45*age+.67*turn+windX*drift*age;
+      const wy=tree[1]+2*Math.sin(id)+.58*age+.48*Math.cos(angle)+windY*drift*age;
       const wz=elevation(wx,wy)+.12+Math.min(9,tree[2]*.62)*(1-t*t);
       const alpha=.785*Math.min(1,age*4)*Math.min(1,(fall+1.2-age)*2);
       const color=turn>.1?'228,203,130':'132,123,65';
