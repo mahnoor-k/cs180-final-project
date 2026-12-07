@@ -1,4 +1,4 @@
-﻿# Berkeley Campus Walks
+# Berkeley Campus Walks
 
 ## Entrance and skyline study
 
@@ -80,3 +80,14 @@ We rendered the nine journal landmarks from all three available bearings. South 
 Returning from the map continues the same stride, water phase and gust. Light under the canopy alternates between a cool trough and a warm crest. Small groups of leaves detach from mapped trees, turn edge-on, descend and skim low before fading. Browser and Windows tests at all nine landmarks compared pairs of rendered frames during a pause and again after resuming. [Nine views in motion](screenshots/campus-in-motion.webp)
 
 The first automated building survey often placed the walker behind the nearest roof. The revised survey samples accessible positions outside facade segments in three headings, checking visible depth at several heights and along the walker's sightline. The score also penalizes shots facing the edge of the model. Render the 138 individual approach views with `CampusWalks.exe --approaches OUTPUT_DIRECTORY`. These are inspection views. Roof occlusion can still occur when walking manually through narrow lanes. [Building approach sheets](screenshots/approaches/)
+
+## Geometry and walking surfaces
+
+Nine bent bridge decks now have a triangulated top shared by the baker and both walking engines. Sidewalls and rails follow the outside boundary through each bend. At 43 two-flight stair turns, the flights end at the edges of a level landing. The landing surfaces have disjoint triangle interiors and meet their adjoining flights without overlap. South Hall and Wheeler Hall now draw their entrance steps from the same profiles used for walking. The foreground cutaway retains ground-level decks and steps.
+
+Foundations now sample the terrain along their full length. A check at twelve samples per metre identified 41 wall-base segments that needed extending beneath the facade or jamb. Geometry checks covered 138 building footprints, 31 covered routes and 21 creek crossings. A Windows and browser height comparison sampled 4,086 positions, including the exact ends of flights and both the upper and lower approaches to raised decks. The largest difference was below one millionth of a metre. [Visual comparison](screenshots/geometry-review.jpg) · [World checks](screenshots/world-checks.txt)
+## Building-by-building exterior audit · December 5, 2026
+
+The [searchable building audit](building-audit.html) pairs fresh native approach views with published references, on-site details to compare, and OpenStreetMap IDs for all 138 footprints. The six local image sheets cover the complete build in world-data order. Building-specific ground-photo records, complex-wide views, and unresolved elevations carry separate labels. The audit used the photo index and published architectural descriptions. Original remote pixels could not be independently inspected during this pass.
+
+The largest discrepancies affect the walk itself. Berkeley places Giauque Laboratory below Chemistry Plaza, while the game assigns it an above-ground volume. Stadium Parking Garage should expose an athletic field above its vehicular entrance. Bowles Hall loses its Gothic gables, and the three arches of Hearst Memorial Mining disappear into repeated window bays. The Bancroft parking reference also needs to postdate the replacement facility that opened in September 2026. [Chemistry history](https://chemistry.berkeley.edu/berkeley-chemistry-1868-to-present) · [Stadium garage project](https://www.pudco.com/portfolio-items/maxwell-garage-uc-berkeley-berkeley-ca/) · [Hearst Mining exterior](https://noehill.com/alameda/nat1982004646.asp) · [Bancroft replacement](https://capitalstrategies.berkeley.edu/bancroft-parking)

@@ -51,17 +51,24 @@ function elevation(x,y){
  const i=Math.floor(u)+Math.floor(v)*world.w,a=u%1,b=v%1;
  return (dem[i]*(1-a)+dem[i+1]*a)*(1-b)+(dem[i+world.w]*(1-a)+dem[i+world.w+1]*a)*b;
 }
-function floor(wx=x,wy=y,previous=z){
+function floor(wx=x,wy=y,previous=-Infinity){
  const x=wx,y=wy;
  let h=elevation(x,y);
  const u=(x+.07)*.959+(y-49.12)*.282,n=-(x+.07)*.282+(y-49.12)*.959;
  if(u>=-.5&&u<69.6&&n>=-.2&&n<=1.69)h=Math.max(h,elevation(44.17,21.08)+.44);
  if(u>22.09&&u<47.10&&n>1.58&&n<5.29)h=Math.max(h,elevation(44.17,21.08)+.064*(8-Math.floor((n-1.58)/.46)));
  for(const e of segments){
-  if(x<e.left||x>e.right||y<e.low||y>e.high)continue;
+  if(x<e.left-1e-8||x>e.right+1e-8||y<e.low-1e-8||y>e.high+1e-8)continue;
+  if(e.face){
+   const px=x-e.a[0],py=y-e.a[1],u=(px*e.cy-py*e.cx)/e.det,v=(e.bx*py-e.by*px)/e.det;
+   if(u< -1e-8||v< -1e-8||u+v>1+1e-8)continue;
+   const top=e.a[2]+u*e.bz+v*e.cz;
+   if(!e.raised||top<=Math.max(previous,h)+.68)h=Math.max(h,top);
+   continue;
+  }
   const t=((x-e.a[0])*e.dx+(y-e.a[1])*e.dy)/e.len;
-  if(t<0||t>1||Math.abs((x-e.a[0])*e.dy-(y-e.a[1])*e.dx)>e.limit)continue;
-  const f=e.count?Math.floor(t*e.count)/e.count:t;
+  if(t< -1e-8||t>1+1e-8||Math.abs((x-e.a[0])*e.dy-(y-e.a[1])*e.dx)>e.limit+1e-8)continue;
+  const f=e.count?Math.min(e.count-1,Math.floor(Math.max(0,t)*e.count+1e-9))/e.count:t;
   const top=e.a[2]+f*(e.b[2]-e.a[2])+(e.count?.08:0);
   if(!e.raised||top<=Math.max(previous,h)+.68)h=Math.max(h,top);
  }return h;
@@ -95,7 +102,7 @@ function move(dt){
  vx+=((sx*r+sy*s)*speed-vx)*k;vy+=((sx*s-sy*r)*speed-vy)*k;
  const steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/.16)),ox=x,oy=y;
  for(let n=0;n<steps;n++){if(clear(x+vx*dt/steps,y))x+=vx*dt/steps;if(clear(x,y+vy*dt/steps))y+=vy*dt/steps;}
- travel+=Math.hypot(x-ox,y-oy);z+=(floor()-z)*(1-Math.exp(-19*dt));
+ travel+=Math.hypot(x-ox,y-oy);z+=(floor(x,y,z)-z)*(1-Math.exp(-19*dt));
  const [u,v]=project(),follow=1-Math.exp(-9*dt);cx+=(u+(vx*r+vy*s)*2.4-cx)*follow;cy+=(v+(vx*s-vy*r)*2.4-cy)*follow;
 }
 function key(tx,ty){return headings[heading]+"/"+tx+"_"+ty}
@@ -244,9 +251,19 @@ async function start(){
  const results=await Promise.all([fetch("data/world.json").then(r=>r.json()),read("font.bin"),read("terrain.bin.gz",true),read("collision.bin.gz",true),fetch("data/walker.png").then(r=>r.blob()).then(createImageBitmap)]);
  world=results[0];font=new Uint8Array(results[1]);dem=new Float32Array(results[2]);block=new Uint8Array(results[3]);atlas=results[4];walkerShadow=silhouetteAtlas(atlas);
  archives=new Set(Object.entries(world.tiles).flatMap(([h,list])=>list.map(n=>h+"/"+n)));
- segments=[];for(const e of [...world.decks,...world.stairs])for(let i=1;i<e.path.length;i++){
+ segments=[];for(const e of [...world.decks,...world.stairs]){
+  if(e.faces){
+   for(const [a,b,c] of e.faces){
+    const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1];
+    segments.push({face:true,a,bx,by,cx,cy,bz:b[2]-a[2],cz:c[2]-a[2],det:bx*cy-by*cx,raised:e.raised,
+     left:Math.min(a[0],b[0],c[0])-1e-8,right:Math.max(a[0],b[0],c[0])+1e-8,
+     low:Math.min(a[1],b[1],c[1])-1e-8,high:Math.max(a[1],b[1],c[1])+1e-8});
+   }continue;
+  }
+  for(let i=1;i<e.path.length;i++){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
+ }
  }
  life=await loadCampusLife();
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();

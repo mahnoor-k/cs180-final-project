@@ -553,6 +553,15 @@ public static class Program
                     g.KeysDown.Clear();
                     g.Jump(5, true);
                     test(g.World.Floor(g.X, g.Y) >= g.World.Elev(g.X, g.Y), "bridge deck elevation");
+                    bool supported = true;
+                    foreach (var stair in g.World.Geo.stairs)
+                    {
+                        var a = stair.path[0]; var b = stair.path[1];
+                        double lastTread = b[2]-(b[2]-a[2])/stair.count+.08;
+                        supported &= g.World.Floor(a[0],a[1]) >= a[2]+.08-1e-6;
+                        supported &= g.World.Floor(b[0],b[1]) >= lastTread-1e-6;
+                    }
+                    test(supported,"both ends of each flight retain their tread elevation");
                     g.Key(Keys.J);
                     test(g.Mode == 2, "field journal opens");
                     g.Key(Keys.Escape);

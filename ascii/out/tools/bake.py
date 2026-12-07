@@ -1109,10 +1109,6 @@ def architectural_bays(sc, kind, A, B, n, z, h):
 
 def porch(sc, center, u, n, z, width, depth):
     trim = [207, 185, 155]
-    for j in range(13):
-        off = depth + (12 - j) * 0.35
-        sc.solid(center + n * off, u, width * 0.65, 0.37, 0.19 * (1 + j), trim, z)
-    sc.solid(center + n * depth * 0.5, u, width, depth, 2.51, trim, z)
     for side in (-1, 1):
         for at in (0.56, depth - 0.43):
             q = center + side * u * (width * 0.5 - 0.58) + n * at
@@ -1131,18 +1127,6 @@ def wheeler_front(sc, A, B, n, z, h):
     L = np.linalg.norm(B - A)
     if n[1] < -0.75:
         # Wide flight and seven recessed, round-headed entrance bays.
-        for j in range(10):
-            q = mid + n * (1.05 + (9 - j) * 0.50)
-            ground = sc.z(*q)
-            sc.solid(
-                q,
-                u,
-                L * 0.76,
-                0.53,
-                0.13 + j * 0.145,
-                [207, 204, 188],
-                min(ground, z - 0.55),
-            )
         for off in np.linspace(-0.288, 0.288, 7):
             q = mid + u * (L * off) + n * 0.39
             r = 1.37
@@ -1279,6 +1263,21 @@ def greek_theatre(sc):
     sc.solid(stage - facing * 0.8, tangent, 42, 4.35, 1.28, [210, 198, 171], z + 9.44)
 
 
+def foundation(sc, a, b, wall_bottom):
+    """Close dips along a wall without changing its facade pattern or upper elevation."""
+    along = b-a
+    length = np.linalg.norm(along)
+    samples = a + np.linspace(0,1,max(2,math.ceil(length*4)+1))[:,None]*along
+    lowest = sc.z(samples[:,0],samples[:,1]).min()
+    if lowest >= wall_bottom:
+        return
+    bottom = lowest-.25
+    normal = np.array([along[1],-along[0]])/length
+    sc.quad([[*a,bottom],[*b,bottom],[*b,wall_bottom],[*a,wall_bottom]],
+            [[0,bottom],[length,bottom],[length,wall_bottom],[0,wall_bottom]],
+            "trim",([158,155,141],.69+.29*max(0,normal@SUN)))
+
+
 def building(sc, b):
     xy = np.array(b["center"])
     height = b["height"]
@@ -1369,6 +1368,7 @@ def building(sc, b):
                         continue
                     normal = np.array([B[1] - A[1], A[0] - B[0]]) / L
                     low = min(z, sc.z(*A), sc.z(*B)) - 0.35
+                    foundation(sc,A,B,low)
                     pts = [[*A, low], [*B, low], [*B, z + opening], [*A, z + opening]]
                     sc.quad(
                         pts,
@@ -1461,6 +1461,8 @@ def building(sc, b):
             z0 = min(sc.z(*A), sc.z(*B), z) - 0.45
             if opening:
                 z0 = z + opening
+            else:
+                foundation(sc,A,B,z0)
             day = max(0, n @ SUN)
             br = 0.74 + 0.29 * day
             front = doe and n[1] > 0.8 and length > 40
@@ -2312,8 +2314,17 @@ def vegetation(sc):
             sc.put(tx, ty, dep[ii] + nz * radius[ii], ink(col), glyph, ids[ii])
 
 
-def bridges(sc):
+def bridges(sc, raised):
     for deck in sc.world["decks"]:
+        if bool(deck.get("raised")) != raised:
+            continue
+        if deck.get("faces"):
+            material, pigment = ("trim",[205,198,182]) if deck.get("landing") else ("deck",[153,150,135])
+            for face in deck["faces"]:
+                sc.tri(face,[p[:2] for p in face],material,(pigment,1))
+            for a,b in deck["sides"]:
+                bridge_side(sc,a,b,deck["width"])
+            continue
         for a, b in zip(deck["path"], deck["path"][1:]):
             a = np.array(a)
             b = np.array(b)
@@ -2333,25 +2344,31 @@ def bridges(sc):
                 ([153, 150, 135], 1),
             )
             for A, B in [(p0, p1), (p3, p2)]:
-                sc.quad(
-                    [A, B, [B[0], B[1], B[2] - 0.91], [A[0], A[1], A[2] - 0.91]],
-                    [[0, 1], [L, 1], [L, 0], [0, 0]],
-                    "trim",
-                    ([120, 128, 121], 0.78),
-                )
-                thick = deck["width"] > 10
-                cc = [161, 159, 141] if thick else [102, 122, 122]
-                for hh in [0.26, 1.03] if thick else [0.48, 0.92]:
-                    sc.stroke(
-                        [A[0], A[1], A[2] + hh],
-                        [B[0], B[1], B[2] + hh],
-                        0.21 if thick else 0.12,
-                        cc,
-                        "=+",
-                    )
-                for t in np.arange(0, 1, 1.15 / max(L, 1)):
-                    q = np.array(A) + (np.array(B) - A) * t
-                    sc.stroke(q, q + [0, 0, 1.04], 0.18 if thick else 0.12, cc, "I8")
+                bridge_side(sc, A, B, deck["width"])
+
+
+def bridge_side(sc, A, B, width):
+    A,B = np.array(A),np.array(B)
+    L = np.linalg.norm(B[:2]-A[:2])
+    sc.quad(
+        [A, B, [B[0], B[1], B[2] - 0.91], [A[0], A[1], A[2] - 0.91]],
+        [[0, 1], [L, 1], [L, 0], [0, 0]],
+        "trim",
+        ([120, 128, 121], 0.78),
+    )
+    thick = width > 10
+    cc = [161, 159, 141] if thick else [102, 122, 122]
+    for hh in [0.26, 1.03] if thick else [0.48, 0.92]:
+        sc.stroke(
+            [A[0], A[1], A[2] + hh],
+            [B[0], B[1], B[2] + hh],
+            0.21 if thick else 0.12,
+            cc,
+            "=+",
+        )
+    for t in np.arange(0, 1, 1.15 / max(L, 1)):
+        q = np.array(A) + (np.array(B) - A) * t
+        sc.stroke(q, q + [0, 0, 1.04], 0.18 if thick else 0.12, cc, "I8")
 
 
 def gate(sc):
@@ -2582,11 +2599,7 @@ if __name__ == "__main__":
         print("Character field", s.ww, s.hh, flush=True)
         s.ground()
         print("Terrain done", round(time.perf_counter() - start, 1), flush=True)
-        for b in s.world["buildings"]:
-            building(s, b)
         for flight in s.world["stairs"]:
-            if flight.get("modeled"):
-                continue
             a, b = np.array(flight["path"])
             d = b - a
             if not s.inside(np.linalg.norm(d) * 6 + 100, *a):
@@ -2596,6 +2609,13 @@ if __name__ == "__main__":
             for k in range(count):
                 aa, bb = a + d * k / count, a + d * (k + 1) / count
                 top = aa[2] + 0.08
+                if flight.get("modeled"):
+                    # These entrance flights stand above grade. Close their sides
+                    # down to the terrain using the same tread tops as the walker.
+                    base = min(s.z(*(end[:2]+side*n)) for end in (aa,bb) for side in (-1,1))-.25
+                    s.solid((aa[:2]+bb[:2])*.5, unit(d[:2]), np.linalg.norm(bb[:2]-aa[:2]),
+                            flight["width"], max(.02,top-base), [205,198,182], min(base,top-.02))
+                    continue
                 pts = [
                     [*(aa[:2] + n), top],
                     [*(bb[:2] + n), top],
@@ -2623,6 +2643,13 @@ if __name__ == "__main__":
                     ([143, 139, 126], 0.82),
                 )
                 s.stroke([*lip[0], top], [*lip[1], top], 0.085, [222, 214, 194], "=-")
+        # Keep the public walking layer available behind opaque buildings and crowns.
+        # Elevated connectors belong to the later pass so the route beneath stays visible.
+        bridges(s, raised=False)
+        s.a["groundink"] = s.a["fg"]
+        s.a["groundchar"] = s.a["ch"]
+        for b in s.world["buildings"]:
+            building(s, b)
         for roof in s.world["shelters"]:
             poly = Polygon(roof["ring"])
             c = poly.centroid
@@ -2635,7 +2662,7 @@ if __name__ == "__main__":
                 s.tri([[*q, top] for q in pts], pts, "flat", ([170, 176, 168], 1.02))
             for q in list(poly.minimum_rotated_rectangle.exterior.coords)[:4]:
                 s.stroke([*q, s.z(*q)], [*q, top], 0.15, [120, 123, 115], "I|")
-        bridges(s)
+        bridges(s, raised=True)
         gate(s)
         # Ludwig’s Fountain on Upper Sproul, with a broad circular sitting rim.
         center = np.array([45.185, -269.994])
