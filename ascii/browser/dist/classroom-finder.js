@@ -1,3 +1,4 @@
+import {interiorColors as colors} from './interior-colors.js';
 import {floorNetwork} from './floor-network.js';
 import {sites,directory,floorName,syncSearch,entryRooms} from './campus-sites.js';
 import {interiorScene} from './interior-scene.js?v=walk3';
@@ -98,17 +99,17 @@ function draw(){
   const p=plans[floor.value],xs=p.outline.map(a=>a[0]),ys=p.outline.map(a=>a[1]);
   map.setAttribute('viewBox',[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)-Math.min(...xs)+6,Math.max(...ys)-Math.min(...ys)+6].join(' '));
   map.replaceChildren();polygon(p.outline,'#f7f3e7','#6384a0');
-  for(const h of p.halls)polygon(h,'#a9d4ed','#467597');
+  for(const h of p.halls)polygon(h,colors.corridor,'#467597');
   for(const [n,r] of Object.entries(p.rooms)){
     const selected=n===trip().number;
-    polygon(r.outline,selected?'#fdb515':'#f7df9f',selected?'#78490a':'#ac8a44');
+    polygon(r.outline,selected?colors.route:colors.room,selected?'#78490a':'#ac8a44');
     if(selected)label(r.point,n);
   }
   if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#173e5c','stroke-width':3.5,'vector-effect':'non-scaling-stroke'});
   if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffc83d','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
   for(const d of p.doors)marker(d.hallPoint,d.room===trip().number?'#714508':'#416482',d.room===trip().number?.32:.14);
   for(const [id,pt] of Object.entries(p.lifts)){
-    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#175581',stroke:activeKind==='lifts'&&id===selectedLift?'#fdb515':'#e2f3ff','stroke-width':.15});
+    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#175581',stroke:activeKind==='lifts'&&id===selectedLift?colors.route:'#e2f3ff','stroke-width':.15});
     label(pt,'E'+id);
   }
   for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#b77a1c',.63);label(pt,'S'+id);}

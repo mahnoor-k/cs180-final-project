@@ -1,3 +1,4 @@
+import {interiorColors as colors,wallColor} from './interior-colors.js';
 import {asciiSurface} from './indoor-ascii.js';
 import {drawFirstPerson} from './first-person.js';
 import {contains} from './classroom-path.js';
@@ -5,7 +6,7 @@ import {contains} from './classroom-path.js';
 const requestedScale=Number(new URLSearchParams(location.search).get('scale'));
 const zoom=[.25,.4375,.625,.875,1.25,1.75].includes(requestedScale)?requestedScale:.4375;
 
-const timber=['#d6ab75','#6f5037','#f3d9a0'], steel=['#73817d','#556461','#b8c1b9'];
+const timber=['#d6ab75','#6f5037','#f3d9a0'], steel=['#44779b','#244e73','#89b7d7'];
 
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 
@@ -15,25 +16,6 @@ export function interiorScene(canvas){
   let overview=false,look=0,yaw=0,tilt=.59,magnification=1,pan=[0,0],unproject;
   let c=Math.cos(yaw),s=Math.sin(yaw);
   const depth=(x,y)=>s*x+c*y;
-  // A repeating fine-grain screen keeps the campus print texture stable between frames.
-  const grain=document.createElement('canvas');grain.width=64;grain.height=64;
-  const dots=grain.getContext('2d');
-  let seed=7;
-  for(let y=0;y<64;y++){
-    if(y%4===3){dots.fillStyle='rgba(42,49,40,.085)';dots.fillRect(0,y,64,1);}
-    for(let x=0;x<64;x+=2){
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-      dots.fillStyle=seed%2?'rgba(255,248,222,.09)':'rgba(34,44,36,.055)';
-      dots.fillRect(x+(seed>>>30)%2,y,1,1);
-    }
-  }
-  const paper=g.createPattern(grain,'repeat');
-  // Subpixel-sized glyphs retain the orbit palette beneath a fine ASCII weave.
-  const fontTile=document.createElement('canvas');fontTile.width=32;fontTile.height=24;
-  const glyphs=fontTile.getContext('2d');glyphs.font='4px monospace';
-  glyphs.fillStyle='rgba(46,53,42,.18)';
-  for(let y=0;y<24;y+=4)for(let x=0;x<32;x+=2)glyphs.fillText('.,:-~'[(x*3+y)%5],x,y+3);
-  const weave=g.createPattern(fontTile,'repeat');
   let cachedOverview='';
   function build(plan){
     floorPieces=[];objects=[];seats=[];
@@ -95,7 +77,7 @@ export function interiorScene(canvas){
     plan.halls.forEach(poly=>space(poly,null));
     for(const [n,r] of Object.entries(plan.rooms))space(r.outline,n);
     for(const [id,[x,y]] of Object.entries(plan.stairs||{})){
-      for(let i=0;i<8;i++)box(x,y+i*.23-.8,0,1.45,.24,(8-i)*.16,['#9e9581','#817c6f','#d4ccb7']);
+      for(let i=0;i<8;i++)box(x,y+i*.23-.8,0,1.45,.24,(8-i)*.16,['#b68b42','#85632b','#efcd81']);
       objects.push({x,y,sign:'Stairs '+id});
     }
     for(const [id,[x,y]] of Object.entries(plan.lifts)){
@@ -117,8 +99,8 @@ export function interiorScene(canvas){
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);raster.width=canvas.width;raster.height=canvas.height;}
     g.setTransform(ratio,0,0,ratio,0,0);
     if(!overview&&state){
-      drawFirstPerson(g,w,h,[...focus,1.6+progress*.18],yaw,look,floorPieces,objects,route,weave);
-      ascii.paint(raster,w,h,Math.max(1,zoom));
+      drawFirstPerson(g,w,h,[...focus,1.6+progress*.18],yaw,look,floorPieces,objects,route);
+      ascii.paint(raster,w,h,Math.max(1.25,zoom));
       cachedOverview='';return;
     }
     let center=focus, scale=25*zoom;
@@ -143,13 +125,13 @@ export function interiorScene(canvas){
     const labels=[];
     const viewKey=overview?[w,h,ratio,yaw,tilt,magnification,...pan].join(','):'';
     if(!overview||cachedOverview!==viewKey){
-      const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,overview?'#bfc9af':'#101927');sky.addColorStop(1,overview?'#95a588':'#1d3040');g.fillStyle=sky;g.fillRect(0,0,w,h);
+      const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#e3f0fa');sky.addColorStop(1,'#bad3e5');g.fillStyle=sky;g.fillRect(0,0,w,h);
       if(overview){
         g.save();g.shadowColor='#71816b77';g.shadowBlur=12;g.shadowOffsetY=6;
-        face(plan.outline,'#c3c5bc');g.restore();
+        face(plan.outline,'#e4e6dc');g.restore();
       }else face(plan.outline,'#34414d');
       for(const {poly,number} of floorPieces){
-        face(poly,overview?(number?'#d2aa8e':'#91b4a5'):(number?'#bf795a':'#54bdad'));if(overview)continue;g.save();g.clip();
+        face(poly,number?colors.room:colors.corridor);if(overview)continue;g.save();g.clip();
         g.strokeStyle=number?'#88543f':'#337f7c';g.lineWidth=.65;g.beginPath();
         for(let i=-24;i<25;i++){const x=Math.floor(focus[0])+i,y=Math.floor(focus[1])+i;
           if(!number||x%5===0){g.moveTo(...project([x,focus[1]-30]));g.lineTo(...project([x,focus[1]+30]));}
@@ -179,11 +161,10 @@ export function interiorScene(canvas){
           if(overview){
             const dx=o.b[0]-o.a[0],dy=o.b[1]-o.a[1];
             const light=Math.abs(dx*.87+dy*.5)/(Math.hypot(dx,dy)||1);
-            const tone=Math.round(155+47*light);
-            strip(0,height,'rgb('+[tone+7,tone+3,tone-9].join(',')+')');
-            strip(0,.22,'#928978');strip(height-.13,height,'#eee6d0');continue;
+            strip(0,height,wallColor(o.room,light));
+            strip(0,.22,'#376689');strip(height-.13,height,colors.trim);continue;
           }
-          strip(0,height,height<1?'#536174':o.room?'#ffdbab':'#b5e4da');
+          strip(0,height,height<1?'#536174':o.room?colors.room:colors.corridor);
           strip(0,Math.min(height,.19),'#32454d');
           if(height>1){strip(.84,.92,'#756456');strip(height-.09,height,'#eee4c7');}
         }else if(o.board&&depth(x,y)<yCam){
@@ -200,24 +181,23 @@ export function interiorScene(canvas){
         else if(o.player){const [px,py]=project([x,y,progress]);g.fillStyle='#504b3966';g.beginPath();g.ellipse(px,py,.36*scale,.16*scale,0,0,7);g.fill();
         }else if(!overview&&o.sign&&Math.hypot(x-focus[0],y-focus[1])<8){labels.push([o.sign,...project([x,y,1.9])]);}
       }
-      if(overview){g.fillStyle=paper;g.fillRect(0,0,w,h);}
       cachedOverview=viewKey;
     }
     const ink=ascii.out;
+    ascii.paint(raster,w,h,Math.max(1.25,zoom));
     if(overview){
-      ink.setTransform(ratio,0,0,ratio,0,0);ink.drawImage(raster,0,0,w,h);
       for(const [number,room] of Object.entries(plan.rooms))labels.push([number,...project(room.point)]);
-    }else ascii.paint(raster,w,h,zoom);
+    }
     if(route.length>1){
       ink.beginPath();
       route.forEach((p,i)=>i?ink.lineTo(...project(p)):ink.moveTo(...project(p)));
       ink.lineJoin='round';ink.lineWidth=4;ink.strokeStyle='#172831';ink.stroke();
-      ink.lineWidth=2;ink.strokeStyle='#ffe29a';
+      ink.lineWidth=2;ink.strokeStyle=colors.route;
       ink.setLineDash([6,3]);ink.stroke();ink.setLineDash([]);
     }
     for(const [sign,px,py] of labels){
       ink.font='11px monospace';const width=ink.measureText(sign).width+10;
-      ink.fillStyle='#192c26';ink.fillRect(px-width/2,py-13,width,18);
+      ink.fillStyle=colors.navy;ink.fillRect(px-width/2,py-13,width,18);
       ink.fillStyle='#ffedc3';ink.textAlign='center';ink.fillText(sign,px,py);
     }
     if(state){
