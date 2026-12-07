@@ -186,7 +186,16 @@ export function interiorScene(canvas){
           strip(0,height,height<1?'#536174':o.room?'#ffdbab':'#b5e4da');
           strip(0,Math.min(height,.19),'#32454d');
           if(height>1){strip(.84,.92,'#756456');strip(height-.09,height,'#eee4c7');}
-        }else if(o.board&&depth(x,y)<yCam){face([[...o.a,.95],[...o.b,.95],[...o.b,2.15],[...o.a,2.15]],'#173e38');}
+        }else if(o.board&&depth(x,y)<yCam){
+          const a=lerp(o.a,o.b,.025),b=lerp(o.a,o.b,.975);
+          face([[...a,.91],[...b,.91],[...b,2.19],[...a,2.19]],'#815b3b');
+          const insetA=lerp(a,b,.025),insetB=lerp(a,b,.975);
+          face([[...insetA,1.01],[...insetB,1.01],[...insetB,2.09],[...insetA,2.09]],'#24483f');
+          for(const [start,end,z] of [[.15,.39,1.75],[.16,.31,1.54],[.63,.84,1.54]]){
+            const p=lerp(insetA,insetB,start),q=lerp(insetA,insetB,end);
+            face([[...p,z],[...q,z],[...q,z+.025],[...p,z+.025]],'#d9ddc6');
+          }
+        }
         else if(o.faces){const [east,south,top]=o.faces;for(const [vertices,color] of [s<0?o.west:east,c<0?o.north:south,top])face(vertices,color);}
         else if(o.player){const [px,py]=project([x,y,progress]);g.fillStyle='#504b3966';g.beginPath();g.ellipse(px,py,.36*scale,.16*scale,0,0,7);g.fill();
         }else if(!overview&&o.sign&&Math.hypot(x-focus[0],y-focus[1])<8){labels.push([o.sign,...project([x,y,1.9])]);}

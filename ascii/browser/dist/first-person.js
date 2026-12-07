@@ -1,4 +1,6 @@
 // Project the same floor polygons, doorway gaps and furniture used by the orbit camera.
+const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+
 export function drawFirstPerson(g,w,h,eye,yaw,look,floors,objects,route,grain){
   const c=Math.cos(yaw),s=Math.sin(yaw),lens=Math.min(w*.79,h*1.08), horizon=h*(.46+look);
   const near=.07;
@@ -44,7 +46,16 @@ export function drawFirstPerson(g,w,h,eye,yaw,look,floors,objects,route,grain){
   for(const {o,d} of visible){
     if(o.wall||o.board){
       const strip=(lo,hi,color)=>polygon([[...o.a,lo],[...o.b,lo],[...o.b,hi],[...o.a,hi]],color);
-      if(o.board){strip(.95,2.15,'#34514a');continue;}
+      if(o.board){
+        const a=lerp(o.a,o.b,.025),b=lerp(o.a,o.b,.975);
+        const frame=(lo,hi,color)=>polygon([[...a,lo],[...b,lo],[...b,hi],[...a,hi]],color);
+        frame(.91,2.19,'#815b3b');frame(1.01,2.09,'#24483f');
+        for(const [start,end,z] of [[.15,.39,1.75],[.16,.31,1.54],[.63,.84,1.54]]){
+          const p=lerp(a,b,start),q=lerp(a,b,end);
+          polygon([[...p,z],[...q,z],[...q,z+.025],[...p,z+.025]],'rgba(231,230,203,.72)');
+        }
+        continue;
+      }
       const dx=o.b[0]-o.a[0],dy=o.b[1]-o.a[1];
       const light=Math.abs(dx*.87+dy*.5)/(Math.hypot(dx,dy)||1);
       const tone=Math.round(155+47*light+Math.min(8,d*.2));

@@ -16,15 +16,14 @@ The index includes rooms whose outlines are known but whose doors or connecting 
 
 ## Play in a desktop browser
 
-From the repository root, run these commands with Python 3.12 (standard library only). On Windows, use `py -3.12` in place of `python3`.
+From the repository root, run the launcher with Python 3.12. On Windows, use `py -3.12` in place of `python3`.
 
 ```sh
 cd ascii
-python3 browser/package_assets.py
 python3 browser/serve.py
 ```
 
-The first command that runs Python converts the three bundled glyph archives into independently streamable web tiles. Run it once after cloning and again after updating the campus data. The server opens the game in your browser. Close the server or press Ctrl+C to stop it. To use a fixed address and resume the same browser save across launches, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory browser/dist` and visit **http://127.0.0.1:8000**. After packaging, any static HTTP host can serve the entire `browser/dist/` folder.
+The launcher packages missing browser assets automatically, opens the game, and starts the satellite model refresh alongside it. If the CV packages are not installed, it creates an ignored `.weather-cv-venv` in this folder and installs them on first launch. The game opens while this one-time setup runs; the satellite estimate appears after setup and the first data fetch complete. Close the launcher or press Ctrl+C to stop the server and refresh worker. Static hosting still works for the map, but only this launcher runs the live satellite refresh.
 
 Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the draggable map, and J for field notes. Press ? for all controls.
 
@@ -32,15 +31,27 @@ Use WASD or arrows to walk, Shift to run, +/− to zoom, R to rotate, M for the 
 
 Choose Wheeler Hall and press **E** on the terrace, or open `classrooms.html` on the browser server. Use **WASD** or the arrow keys in the 3D cutaway. The expandable corner map shares your position and route. Select a numbered room and walk along the marked path, or choose **Follow route**. Select **Stairs** or **Elevator** for a floor change, then press **E** at the indicated landing. You can also choose another floor landing as your destination.
 
-The room footprints, circulation polygons and labeled floor connectors come from the supplied Wheeler CAD sheets. Wall heights, furniture placement, stair treads and elevator animations are visual approximations. The classroom references include Berkeley photographs of [Wheeler 106](https://rtl.berkeley.edu/classroom-database/wheeler-0106), [212](https://rtl.berkeley.edu/classroom-database/wheeler-0212), [20](https://rtl.berkeley.edu/classroom-database/wheeler-0020) and [300](https://rtl.berkeley.edu/wheeler-300). The bottom basement sheet has no mapped teaching corridor. Routes require connected geometry. Room 20's doorway remains unresolved. Elevator labels do not establish present service or step-free access.
+The room footprints, circulation polygons and labeled floor connectors come from the supplied Wheeler CAD sheets. Wall heights, furniture placement, chalkboard trim and marks, stair treads and elevator animations are visual approximations. The classroom references include Berkeley photographs of [Wheeler 106](https://rtl.berkeley.edu/classroom-database/wheeler-0106), [212](https://rtl.berkeley.edu/classroom-database/wheeler-0212), [20](https://rtl.berkeley.edu/classroom-database/wheeler-0020) and [300](https://rtl.berkeley.edu/wheeler-300). The bottom basement sheet has no mapped teaching corridor. Routes require connected geometry. Room 20's doorway remains unresolved. Elevator labels do not establish present service or step-free access.
 
 The browser floor plan index is available from the campus view’s **Floor plans** link. It includes the interactive Wheeler walkthrough and current UC Berkeley Library plans for Doe Library, Main (Gardner) Stacks, and Moffitt Library. The three library PDFs stay on Berkeley’s servers and need an internet connection.
 
 Use **Scan torso** on the campus page to map a pixelated shirt crop onto the walker. It needs camera permission and HTTPS or localhost. Only the small processed crop is saved in this browser; **Clear custom shirt** restores the default sprite. See [the camera avatar plan](CAMERA_AVATAR_PLAN.md) for scope and limitations.
 
-The campus view also shows a relative outdoor foot traffic estimate and uses it to vary the pedestrians on mapped paths. Its hourly baseline comes from approximate two-way counts at one UC Berkeley campus entrance, published as Figure A-8 in [NCHRP Report 797](https://escholarship.org/content/qt11q5p33w/qt11q5p33w.pdf). That chart describes a typical weekday during the academic term; it is not a campus-wide count. Weekend and weather adjustments are explicit provisional factors because no Berkeley dataset pairing pedestrian counts with weather was available. The estimate is not a live count or a trained weather model.
+### Weather and crowds
 
-Berkeley weather comes from [Open-Meteo](https://open-meteo.com/). The browser downloads a seven-day hourly forecast at startup, caches it for 24 hours, and interpolates the cached hourly values locally as time passes. This replaces 15-minute network polling while allowing the estimate to follow forecast conditions as they change.
+Open **Weather & crowds** in the campus view. **Live data** follows Berkeley's weather from [Open-Meteo](https://open-meteo.com/); the browser fetches hourly temperature, rain, snow, weather code, cloud cover, visibility and wind for the available recent days and forecast, then caches it for an hour. Choose a date and Berkeley-local time to preview that point in the weather data. **Clear**, **Fog**, **Rain** and **Storm** are manual sky previews. **Current conditions** returns to today's live weather and time. The scene renders rain, fog, snow, lightning, cloud tint, wind-bent grass, and day/night lighting. The detailed sliders adjust rain, fog, wind speed and direction.
+
+See the [satellite computer-vision weather plan](WEATHER_CV_PLAN.md) for a proposal to add GOES-West imagery and a lightweight CNN estimate of Berkeley cloud conditions to this panel.
+
+Lamp posts come from the street lamps mapped in [OpenStreetMap](https://www.openstreetmap.org/copyright) (`highway=street_lamp`, © OpenStreetMap contributors, ODbL). `python3 browser/fetch_street_lamps.py` refreshes `browser/dist/data/street-lamps.json`. OSM covers only parts of campus, mainly around Doe, Wheeler and the northeast corner. On paths more than 60 m from a mapped lamp, the game adds evenly spaced posts. Those posts stay at least 16 m from campus gates and 1.5 m from walls.
+
+Crowds are estimated from historical patterns and schedules, not live camera counts. `browser/dist/crowd.js` builds a 2 m walking grid and routes walkers with A* between campus gates, teaching buildings and hubs. Arrivals cluster before class start times and departures after class end times using the loaded Berkeley course schedule. `browser/dist/campus-calendar.js` scales classes for instruction days, RRR week, finals, holidays and breaks. The background hourly shape comes from Figure A-8 of [NCHRP Report 797](https://escholarship.org/content/qt11q5p33w/qt11q5p33w.pdf), a general pedestrian-traffic pattern rather than a Berkeley-specific count. Each figure stands for about 10 people.
+
+The crowd model adds seeded randomness to route and spawn choices. Campus activity is highest on weekdays during class hours, fades in the evening and overnight, and drops to a small background level on weekends. On Tuesday and Thursday evenings, walkers head from campus gates and hubs toward Frat Row on Piedmont and the Telegraph/Durant bar area, including Kip’s; later flows head back toward campus exits and hubs. These are simulated routines, not measured attendance or a real-time event feed.
+
+The **Professor Pokédex** has ten collectible faculty cards. Find a numbered faculty avatar, move close, and press **E** to unlock the card. The collection saves in the browser. Cards contain a short research summary and a link to the faculty member's official Berkeley profile; there is no conversation feature. The avatars and their routes are fictional and do not represent professors' real-time locations.
+
+Class times and rooms come from `browser/dist/data/class-flows.json`. Generate it with `python3 browser/fetch_class_flows.py`, which scrapes the Fall 2026 schedule on classes.berkeley.edu. Pages are cached in `.class-cache/`. Detail pages are slow, so `--cache-only` skips any page that is not already cached. Sections without an enrollment count use typical sizes, such as 60 for a lecture and 22 for a discussion. The committed file was built from about 200 detail pages, so most sizes are typical values rather than real enrollment. Without the file, the game falls back to the hourly curve alone.
 
 ## Play on Windows
 

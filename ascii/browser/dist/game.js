@@ -3,8 +3,11 @@ import {loadCampusLife,drawLife} from './life.js';
 import {campusField} from './campus-route.js';
 import {makeGuide} from './guide.js';
 import {breeze,windStep,windReset} from './weather.js';
-import {campusTimeFeatures,estimateTraffic,loadCampusWeather,weatherAt} from './traffic.js';
+import {createConditions} from './conditions.js';
+import {createCrowd,loadClassFlows} from './crowd.js';
+import {drawSky,lampPosts,loadStreetLamps,gatePoints} from './sky.js';
 import {applyShirtTexture,setupAvatar} from './avatar.js';
+import {FACULTY_PROFILES,createFacultyWalkers} from './faculty.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
@@ -44,27 +47,53 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
-let weatherForecast=null, currentWeather=null, lifeTraffic=estimateTraffic(campusTimeFeatures());
+let crowd=null, lamps=[], facultyWalkers=[], unlockedFaculty=new Set();
+const conditions=createConditions(()=>keys.clear());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function updateTraffic(){
- lifeTraffic=estimateTraffic({...campusTimeFeatures(),weather:currentWeather});
- const weather=currentWeather?`${Math.round(currentWeather.temperature)}°C · ${lifeTraffic.weatherNote}`:lifeTraffic.weatherNote;
- document.querySelector('#traffic-estimate').textContent=`Outdoor foot traffic · ${lifeTraffic.label} · ${lifeTraffic.score}/100 relative estimate · ${weather} · historic hourly baseline`;
+ conditions.show(crowd?.stats);
+ document.querySelector('#traffic-estimate').textContent=conditions.summary(crowd?.stats);
 }
-async function refreshWeather(){
- try{weatherForecast=await loadCampusWeather();currentWeather=weatherAt(weatherForecast);}
- catch(error){weatherForecast=null;currentWeather=null;console.info('Weather forecast unavailable; using the historic time-and-day estimate.',error);}
- updateTraffic();
-}
-function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory}))}catch{}}
+function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory,faculty:[...unlockedFaculty]}))}catch{}}
 function restore(){
  try{
-  const q=JSON.parse(localStorage.getItem(saveKey));if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!clear(q.x,q.y))return;
+  const q=JSON.parse(localStorage.getItem(saveKey));if(!q)return;
+  if(Array.isArray(q.faculty))unlockedFaculty=new Set(q.faculty.filter(id=>FACULTY_PROFILES.some(profile=>profile.id===id)));
+  if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!clear(q.x,q.y))return;
   x=q.x;y=q.y;level=clamp(q.level|0,0,5);heading=clamp(q.heading|0,0,2);pin=clamp(q.pin|0,-1,8);
   visits=q.visits&511;muted=!!q.muted;understory=!!q.understory;z=floor();[cx,cy]=project();
  }catch{}
 }
 function notify(text){document.querySelector('#discover').textContent=text;noticeEnd=performance.now()+3500}
+function showFacultyCollection(focusId=''){
+ const dialog=document.querySelector('#faculty-pokedex'),grid=dialog.querySelector('[data-faculty-cards]');
+ grid.replaceChildren();
+ dialog.querySelector('[data-faculty-progress]').textContent=`${unlockedFaculty.size} / ${FACULTY_PROFILES.length} unlocked`;
+ for(const [index,profile] of FACULTY_PROFILES.entries()){
+  const unlocked=unlockedFaculty.has(profile.id),card=document.createElement('article');
+  card.className=`faculty-card ${unlocked?'unlocked':'locked'} ${profile.id===focusId?'focus':''}`;card.dataset.facultyId=profile.id;
+  const heading=document.createElement('h3');heading.textContent=unlocked?profile.name:`Faculty Card ${String(index+1).padStart(2,'0')} · ???`;
+  card.append(heading);
+  if(unlocked){
+   const title=document.createElement('p');title.className='faculty-title';title.textContent=`${profile.title} · ${profile.department}`;card.append(title);
+   const research=document.createElement('p');research.textContent=profile.research;card.append(research);
+   const source=document.createElement('a');source.href=profile.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Official Berkeley profile ↗';card.append(source);
+  }else{const hint=document.createElement('p');hint.textContent='Find this faculty avatar on campus and press E to unlock.';card.append(hint)}
+  grid.append(card);
+ }
+ dialog.showModal();
+ if(focusId)requestAnimationFrame(()=>[...grid.children].find(card=>card.dataset.facultyId===focusId)?.scrollIntoView({block:'nearest'}));
+}
+function unlockFaculty(profile){
+ const fresh=!unlockedFaculty.has(profile.id);
+ if(fresh){unlockedFaculty.add(profile.id);save();notify(`${profile.name} card unlocked!`)}
+ showFacultyCollection(profile.id);
+}
+function nearestFaculty(x,y,time,limit=Infinity){
+ let nearest=null,distance=limit;
+ for(const walker of facultyWalkers){const d=walker.distanceTo(x,y,time);if(d<distance){nearest=walker;distance=d}}
+ return nearest?{walker:nearest,distance}:null;
+}
 function listen(){
  if(muted||Math.hypot(x-190.53,y-6.67)>=85){notify(muted?'Bells muted':'Listen near Sather Tower');return}
  if(performance.now()/1000-lastBell<4)return;lastBell=performance.now()/1000;
@@ -215,6 +244,8 @@ function render(now){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const scale=scales[level],lift=level===0?clamp((85-Math.hypot(x-190.53,y-6.67))/48,0,1)*h*.205:level===1&&[0,1,6].some(i=>Math.hypot(x-life.places[i].X,y-life.places[i].Y)<life.places[i].Range)?h*.075:0,ox=w*.5-cx*scale,oy=h*.65-cy*scale+lift,[u,v]=project(),[r,s]=rights[heading];
  windStep(u,v,now/1000);
+ const cond=conditions.frame(r,s);
+ if(crowd)crowd.update(cond.features,cond.ms/1000,cond.settings);
  const visible=[];for(let j=Math.floor(-oy/(896*scale));j<=Math.floor((h-oy)/(896*scale));j++)
  for(let i=Math.floor(-ox/(800*scale));i<=Math.floor((w-ox)/(800*scale));i++)visible.push([i,j]);
  visible.sort((a,b)=>Math.hypot(a[0]+.5-u/800,a[1]+.5-v/896)-Math.hypot(b[0]+.5-u/800,b[1]+.5-v/896));
@@ -260,7 +291,7 @@ function render(now){
   if(!t?.cells){waiting=true;continue;}paint(t,held);
   const l=Math.round(ox+i*800*scale),top=Math.round(oy+j*896*scale);
   ctx.drawImage(t.image,l,top,Math.round(ox+(i+1)*800*scale)-l,Math.round(oy+(j+1)*896*scale)-top);
-  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v);
+  breeze(ctx,t,i,j,l,top,scale,now/1000,held,understory,u,v,cond.wind);
  }
  for(const [name,t] of cache)if(cache.size>48&&frame-t.used>60)cache.delete(name);
  const px=ox+u*scale,py=oy+v*scale,step=Math.hypot(vx,vy)>.22?Math.sin(travel*4.3):0;
@@ -282,10 +313,12 @@ function render(now){
   if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
  }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:lifeTraffic.peopleFraction});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:now/1000,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ for(const faculty of facultyWalkers)faculty.draw(ctx,{time:now/1000,x,y,zoom:scale,floor,project:scenePoint,visible:visiblePoint});
  revealGround(u,v,px,py,scale,depth);
  ctx.fillStyle="#15231c88";ctx.beginPath();ctx.ellipse(px,py,14*scale,4*scale,0,0,7);ctx.fill();
  ctx.drawImage(walker,(2+Math.round(step*2))*58,facing*116,58,116,px-24*scale,py-(75.53+Math.abs(step)*1.35)*scale,48*scale,83*scale);
+ drawSky(ctx,cond.sky,{w,h,time:now/1000,scale,ox,oy,r,s,x,y,lamps,light:cond.light,project:scenePoint,visible:visiblePoint,elevation,floor});
  locationInfo(now,r,s,waiting);
  if(now-lastSave>1250){save();lastSave=now}
  canvas.dataset.position=x.toFixed(2)+","+y.toFixed(2);canvas.dataset.ready=String(!waiting);
@@ -302,23 +335,39 @@ async function start(){
   const a=e.path[i-1],b=e.path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy,half=e.width/2;
   if(len)segments.push({a,b,dx,dy,len,limit:half*Math.sqrt(len),count:world.stairs.includes(e)?e.count:0,raised:e.raised,left:Math.min(a[0],b[0])-half,right:Math.max(a[0],b[0])+half,low:Math.min(a[1],b[1])-half,high:Math.max(a[1],b[1])+half});
  }
+ const flows=loadClassFlows(),streetLamps=loadStreetLamps();
  life=await loadCampusLife();
  directory(roomMenu).catch(()=>{roomMenu.options[0].textContent='Room directory unavailable';});
+ facultyWalkers=createFacultyWalkers(life);
+ const facultyPrompt=document.createElement('small');facultyPrompt.id='faculty-prompt';document.querySelector('aside').append(facultyPrompt);
+ lamps=lampPosts(life,{mapped:await streetLamps,world,block,avoid:gatePoints(life)});
+ crowd=createCrowd({world,block,life,flows:await flows});
+ conditions.bind();
  updateTraffic();
- refreshWeather();
- setInterval(()=>{currentWeather=weatherAt(weatherForecast);updateTraffic();},60_000);
- setInterval(refreshWeather,24*60*60_000);
+ conditions.refresh().then(updateTraffic);
+ conditions.refreshSatellite();
+ setInterval(updateTraffic,1000);
+ setInterval(()=>conditions.refresh(),30*60_000);
+ setInterval(()=>conditions.refreshSatellite(),60_000);
  enterButton.onclick=enterWheeler;
  world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin}));
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
+ document.querySelector('#faculty-pokedex-open').onclick=()=>showFacultyCollection();
+ const facultyDialog=document.querySelector('#faculty-pokedex');
+ facultyDialog.querySelector('[data-faculty-close]').onclick=()=>facultyDialog.close();
+ facultyDialog.onclose=()=>keys.clear();
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
- onkeydown=e=>{if(e.target===menu||e.target===roomMenu||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ onkeydown=e=>{if(e.target===menu||e.target===roomMenu||e.target.closest?.('#conditions')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(classrooms.open){if(k==='escape')classroomFrame.contentWindow.focus();return}
- if(document.querySelector('#avatar-dialog').open)return;
- if(k==='e'&&atWheeler()){e.preventDefault();if(!e.repeat)enterWheeler();return}
+ if(document.querySelector('#avatar-dialog').open||document.querySelector('#faculty-pokedex').open)return;
+ if(k==='e'){
+  e.preventDefault();
+  if(!e.repeat){const nearby=nearestFaculty(x,y,performance.now()/1000,14);if(nearby)unlockFaculty(nearby.walker.profile);else if(atWheeler())enterWheeler()}
+  return;
+ }
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
  if(['m','j','?','f1'].includes(k)){e.preventDefault();if(!e.repeat)panel(({m:'map',j:'journal'})[k]||'help');return}
  if(guide.mode){e.preventDefault();guide.key(k);return}
@@ -370,6 +419,8 @@ function locationInfo(now,r,s,waiting){
   locationInfo.cached=[name,district];
  }else if(best===Infinity)[name,district]=locationInfo.cached;
  document.querySelector('#locationName').textContent=name;
+ const facultyNear=nearestFaculty(x,y,now/1000,24);
+ document.querySelector('#faculty-prompt').textContent=facultyNear?`${facultyNear.walker.profile.name} avatar nearby · press E to ${unlockedFaculty.has(facultyNear.walker.profile.id)?'view':'unlock'} card`:'';
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
  status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
  if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';

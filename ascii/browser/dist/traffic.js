@@ -7,8 +7,8 @@ const HISTORIC_HOURLY_COUNTS = [
 ];
 const MAX_HISTORIC_COUNT = Math.max(...HISTORIC_HOURLY_COUNTS);
 const WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-const WEATHER_CACHE_KEY = 'berkeley-weather-hourly-v1';
-const WEATHER_CACHE_AGE = 24 * 60 * 60 * 1000;
+const WEATHER_CACHE_KEY = 'berkeley-weather-hourly-v2';
+const WEATHER_CACHE_AGE = 60 * 60 * 1000;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -37,7 +37,7 @@ export function campusTimeFeatures(date = new Date()) {
   };
 }
 
-function weatherDemand(weather) {
+export function weatherDemand(weather) {
   if (!weather) return { multiplier: 1, note: 'weather unavailable' };
 
   const precipitation = Number(weather.precipitation) || 0;
@@ -73,10 +73,11 @@ function weatherDemand(weather) {
 
 // Weekend scaling and weather response are explicit provisional adjustments;
 // the cited historic entrance chart describes typical weekdays in term.
-export function estimateTraffic({ hour, weekday, weather = null }) {
+// `ambient` is an optional academic-calendar scale (e.g. 0.35 on holidays).
+export function estimateTraffic({ hour, weekday, weather = null, ambient = 1 }) {
   const historicDemand = historicHourlyDemand(hour);
   const day = Number(weekday);
-  const calendar = day === 0 || day === 6 ? 0.42 : 1;
+  const calendar = (day === 0 || day === 6 ? 0.42 : 1) * clamp(Number(ambient) || 0, 0, 1);
   const conditions = weatherDemand(weather);
   const score = Math.round(clamp(historicDemand * calendar * conditions.multiplier, 0, 1) * 100);
 
@@ -104,12 +105,19 @@ export function weatherAt(forecast, timestamp = Date.now()) {
     if (!Number.isFinite(b)) return a;
     return a + (b - a) * portion;
   };
+  // Categorical and circular values are taken from the nearest hour.
+  const nearest = key => forecast[key]?.[portion < 0.5 ? left : right] ?? null;
   return {
     temperature: interpolate('temperature'),
     precipitation: interpolate('precipitation'),
     precipitationProbability: interpolate('precipitationProbability'),
     snowfall: interpolate('snowfall'),
-    wind: interpolate('wind')
+    wind: interpolate('wind'),
+    windDirection: nearest('windDirection'),
+    weatherCode: nearest('weatherCode'),
+    cloudCover: interpolate('cloudCover'),
+    visibility: interpolate('visibility'),
+    time: times[portion < 0.5 ? left : right]
   };
 }
 
@@ -122,7 +130,11 @@ function normalizeForecast(data) {
     precipitation: hourly.precipitation,
     precipitationProbability: hourly.precipitation_probability,
     snowfall: hourly.snowfall,
-    wind: hourly.wind_speed_10m
+    wind: hourly.wind_speed_10m,
+    windDirection: hourly.wind_direction_10m,
+    weatherCode: hourly.weather_code,
+    cloudCover: hourly.cloud_cover,
+    visibility: hourly.visibility
   };
 }
 
@@ -130,7 +142,8 @@ async function fetchForecast(fetcher) {
   const params = new URLSearchParams({
     latitude: '37.8715',
     longitude: '-122.2730',
-    hourly: 'temperature_2m,precipitation,precipitation_probability,snowfall,wind_speed_10m',
+    hourly: 'temperature_2m,precipitation,precipitation_probability,snowfall,wind_speed_10m,wind_direction_10m,weather_code,cloud_cover,visibility',
+    past_days: '7',
     forecast_days: '7',
     timeformat: 'unixtime',
     timezone: 'America/Los_Angeles'
@@ -140,8 +153,8 @@ async function fetchForecast(fetcher) {
   return normalizeForecast(await response.json());
 }
 
-// One network request per browser per day. The hourly forecast is interpolated
-// locally, so the displayed estimate responds continuously without polling.
+// At most one network request per browser per hour. The hourly data (past week
+// plus forecast) is interpolated locally, so any time in that window resolves offline.
 export async function loadCampusWeather({ fetcher = fetch, storage = localStorage, now = Date.now() } = {}) {
   let cached = null;
   try {
