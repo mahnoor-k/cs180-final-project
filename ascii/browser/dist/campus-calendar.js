@@ -33,6 +33,9 @@ export function academicDay(day) {
     }
     if (within(day, term.rrr)) return { phase: 'rrr', label: `${term.name} · RRR week`, classScale: 0.08, ambient: 0.8, term: term.name };
     if (within(day, term.finals)) return { phase: 'finals', label: `${term.name} · finals week`, classScale: 0, ambient: 0.75, term: term.name };
+    // Weekends between the last class, RRR week and finals still belong to the term.
+    if (day > term.instruction[1] && day < term.rrr[0]) return { phase: 'rrr', label: `${term.name} · weekend before RRR week`, classScale: 0, ambient: 0.8, term: term.name };
+    if (day > term.rrr[1] && day < term.finals[0]) return { phase: 'finals', label: `${term.name} · weekend before finals`, classScale: 0, ambient: 0.75, term: term.name };
   }
   return { phase: 'break', label: 'between terms', classScale: 0, ambient: 0.3 };
 }

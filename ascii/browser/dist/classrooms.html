@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Wheeler Hall · Indoor Walk</title>
+  <title>Campus Indoor Walk</title>
   <style>
     :root {
       color-scheme: dark;
@@ -30,12 +30,13 @@
     .back:hover { color: var(--gold); }
     .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 16px; padding-block: 13px 10px; border-bottom: 1px solid var(--line); background: #111d19b8; }
     label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
-    select, button { min-height: 36px; border: 1px solid #53665a; border-radius: 5px; color: #f3eedf; background: #202e27; font: inherit; }
+    input[type=search], select, button { min-height: 36px; border: 1px solid #53665a; border-radius: 5px; color: #f3eedf; background: #202e27; font: inherit; }
     select { padding: 0 31px 0 10px; }
     button { padding: 0 12px; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
     button:hover:not(:disabled) { border-color: #c2aa70; background: #2d3b31; }
     button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: .45; cursor: not-allowed; }
+    input[type=search] { width:clamp(10rem,22vw,19rem); padding:0 10px; }
     #room { min-width: 210px; }
     #floor { min-width: 145px; }
     #transport { min-width: 118px; }
@@ -44,7 +45,7 @@
     #ride { color: #d9e9f4; }
     #message { flex-basis: 100%; min-height: 19px; margin: 0; color: #d4d9cd; font-size: 12px; }
     .stage { position: relative; min-height: 360px; height: min(70vh, 820px); overflow: hidden; background: #a9b5a6; isolation: isolate; }
-    .stage::before { content: "WHEELER HALL  /  INDOOR WALK"; position: absolute; z-index: 1; top: 18px; right: 22px; color: #f4ecd3c7; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; pointer-events: none; text-shadow: 0 1px 8px #17241c; }
+    .stage::before { content: attr(data-building); position: absolute; z-index: 1; top: 18px; right: 22px; color: #f4ecd3c7; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; pointer-events: none; text-shadow: 0 1px 8px #17241c; }
     .stage::after { content: attr(data-transfer); pointer-events: none; position: absolute; z-index: 2; top: 58px; left: 18px; padding: 9px 12px; border: 1px solid #cdbb87; border-radius: 5px; color: #f5ecd0; background: #1d3029eF; box-shadow: 0 8px 25px #0f191755; font-size: 12px; }
     .stage:not([data-transfer])::after { display: none; }
     .stage canvas { display: block; width: 100%; height: 100%; outline-offset: -3px; touch-action: none; }
@@ -70,7 +71,8 @@
       .seal { width: 32px; height: 32px; }
       .controls { align-items: stretch; gap: 8px; }
       .controls label { flex: 1 1 42%; }
-      #room { min-width: 0; }
+      input[type=search] { width:clamp(10rem,22vw,19rem); padding:0 10px; }
+    #room { min-width: 0; }
       #floor, #transport { min-width: 0; width: 100%; }
       .stage { height: 62vh; min-height: 330px; }
       .stage::before { top: auto; bottom: 14px; right: auto; left: 14px; }
@@ -92,7 +94,7 @@
         <span class="seal" aria-hidden="true">W</span>
         <div>
           <p class="eyebrow">BERKELEY CAMPUS WALKS</p>
-          <h1>Wheeler Hall · Indoor Walk</h1>
+          <h1>Campus Indoor Walk</h1>
         </div>
       </div>
       <button class="back" id="exit">← Back to campus</button>
@@ -102,15 +104,17 @@
       <label>Destination
         <select id="room"><option value="">Choose a room</option></select>
       </label>
-      <label>Viewing floor
+      <label>Preview floor
         <select id="floor"></select>
       </label>
       <label>Floor change
-        <select id="transport"><option value="lifts">Elevator</option><option value="stairs">Stairs</option></select>
+        <select id="transport"><option value="auto">Automatic</option><option value="lifts">Elevator</option><option value="stairs">Stairs</option></select>
       </label>
+      <button id="return-floor" hidden>Return to walker</button>
+      <button id="cancel" hidden>Cancel route</button>
       <button id="follow" disabled>Follow route</button>
       <button id="ride" disabled>Use elevator · E</button>
-      <output aria-live="polite" id="message">Loading Wheeler floor drawings…</output>
+      <output aria-live="polite" id="message">Loading floor drawings…</output>
     </section>
 
     <div class="stage">
@@ -120,10 +124,10 @@
         <button disabled id="zoomin" aria-label="Zoom in">+</button>
         <button id="resetview">Reset view</button>
       </div>
-      <canvas id="scene" tabindex="0" aria-label="Interactive 3D Wheeler interior"></canvas>
+      <canvas id="scene" tabindex="0" aria-label="Interactive ASCII interior"></canvas>
       <div class="mini">
         <button id="expand" aria-expanded="false">Expand floor map</button>
-        <svg tabindex="0" aria-label="Wheeler teaching spaces, numbered classrooms, and floor connectors"></svg>
+        <svg tabindex="0" aria-label="Mapped rooms, numbered classrooms, and floor connectors"></svg>
       </div>
     </div>
 
@@ -132,11 +136,11 @@
         <span>Teal · corridors</span><span>Terracotta · classrooms</span><span>Blue · elevators</span><span>Gold · route</span>
       </div>
       <p>Walk with WASD or arrows · Drag to look · Q/R to turn · E at a landing</p>
-      <p>South entrance · mezzanine and auditorium. North entrance · basement.</p>
+      <p data-wheeler>South entrance · mezzanine and auditorium. North entrance · basement.</p>
       <p class="note">The room layout and marked connectors follow supplied CAD sheets. Furnishings and stair motion are approximate; connector labels do not establish current service or step-free access.</p>
-      <a href="https://classrooms.berkeley.edu/topics/wheeler" target="_blank" rel="noopener">Classroom directory ↗</a>
-      <a href="https://odac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall" target="_blank" rel="noopener">Accessible entrance information ↗</a>
-      <a href="https://rtl.berkeley.edu/classroom-database/wheeler-0212" target="_blank" rel="noopener">Wheeler 212 reference photo ↗</a>
+      <a data-wheeler href="https://classrooms.berkeley.edu/topics/wheeler" target="_blank" rel="noopener">Classroom directory ↗</a>
+      <a data-wheeler href="https://odac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall" target="_blank" rel="noopener">Accessible entrance information ↗</a>
+      <a data-wheeler href="https://rtl.berkeley.edu/classroom-database/wheeler-0212" target="_blank" rel="noopener">Wheeler 212 reference photo ↗</a>
       <p id="sheet" class="note"></p>
     </footer>
   </main>

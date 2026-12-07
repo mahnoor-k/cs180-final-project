@@ -187,7 +187,7 @@ public sealed partial class Walk
         Caps(g, "Campus walks", x, 86, gold);
         Text(g, "Walking controls", x - 2, 111, F("Georgia", 37), cream);
         string[,] rows = { { "W A S D  /  Arrows", "Walk in the direction of the screen." },
-                           { "Shift", "Hold while walking to run." },
+                           { "Shift", "Hold Shift to run." },
                            { "+  /  −  /  Wheel", "Change the view from the tower skyline to individual glyphs." },
                            { "M", "Drag the map. Select a landmark to visit or pin." },
                            { "J", "Read field notes as you discover the landmarks." },

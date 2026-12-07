@@ -50,6 +50,14 @@ export function interiorScene(canvas){
       objects.push({x,y,wall:true,height,a,b,room});
     }
     const openings=[...plan.doors.map(d=>lerp(d.hallPoint,d.roomPoint,.5)),...plan.passages.map(d=>lerp(d.a,d.b,.5))];
+    for(const edges of [plan.liftDoors,plan.stairDoors]){
+      for(const doors of Object.values(edges||{}))for(const door of doors)openings.push(lerp(door.p,door.inside,.5));
+    }
+    for(const door of plan.entrances||[])openings.push(lerp(door.p,door.outside,.5));
+    if(plan.campusEntry){
+      const [x,y]=plan.campusEntry.p;
+      objects.push({x,y,sign:'Campus exit'});
+    }
     function space(poly,number){
       floorPieces.push({poly,number});
       for(let i=0;i<poly.length;i++){
@@ -61,7 +69,7 @@ export function interiorScene(canvas){
           wall(lerp(a,b,j/count),lerp(a,b,(j+1)/count),number?2.95:2.7,number);
         }
       }
-      if(!number)return;
+      if(!number||!plan.source.startsWith('Wheeler')||!['20','106','150','212','300'].includes(number))return;
       const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
       const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
       const seminar=number==='106', clusters=number==='212', lecture=number==='150'||number==='20'||number==='300';
@@ -98,6 +106,7 @@ export function interiorScene(canvas){
     for(const d of plan.doors){const [x,y]=d.hallPoint;if(plaques.some(v=>v.sign===d.room && Math.hypot(v.x-x,v.y-y)<3))continue;const plaque={x,y,sign:d.room};plaques.push(plaque);objects.push(plaque);}
   }
   function draw(plan,state,route,progress=0){
+    if(!canvas.clientWidth || !canvas.clientHeight)return;
     if(model!==plan){model=plan;cachedOverview='';build(plan);lastPoint=null;pan=[0,0];}
     last=[plan,state,route,progress]; const focus=state?.p || plan.outline[0];
     if(lastPoint){const dx=focus[0]-lastPoint[0],dy=focus[1]-lastPoint[1];
@@ -109,7 +118,7 @@ export function interiorScene(canvas){
     g.setTransform(ratio,0,0,ratio,0,0);
     if(!overview&&state){
       drawFirstPerson(g,w,h,[...focus,1.6+progress*.18],yaw,look,floorPieces,objects,route,weave);
-      ascii.out.setTransform(ratio,0,0,ratio,0,0);ascii.out.drawImage(raster,0,0,w,h);
+      ascii.paint(raster,w,h,Math.max(1,zoom));
       cachedOverview='';return;
     }
     let center=focus, scale=25*zoom;

@@ -1,0 +1,32 @@
+{
+  "wheelerhall": {
+    "name": "Wheeler Hall",
+    "level": "F01",
+    "door": 0,
+    "goal": [
+      65,
+      -109
+    ],
+    "entry": "south entrance"
+  },
+  "dwinellehall": {
+    "name": "Dwinelle Hall",
+    "level": "F0D",
+    "door": 0,
+    "goal": [
+      -29,
+      -155
+    ],
+    "entry": "Level D entrance"
+  },
+  "socialsciences": {
+    "name": "Social Sciences Building",
+    "level": "F01",
+    "door": 0,
+    "goal": [
+      172,
+      -204
+    ],
+    "entry": "Floor 1 entrance"
+  }
+}

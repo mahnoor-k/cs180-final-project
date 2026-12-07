@@ -20,13 +20,19 @@ export function makeGuide(world,places,buildings,visit,pin,progress){
   sheet.style.transform='translate('+panX+'px,'+panY+'px)';
   function position(el,xy){const [x,y]=point(xy);el.style.left=x+'px';el.style.top=y+'px'}
   markers.forEach((el,i)=>position(el,anchors[i]));position(sheet.querySelector('b'),progress().position);
+ // Gold badges mark where each professor was last met.
+ sheet.querySelectorAll('.prof-mark').forEach(el=>el.remove());
+ for(const f of progress().faculty||[]){
+  const el=document.createElement('i');el.className='prof-mark';el.textContent=f.badge;el.title='Met '+f.name+' here';
+  sheet.append(el);position(el,f.at);
+ }
  }
  function choose(i){
   selected=i;buttons.forEach((b,j)=>b.ariaPressed=String(j===i));markers.forEach((b,j)=>b.ariaPressed=String(j===i));
   notes.replaceChildren();const heading=document.createElement('h3');heading.textContent=places[i].Name;
   const p=document.createElement('p');const seen=(progress().visits&(1<<i))!==0;
   const distance=Math.round(Math.hypot(places[i].X-progress().position[0],places[i].Y-progress().position[1]));
-  p.textContent=mode==='journal'?(seen?places[i].Note:'Walk to this landmark to add its entry to your field notes.'):places[i].Kind+' ? '+distance+' m from your position';
+  p.textContent=mode==='journal'?(seen?places[i].Note:'Walk to this landmark to add its entry to your field notes.'):places[i].Kind+' · '+distance+' m from your position';
   buttons.forEach((button,j)=>button.dataset.seen=String(!!(progress().visits&(1<<j))));notes.append(heading,p);
   pane.querySelector('.count').textContent=places.filter((p,i)=>progress().visits&(1<<i)).length+' / 9 discovered';
   pane.querySelector('.pin').textContent=progress().pin===i?'Remove pin':'Pin to compass';

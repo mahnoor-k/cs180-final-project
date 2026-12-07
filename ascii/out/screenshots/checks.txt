@@ -1,0 +1,31 @@
+PASS  campus footprint includes Haas and excludes off-campus and underground structures
+PASS  tower collision
+PASS  arrival and discovery at Doe Memorial Library
+PASS  arrival and discovery at Memorial Glade
+PASS  arrival and discovery at Sather Tower
+PASS  arrival and discovery at South Hall
+PASS  arrival and discovery at Strawberry Creek
+PASS  arrival and discovery at Sather Gate
+PASS  arrival and discovery at Wheeler Hall
+PASS  arrival and discovery at The Gateway
+PASS  arrival and discovery at Sproul Plaza
+PASS  reverse camera heading preserves zoom
+PASS  plus and minus zoom
+PASS  walking and Shift run speeds
+PASS  all field notes collected
+PASS  keyboard movement
+PASS  camera settles
+PASS  map opens
+PASS  keyboard landmark travel
+120 moving frames, 1280 x 800, software bitmap target: 19.17 ms/frame
+Sather Tower moving render, median 29.93 ms, p95 42.86 ms
+Strawberry Creek moving render, median 21.91 ms, p95 31.25 ms
+Sather Gate moving render, median 29.21 ms, p95 41.36 ms
+PASS  bridge deck elevation
+PASS  both ends of each flight retain their tread elevation
+PASS  field journal opens
+PASS  canopy control
+PASS  saved position, east-side view, pin and field notes restore
+PASS  native window dispatches the map shortcut
+PASS  drag pans map without selecting a landmark (1101 sampled pixels moved)
+PASS  native window returns to walking

@@ -76,14 +76,56 @@ def run():
         for t in np.linspace(0, 1, 101):
             pos = np.array(a) * (1 - t) + np.array(b) * t
             assert component(*pos) == cids[0], pos
-    from shapely.geometry import LineString
+    from shapely.geometry import LineString, Polygon, Point
     from shapely.ops import unary_union
+
+    ends = {}
+    for stair in geo["stairs"]:
+        for end in stair["path"]:
+            ends.setdefault(tuple(end[:2]),[]).append(stair)
+    joined = landings = 0
+    for deck in geo["decks"]:
+        if len(deck["path"]) <= 2 and not deck.get("landing"):
+            continue
+        faces = deck["faces"]
+        triangles = [Polygon([p[:2] for p in face]) for face in faces]
+        surface = unary_union(triangles)
+        assert surface.is_valid and surface.area > 0
+        assert abs(sum(t.area for t in triangles)-surface.area) < 1e-6
+        heights = {}
+        for face in faces:
+            for x,y,z in face:
+                assert np.isfinite([x,y,z]).all()
+                assert abs(heights.setdefault((x,y),z)-z) < 1e-6
+        if deck.get("landing"):
+            assert component(surface.centroid.x,surface.centroid.y) != 0
+            assert max(heights.values())-min(heights.values()) < 1e-6
+            for end in deck["path"]:
+                assert surface.distance(Point(end[:2])) < 1e-6
+                for stair in ends[tuple(end[:2])]:
+                    axis = LineString([p[:2] for p in stair["path"]])
+                    treads = axis.buffer(stair["width"]/2,cap_style="flat")
+                    assert surface.intersection(treads).area < 1e-6
+            landings += 1
+        else:
+            axis = LineString([p[:2] for p in deck["path"]])
+            outline = axis.buffer(deck["width"]/2,cap_style="flat",join_style="bevel")
+            assert surface.symmetric_difference(outline).area < 1e-6
+            for edge in deck["sides"]:
+                rail = LineString([p[:2] for p in edge])
+                assert outline.boundary.buffer(1e-6).covers(rail)
+            joined += 1
+    for building in geo["buildings"]:
+        shape = Polygon(building["rings"][0],building["rings"][1:])
+        assert shape.is_valid, building["name"]
+        top = unary_union([Polygon(face) for face in building["tri"]])
+        assert shape.symmetric_difference(top).area < 1, building["name"]
 
     streams = unary_union([LineString(p) for p in geo["creeks"]])
     creek_decks = [
         LineString([p[:2] for p in d["path"]])
         for d in geo["decks"]
-        if not d.get("raised")
+        if not d.get("raised") and not d.get("landing")
     ]
     creek_decks = [line for line in creek_decks if line.intersects(streams)]
     covered = [LineString(p) for p in geo["passagePaths"]]
@@ -100,6 +142,7 @@ def run():
         "All nine approaches share one four-connected component in the half-meter collision mask.",
         "The Sather Road bridge and the full Hearst-to-campus Gateway passage are walkable.",
         f"Sampled the centerlines of {len(covered)} mapped covered ways and building passages and {len(creek_decks)} creek crossings inside the playable boundary.",
+        f"Verified {joined} continuous bent decks, {landings} level stair landings and {len(geo['buildings'])} footprint triangulations.",
         "Verified the tower height, projected coordinates, footprint collision and the south-to-north gate/library/glade ordering.",
     ]
     (ROOT / "screenshots").mkdir(exist_ok=True)

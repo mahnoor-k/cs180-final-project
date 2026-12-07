@@ -11,6 +11,10 @@ const wallFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numer
 const labelFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 const clockFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const satelliteFresh = satellite => {
+    const time = Date.parse(satellite?.scan_start || satellite?.captured_at || '');
+    return Number.isFinite(time) && Date.now() >= time && Date.now() - time <= 30 * 60_000;
+  };
 
 // Berkeley wall-clock day (YYYY-MM-DD) + minutes after midnight → epoch ms (DST aware).
 export function zonedTime(day, minutes) {
@@ -34,10 +38,6 @@ export function createConditions(onPanel = () => {}) {
   let lastStats = null;
   let forecast = null, live = null, satellite = null, useSatellite = false, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
-  const satelliteFresh = () => {
-    const time = Date.parse(satellite?.scan_start || satellite?.captured_at || '');
-    return Number.isFinite(time) && Date.now() >= time && Date.now() - time <= 30 * 60_000;
-  };
 
   function resolve() {
     const ms = now(), date = new Date(ms), time = campusTimeFeatures(date);
@@ -47,7 +47,7 @@ export function createConditions(onPanel = () => {}) {
     if (state.mode === 'live') {
       sky = liveSky(live);
       const prediction = satellite?.prediction;
-      if (useSatellite && state.clock === 'live' && prediction?.scene_eligible && satelliteFresh() && Number.isFinite(prediction.cloud_cover)) {
+      if (useSatellite && state.clock === 'live' && prediction?.scene_eligible && satelliteFresh(satellite) && Number.isFinite(prediction.cloud_cover)) {
         sky = { ...sky, cloud: clamp(sky.cloud * 0.75 + prediction.cloud_cover * 0.25, 0, 1) };
       }
     }
@@ -77,7 +77,7 @@ export function createConditions(onPanel = () => {}) {
     const reading = live ? `${liveSky(live).label}, ${Math.round(live.temperature)}°C, wind ${Math.round(live.wind)} km/h from ${compass(live.windDirection ?? 0)}, visibility ${Math.round((live.visibility ?? 0) / 1000)} km` : 'Live weather unavailable';
     $('weather-reading').textContent = state.mode === 'live' ? `Berkeley ${when ? '(' + when + ')' : ''}: ${reading}` : `${sky.label} override · actual Berkeley: ${reading}`;
     const prediction = satellite?.prediction;
-    const currentSatellite = Boolean(prediction?.scene_eligible && satelliteFresh());
+    const currentSatellite = Boolean(prediction?.scene_eligible && satelliteFresh(satellite));
     const cvReading = $('satellite-reading');
     const cvMeta = $('satellite-meta');
     const cvState = $('satellite-state');
@@ -108,11 +108,11 @@ export function createConditions(onPanel = () => {}) {
     }
     if (motionReading) {
       const motion = satellite?.motion;
-      if (satellite?.available && satelliteFresh() && motion?.status === 'ready') {
+      if (satellite?.available && satelliteFresh(satellite) && motion?.status === 'ready') {
         const arrows = { north: '↑', northeast: '↗', east: '→', southeast: '↘', south: '↓', southwest: '↙', west: '←', northwest: '↖' };
         const signal = motion.quality === 'low' ? ' · low-confidence estimate' : '';
         motionReading.textContent = `Cloud tops moving ${arrows[motion.direction] || '·'} ${motion.direction} · ${motion.speed_kmh} km/h over ${motion.interval_minutes} min${signal}`;
-      } else if (!satelliteFresh()) {
+      } else if (!satelliteFresh(satellite)) {
         motionReading.textContent = 'Cloud motion unavailable · waiting for fresh scans';
       } else if (motion?.status === 'uncertain') {
         motionReading.textContent = 'Cloud motion unclear in these scans';

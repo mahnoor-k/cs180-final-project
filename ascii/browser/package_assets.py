@@ -8,6 +8,7 @@ dest=root/'dist'/'data'
 dest.mkdir(parents=True,exist_ok=True)
 world=json.loads((data/'world.json').read_text())
 meta={k:world[k] for k in ('west','south','w','h','stairs','decks')}
+meta['leafTrees']=[tree[:3] for tree in world['trees'][::4]]
 meta['places']=[[n,float(x),float(y)] for n,x,y in re.findall(r'new Site\("([^"]+)", "[^"]+", ([-.\d]+), ([-.\d]+)',(native/'src/Campus.cs').read_text(encoding='utf-8-sig'))]
 meta['tiles']={}
 for heading in ['north','campus','east']:

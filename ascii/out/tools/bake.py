@@ -106,6 +106,8 @@ class Scene:
         self.water_depth = (
             distance_transform_edt(self.land[..., 0] == 5).astype("f") * 0.5
         )
+        # A surveyed bank is a stronger cue to water direction than a screen-space wave.
+        self.lawn_edge = distance_transform_edt(np.isin(self.land[..., 0], (0, 1, 8))).astype("f") * .5
         pp = np.array(
             [
                 project(x, y, z)[:2]
@@ -286,27 +288,46 @@ class Scene:
             hue[shallows] = np.array([132, 125, 102]) * (
                 0.78 + 0.33 * bed[shallows, None]
             )
-            wave = np.sin(x * 2.2 + np.sin(y * 2) * 0.7 + y * 4.3)
-            light += water * (wave > 0.65) * (0.22 + 0.23 * r)
-            ch = palette(":-=+;x-=+", r)
-            drift = np.sin(x * 0.83 + y * 0.33 + 2.6 * cl)
+            depth = self.water_depth[iy, ix]
+            # Narrow, gently broken reflections run parallel to the shoal contours.
+            wave = np.cos(depth*5.4 + .85*np.sin(x*.72+y*.39) + 1.6*bed)
+            deep = water & ~shallows
+            hue[deep] = np.array([49,109,108]) + (bed[deep,None]-.35)*[26,47,42]
+            light += water * (wave > .66) * (.20 + .22*r)
+            beach = grass & (self.lawn_edge[iy,ix] < 1.6) & (k != 6) & (k != 7)
+            hue[...,0] += beach*(12+9*fine)
+            hue[...,1] -= beach*3
+            ch = palette("..:,;-", r)
+            drift = np.sin(x * 0.47 + y * 0.29 + 4.8 * cl + fine * 0.45)
             ch[grass] = np.where(
                 drift[grass] > 0.22,
-                palette("j/i", r[grass]),
+                palette(",//j", r[grass]),
                 np.where(
                     drift[grass] < -0.22,
-                    palette("vY'", r[grass]),
+                    palette("v\\,'", r[grass]),
                     palette(",;:", r[grass]),
                 ),
             )
 
-            ch[path | (k == 11) | (k == 12)] = palette(
-                "=+:-", r[path | (k == 11) | (k == 12)]
-            )
+            # Keep stone fields quiet; draw joints and brick courses at their actual coordinates.
+            ch[path] = palette("..,:'", r[path])
+            ch[path & seam] = byte("-")
+            mortar = np.mod(along, .48) < .12
+            perp = np.mod(across + np.floor(along/.48)*.46, .92) < .12
+            ch[brick] = palette(".,:;", r[brick])
+            ch[brick & mortar] = byte("-")
+            ch[brick & ~mortar & perp] = byte(":")
+            ch[tread] = np.where(steps[tread] < .36, byte("="), byte("."))
+            # A common golden-green light ties the lawn together in broad patches.
+            hue[...,0] += grass * (cl-.5)*15
+            hue[...,2] += grass * (1-cl)*8
             ch[water] = np.where(
                 wave[water] > 0.15, byte("~"), palette("._:", r[water])
             )
             ch[shallows] = palette("o~:-", r[shallows])
+            rocks = shallows & (bed > .61)
+            ch[rocks] = palette("oc:",r[rocks])
+            hue[rocks] += [22,16,7]
             ch[leaves] = byte("*")
             fg = ink(hue * light[..., None] * 1.04)
             dd = np.rint((n * C + z * S) * 16).astype("int16")
@@ -488,7 +509,12 @@ class Scene:
                 ao += np.clip((difference - 1.45) / 3.6, 0, 1) * np.clip(
                     (48 - difference) / 16, 0, 1
                 )
-            colors *= 1 - 0.072 * ao[:, :, None]
+            # Cool occluded planes; preserve warm stone glints along the projecting cornice.
+            colors *= 1 - ao[:,:,None] * np.array([.083,.071,.051])
+            luma = colors @ np.array([.27,.61,.12])
+            warmth = np.clip((luma-118)/95,0,1)
+            colors += warmth[:,:,None] * np.array([10,6,-1])
+
             colors += spread[:, :, None] * np.array([38, 23, 7])
             k = y - y0
             n = min(64, self.hh - y)
@@ -534,7 +560,7 @@ def shade(u, v, x, y, mat, p):
         return ink(tone * grain[:, None]), np.where(letters, byte("#"), byte("-"))
     if mat == "trim":
         color, br = p
-        return ink(np.array(color) * (grain * br)[:, None]), palette("xxnoe+=", r)
+        return ink(np.array(color) * (grain * br)[:, None]), palette(".,:--", r)
     if mat == "deck":
         seam = (np.mod(u, 0.90) < 0.15) | (
             np.mod(v + np.floor(u / 0.90) * 0.70, 1.45) < 0.12
@@ -561,12 +587,10 @@ def shade(u, v, x, y, mat, p):
         col[fins] = [231, 226, 211]
         col[(pane >= 0.26) & (pane < 0.48)] *= 0.67
         col[story < 0.31] = [190, 191, 178]
-        return ink(col * light[:, None]), palette("|H:x", r)
+        return ink(col * light[:, None]), np.where(fins,byte("|"),np.where(story < .31,byte("-"),palette(".:'i",r)))
     if mat == "flat":
         seams = (np.mod(u, 6.4) < 0.10) | (np.mod(v, 9.6) < 0.14)
-        return ink(np.array(p[0]) * (grain * (p[1] - seams * 0.11))[:, None]), palette(
-            "-=:+", r
-        )
+        return ink(np.array(p[0]) * (grain * (p[1] - seams * 0.11))[:, None]), np.where(seams,byte("-"),palette(".,:-",r))
     if mat == "roof":
         col, br = p
         tile = np.mod(u, 0.69) < 0.14
@@ -574,7 +598,7 @@ def shade(u, v, x, y, mat, p):
         shadev = grain * (
             br + 0.08 * tile - 0.10 * course + 0.07 * cloud(u * 0.10, v * 0.12)
         )
-        return ink(np.array(col) * shadev[:, None]), palette("xx/z=+", r)
+        return ink(np.array(col) * shadev[:, None]), np.where(course,byte("="),np.where(tile,byte("/"),palette(".,:-",r)))
     if mat == "facade":
         return campus_facade(u, v, r, grain, *p)
     width, height, br, style, seed, levels, north = p
@@ -596,13 +620,14 @@ def shade(u, v, x, y, mat, p):
     if style == "tower":
         stone = np.array([243, 238, 221])
     base = np.tile(stone, (len(u), 1)).astype(float)
-    glyph = palette("axznuoe+=", r)
+    glyph = palette(".,::+-", r)
     blockW = 0.68 if vic else 2.1 if classical else 3.4
     blockH = 0.29 if vic else 0.73 if classical else 1.44
     seams = (np.mod(u + (np.floor(v / blockH) % 2) * blockW / 2, blockW) < 0.12) | (
         np.mod(v, blockH) < 0.11
     )
     light = grain * (br + 0.10 * cloud(u * 0.085, v * 0.12)) * (1 - 0.21 * seams)
+    glyph[seams] = byte("-")
     # Moulded base, projecting stringcourses, dentil frieze and deep eaves.
     light *= np.where(v < 1, 0.76, 1)
     light *= np.where(v < 0.32, 1.27, 1)
@@ -783,10 +808,10 @@ def shade(u, v, x, y, mat, p):
     # let the deep reveals and white stonework read at ordinary walking zoom.
     reflection = cloud(u * 0.16 + seed, v * 0.23)
     stripe = 0.5 + 0.5 * np.cos(a * 0.83 + v * 0.22)
-    pane = 0.70 + 0.33 * reflection + 0.16 * stripe
+    pane = 0.52 + 0.48 * reflection + 0.22 * stripe + 0.27 * v / height
     base[win] = np.array([70, 105, 121]) * pane[win, None]
     light[win] = 0.78 + 0.23 * reflection[win]
-    glyph[win] = palette("|:xH", r[win])
+    glyph[win] = np.where(pane[win] > 1.04,byte("/"),palette(".:i",r[win]))
     if vic:
         trim = (arch & ~win) & (v > 0.8) & (v < height - 1.6)
         base[trim] = [218, 190, 150]
@@ -906,7 +931,7 @@ def campus_facade(u, v, r, grain, width, h, br, kind, levels, normal):
     axis = np.mod(u, period) / period - 0.5
     pane = (abs(axis) < 0.26) & (fv > story * 0.22) & (fv < story * 0.82)
     br = grain * br
-    glyph = palette(":-=+x", r)
+    glyph = palette("..,:-", r)
     bar = (abs(axis) < 0.024) | (abs(fv / story - 0.56) < 0.023)
     if kind == "garage":
         pane = (abs(axis) < 0.44) & (fv > 0.58) & (fv < story - 0.29)
@@ -975,9 +1000,11 @@ def campus_facade(u, v, r, grain, width, h, br, kind, levels, normal):
             1,
         )
     refl = cloud(u * 0.19, v * 0.17)
-    col[pane] = np.array([67, 94, 102]) * (0.72 + 0.45 * refl[pane, None])
+    # A continuous reflection runs across adjacent glazing, interrupted by the mullions.
+    sky_mix = np.clip(.12 + .60*refl + .26*(fv/story) + .16*v/h,0,1)
+    col[pane] = np.array([35,56,59]) + sky_mix[pane,None]**2 * np.array([94,122,132])
     col[pane & bar] = [116, 128, 122]
-    glyph[pane] = byte("|")
+    glyph[pane] = np.where(sky_mix[pane]>.76,byte("/"),byte(":"))
     glyph[pane & bar] = byte("H")
     return ink(col * br[:, None]), glyph
 
@@ -1082,10 +1109,6 @@ def architectural_bays(sc, kind, A, B, n, z, h):
 
 def porch(sc, center, u, n, z, width, depth):
     trim = [207, 185, 155]
-    for j in range(13):
-        off = depth + (12 - j) * 0.35
-        sc.solid(center + n * off, u, width * 0.65, 0.37, 0.19 * (1 + j), trim, z)
-    sc.solid(center + n * depth * 0.5, u, width, depth, 2.51, trim, z)
     for side in (-1, 1):
         for at in (0.56, depth - 0.43):
             q = center + side * u * (width * 0.5 - 0.58) + n * at
@@ -1104,18 +1127,6 @@ def wheeler_front(sc, A, B, n, z, h):
     L = np.linalg.norm(B - A)
     if n[1] < -0.75:
         # Wide flight and seven recessed, round-headed entrance bays.
-        for j in range(10):
-            q = mid + n * (1.05 + (9 - j) * 0.50)
-            ground = sc.z(*q)
-            sc.solid(
-                q,
-                u,
-                L * 0.76,
-                0.53,
-                0.13 + j * 0.145,
-                [207, 204, 188],
-                min(ground, z - 0.55),
-            )
         for off in np.linspace(-0.288, 0.288, 7):
             q = mid + u * (L * off) + n * 0.39
             r = 1.37
@@ -1252,6 +1263,21 @@ def greek_theatre(sc):
     sc.solid(stage - facing * 0.8, tangent, 42, 4.35, 1.28, [210, 198, 171], z + 9.44)
 
 
+def foundation(sc, a, b, wall_bottom):
+    """Close dips along a wall without changing its facade pattern or upper elevation."""
+    along = b-a
+    length = np.linalg.norm(along)
+    samples = a + np.linspace(0,1,max(2,math.ceil(length*4)+1))[:,None]*along
+    lowest = sc.z(samples[:,0],samples[:,1]).min()
+    if lowest >= wall_bottom:
+        return
+    bottom = lowest-.25
+    normal = np.array([along[1],-along[0]])/length
+    sc.quad([[*a,bottom],[*b,bottom],[*b,wall_bottom],[*a,wall_bottom]],
+            [[0,bottom],[length,bottom],[length,wall_bottom],[0,wall_bottom]],
+            "trim",([158,155,141],.69+.29*max(0,normal@SUN)))
+
+
 def building(sc, b):
     xy = np.array(b["center"])
     height = b["height"]
@@ -1342,6 +1368,7 @@ def building(sc, b):
                         continue
                     normal = np.array([B[1] - A[1], A[0] - B[0]]) / L
                     low = min(z, sc.z(*A), sc.z(*B)) - 0.35
+                    foundation(sc,A,B,low)
                     pts = [[*A, low], [*B, low], [*B, z + opening], [*A, z + opening]]
                     sc.quad(
                         pts,
@@ -1434,6 +1461,8 @@ def building(sc, b):
             z0 = min(sc.z(*A), sc.z(*B), z) - 0.45
             if opening:
                 z0 = z + opening
+            else:
+                foundation(sc,A,B,z0)
             day = max(0, n @ SUN)
             br = 0.74 + 0.29 * day
             front = doe and n[1] > 0.8 and length > 40
@@ -2276,12 +2305,26 @@ def vegetation(sc):
             col = hue[ii] * br[:, None] * 1.28
             col[:, 0] += micro * 10
             col[:, 2] -= micro * 6
-            glyph = palette("rvjnY&*%tx", grain)
+            # Crown interiors read as a dark mass; light grazes the outer leaf clusters.
+            lit = micro + .45*sky[ii] + .26*sun[ii]
+            glyph = np.where(lit < .52, palette("m&xv",grain),
+                             np.where(lit > .98,palette("vY'j",grain),palette("vj/:",grain)))
+            col[:,0] += 7*np.maximum(0,lit-.8)
+            col[:,2] += 5*np.maximum(0,.65-lit)
             sc.put(tx, ty, dep[ii] + nz * radius[ii], ink(col), glyph, ids[ii])
 
 
-def bridges(sc):
+def bridges(sc, raised):
     for deck in sc.world["decks"]:
+        if bool(deck.get("raised")) != raised:
+            continue
+        if deck.get("faces"):
+            material, pigment = ("trim",[205,198,182]) if deck.get("landing") else ("deck",[153,150,135])
+            for face in deck["faces"]:
+                sc.tri(face,[p[:2] for p in face],material,(pigment,1))
+            for a,b in deck["sides"]:
+                bridge_side(sc,a,b,deck["width"])
+            continue
         for a, b in zip(deck["path"], deck["path"][1:]):
             a = np.array(a)
             b = np.array(b)
@@ -2301,25 +2344,31 @@ def bridges(sc):
                 ([153, 150, 135], 1),
             )
             for A, B in [(p0, p1), (p3, p2)]:
-                sc.quad(
-                    [A, B, [B[0], B[1], B[2] - 0.91], [A[0], A[1], A[2] - 0.91]],
-                    [[0, 1], [L, 1], [L, 0], [0, 0]],
-                    "trim",
-                    ([120, 128, 121], 0.78),
-                )
-                thick = deck["width"] > 10
-                cc = [161, 159, 141] if thick else [102, 122, 122]
-                for hh in [0.26, 1.03] if thick else [0.48, 0.92]:
-                    sc.stroke(
-                        [A[0], A[1], A[2] + hh],
-                        [B[0], B[1], B[2] + hh],
-                        0.21 if thick else 0.12,
-                        cc,
-                        "=+",
-                    )
-                for t in np.arange(0, 1, 1.15 / max(L, 1)):
-                    q = np.array(A) + (np.array(B) - A) * t
-                    sc.stroke(q, q + [0, 0, 1.04], 0.18 if thick else 0.12, cc, "I8")
+                bridge_side(sc, A, B, deck["width"])
+
+
+def bridge_side(sc, A, B, width):
+    A,B = np.array(A),np.array(B)
+    L = np.linalg.norm(B[:2]-A[:2])
+    sc.quad(
+        [A, B, [B[0], B[1], B[2] - 0.91], [A[0], A[1], A[2] - 0.91]],
+        [[0, 1], [L, 1], [L, 0], [0, 0]],
+        "trim",
+        ([120, 128, 121], 0.78),
+    )
+    thick = width > 10
+    cc = [161, 159, 141] if thick else [102, 122, 122]
+    for hh in [0.26, 1.03] if thick else [0.48, 0.92]:
+        sc.stroke(
+            [A[0], A[1], A[2] + hh],
+            [B[0], B[1], B[2] + hh],
+            0.21 if thick else 0.12,
+            cc,
+            "=+",
+        )
+    for t in np.arange(0, 1, 1.15 / max(L, 1)):
+        q = np.array(A) + (np.array(B) - A) * t
+        sc.stroke(q, q + [0, 0, 1.04], 0.18 if thick else 0.12, cc, "I8")
 
 
 def gate(sc):
@@ -2331,76 +2380,115 @@ def gate(sc):
     def P(t, h, d=0):
         return [*(c + u * t + n * d), z + h]
 
-    bronze = [67, 156, 146]
-    edge = [151, 207, 174]
-    stone = [230, 226, 210]
-    for t in [-10, -5.3, 5.3, 10]:
-        for off, size, h in [
-            (0, 1.68, 0.46),
-            (0.46, 1.38, 2.70),
-            (3.16, 1.65, 0.30),
-            (3.46, 1.02, 0.35),
-        ]:
-            sc.solid(c + u * t, u, size, size, h, stone, z + off)
-        sc.stroke(P(t, 3.8), P(t, 4.38), 0.34, [226, 229, 208], "@O")
+    patina = [86, 158, 140]
+    edge = [151, 187, 151]
+    recess = [43, 81, 73]
+    granite = [207, 204, 190]
 
-    def bar(a, b, r=0.17, col=bronze):
-        sc.stroke(P(*a), P(*b), r, col, "/X|s")
+    def bar(a, b, radius, color, marks):
+        sc.stroke(P(*a), P(*b), radius, color, marks)
 
     def arch(t):
-        return 4.10 + 1.86 * np.sqrt(max(0, 1 - (t / 5.45) ** 2))
+        return 4.10 + 1.86 * math.sqrt(max(0, 1 - (t / 5.45) ** 2))
 
-    for t in np.arange(-5.4, 5.39, 0.32):
-        for off in (0, 0.91):
-            bar((t, arch(t) + off), (t + 0.32, arch(t + 0.32) + off), 0.23, edge)
-        bar((t, arch(t)), (t + 0.27, arch(t) + 0.89), 0.105)
-    for side in [-1, 1]:
-        # The two smaller pedestrian portals are open to the bridge.
-        for h in (3.0, 3.71):
-            bar((side * 5.32, h), (side * 9.96, h), 0.18, edge)
-        for t in np.arange(5.4, 9.8, 0.40):
-            bar((side * t, 3.0), (side * (t + 0.28), 3.71), 0.11)
-        bar((side * 5.15, 3.3), (side * 5.15, 5.25), 0.26)
-    sc.stroke(P(0, 6.85), P(0, 7.66), 0.53, [211, 196, 130], "@&")
-    for side in (-1, 1):
-        for t in np.arange(5.25, 9.9, 0.33):
-            h = 3.55 + 1.04 * (1 - (t - 5.2) / 4.8)
-            bar((side * t, h), (side * (t + 0.32), h - 0.07), 0.19, edge)
-            bar((side * t, 3.0), (side * (t + 0.19), h), 0.11)
-        for t in (5.28, 9.96):
-            sc.solid(c + u * t * side, u, 1.32, 1.25, 0.20, edge, z + 3.94)
-            sc.stroke(P(side * t, 4.08), P(side * t, 4.58), 0.34, [232, 234, 216], "@O")
-    for side in (-1, 1):
-        for t in (5.28, 9.96):
-            for h, r, col in [
-                (3.93, 0.33, [63, 91, 83]),
-                (4.25, 0.33, [219, 230, 210]),
-                (4.55, 0.20, [87, 108, 96]),
-            ]:
-                sc.stroke(P(side * t, h), P(side * t, h + 0.16), r, col, "oO")
-        for t in (5.98, 9.22):
-            bar((side * t, 0.18), (side * t, 3.10), 0.16)
-    for j in range(26):
-        a, b = j * math.tau / 26, (j + 1) * math.tau / 26
-        bar(
-            (0.58 * math.cos(a), 7.29 + 0.70 * math.sin(a)),
-            (0.58 * math.cos(b), 7.29 + 0.70 * math.sin(b)),
-            0.14,
-            edge,
-        )
-    # The lettering is itself a row of printed characters embedded in the arch.
-    for j, letter in enumerate("SATHER GATE"):
+    # Project the arch and piers onto the receiving plane. Keep the paving glyphs
+    # visible through its shadow, including the gaps between the three portals.
+    def cast(t, h):
+        floor = c + u*t - SUN*h*.85
+        return np.asarray(project(*floor, z)[:2])
+
+    outline = [cast(t,h) for t in (-11,11) for h in (0,9)]
+    left,top = np.floor(np.min(outline,axis=0)-4).astype(int)
+    right,bottom = np.ceil(np.max(outline,axis=0)+4).astype(int)
+    if left >= sc.x0 and right <= sc.x0+sc.ww and top >= sc.y0 and bottom <= sc.y0+sc.hh:
+        size = (right-left,bottom-top)
+        mask = Image.new("L", tuple(3*d for d in size))
+        pen = ImageDraw.Draw(mask)
+        def shadow_point(t,h):
+            return tuple((cast(t,h)-[left,top])*3)
+        for t in (-10,-5.3,5.3,10):
+            pen.line([shadow_point(t,0),shadow_point(t,3.8)],fill=225,width=14)
+        for lo,hi in ((-9.9,-5.3),(-5.3,5.3),(5.3,9.9)):
+            points = [shadow_point(t,arch(t)+.42 if lo == -5.3 else 3.35)
+                      for t in np.linspace(lo,hi,32)]
+            pen.line(points,fill=195,width=8)
+        shade = np.asarray(mask.resize(size,Image.Resampling.LANCZOS))/255
+        region = sc.a[top-sc.y0:bottom-sc.y0,left-sc.x0:right-sc.x0]
+        rows = np.arange(top,bottom)[:,None]+.5
+        floor_depth = (rows/DY+z*C)*C/S + z*S
+        shade *= np.abs(region["depth"]/16-floor_depth)<2
+        for channel in ("fg","groundink"):
+            color = region[channel].astype("uint32")
+            rgb = np.stack([(color>>11)*255/31, ((color>>5)&63)*255/63,
+                            (color&31)*255/31], axis=-1)
+            region[channel][:] = np.where(shade>0,ink(rgb*(1-shade[:,:,None]*[.42,.34,.24])),color)
+
+    # Raised mouldings catch the sun above recessed marble panel fields.
+    for t in (-10, -5.3, 5.3, 10):
+        for bottom, width, height, color in (
+            (0, 1.68, .32, granite), (.32, 1.50, .18, [218, 214, 198]),
+            (.50, 1.36, 2.64, granite), (3.14, 1.52, .17, granite),
+            (3.31, 1.68, .19, [227, 223, 207]), (3.50, 1.15, .22, granite),
+        ):
+            sc.solid(c + u*t, u, width, width, height, color, z+bottom)
+        for side in (-1, 1):
+            sc.solid(c + u*t + n*(side*.69), u, .87, .09, 1.85,
+                     [183, 180, 165], z+.85)
+            sc.solid(c + u*t + n*(side*.75), u, .66, .05, 1.53,
+                     [223, 218, 198], z+1.02)
+        for low, high, radius, color, marks in (
+            (3.72, 3.90, .37, recess, "=-"), (3.94, 4.36, .33, [231, 232, 207], "o()"),
+            (4.38, 4.50, .30, patina, "=-"), (4.50, 4.67, .15, recess, "^"),
+        ):
+            bar((t,low), (t,high), radius, color, marks)
+
+    # The inscription occupies a solid ribbon. The narrow upper rail has open eyes.
+    samples = np.linspace(-5.40,5.40,55)
+    for a,b in zip(samples,samples[1:]):
+        for off, radius, color, marks in (
+            (.08,.14,recess,"-="), (.38,.32,patina,"=:-"), (.73,.16,edge,"-"),
+            (1.13,.12,patina,"=-"),
+        ):
+            bar((a,arch(a)+off), (b,arch(b)+off), radius,color,marks)
+    for t in np.arange(-5.05,5.2,.56):
+        bar((t,arch(t)+.75), (t,arch(t)+1.13), .11,recess,"()")
+    def shoulder(q):
+        return 3.32 + .96*((10-q)/4.7)**1.7
+
+    for side in (-1,1):
+        for t in np.linspace(5.3,9.65,16):
+            end=t+.29
+            bar((side*t,shoulder(t)), (side*end,shoulder(end)), .16,patina,"-/")
+        bar((side*5.30,3.02), (side*9.95,3.02), .16,recess,"=-")
+        for t in np.arange(5.7,9.8,.65):
+            bar((side*t,3.04), (side*(t+.20),shoulder(t)), .105,edge,"s/")
+        for t in (5.98,9.22):
+            bar((side*t,.18), (side*t,3.10), .13,patina,"|i")
+
+    # Open bronze wreath with paired leaf sprays and a radial centre.
+    for j in range(32):
+        a,b = j*math.tau/32,(j+1)*math.tau/32
+        bar((.72*math.cos(a),7.66+.82*math.sin(a)),
+            (.72*math.cos(b),7.66+.82*math.sin(b)),.14,patina,"o(")
+    for j in range(8):
+        a=j*math.tau/8
+        bar((0,7.66),(.46*math.cos(a),7.66+.53*math.sin(a)),.095,edge,"*/")
+    for side in (-1,1):
+        for j in range(4):
+            t=.51+.32*j
+            base=7.18-.09*j
+            bar((side*t,base), (side*(t+.37),base+.32-.035*j),.13,patina,"v/")
+    # Set raised letters on the camera-facing side of the ribbon in every view.
+    facing = 1 if n @ [NX, NY] >= 0 else -1
+    bar((0,7.58,.21*facing),(0,7.73,.21*facing),.19,[198,205,157],"*")
+    reading = 1 if u @ [RX, RY] >= 0 else -1
+    for j,letter in enumerate("SATHER GATE"):
         if letter == " ":
             continue
-        t = (j - 5) * 0.65 * (1 if RX > 0 else -1)
-        xx, yy, dd = project(*P(t, arch(t) + 0.46, 0.35))
-        sc.put(
-            np.array([round(xx)]),
-            np.array([round(yy)]),
-            np.array([dd + 0.37]),
-            np.array([ink([242, 219, 158])]),
-            np.array([ord(letter)], "B"),
-        )
+        t=(j-5)*.42*reading
+        xx,yy,dd=project(*P(t,arch(t)+.40,.21*facing))
+        sc.put(np.array([math.floor(xx)]),np.array([math.floor(yy)]),
+               np.array([dd+.31]),np.array([ink([219,224,185])]),np.array([ord(letter)],"B"))
 
 
 def furniture(sc):
@@ -2511,11 +2599,7 @@ if __name__ == "__main__":
         print("Character field", s.ww, s.hh, flush=True)
         s.ground()
         print("Terrain done", round(time.perf_counter() - start, 1), flush=True)
-        for b in s.world["buildings"]:
-            building(s, b)
         for flight in s.world["stairs"]:
-            if flight.get("modeled"):
-                continue
             a, b = np.array(flight["path"])
             d = b - a
             if not s.inside(np.linalg.norm(d) * 6 + 100, *a):
@@ -2525,6 +2609,13 @@ if __name__ == "__main__":
             for k in range(count):
                 aa, bb = a + d * k / count, a + d * (k + 1) / count
                 top = aa[2] + 0.08
+                if flight.get("modeled"):
+                    # These entrance flights stand above grade. Close their sides
+                    # down to the terrain using the same tread tops as the walker.
+                    base = min(s.z(*(end[:2]+side*n)) for end in (aa,bb) for side in (-1,1))-.25
+                    s.solid((aa[:2]+bb[:2])*.5, unit(d[:2]), np.linalg.norm(bb[:2]-aa[:2]),
+                            flight["width"], max(.02,top-base), [205,198,182], min(base,top-.02))
+                    continue
                 pts = [
                     [*(aa[:2] + n), top],
                     [*(bb[:2] + n), top],
@@ -2552,6 +2643,13 @@ if __name__ == "__main__":
                     ([143, 139, 126], 0.82),
                 )
                 s.stroke([*lip[0], top], [*lip[1], top], 0.085, [222, 214, 194], "=-")
+        # Keep the public walking layer available behind opaque buildings and crowns.
+        # Elevated connectors belong to the later pass so the route beneath stays visible.
+        bridges(s, raised=False)
+        s.a["groundink"] = s.a["fg"]
+        s.a["groundchar"] = s.a["ch"]
+        for b in s.world["buildings"]:
+            building(s, b)
         for roof in s.world["shelters"]:
             poly = Polygon(roof["ring"])
             c = poly.centroid
@@ -2564,7 +2662,7 @@ if __name__ == "__main__":
                 s.tri([[*q, top] for q in pts], pts, "flat", ([170, 176, 168], 1.02))
             for q in list(poly.minimum_rotated_rectangle.exterior.coords)[:4]:
                 s.stroke([*q, s.z(*q)], [*q, top], 0.15, [120, 123, 115], "I|")
-        bridges(s)
+        bridges(s, raised=True)
         gate(s)
         # Ludwig’s Fountain on Upper Sproul, with a broad circular sitting rim.
         center = np.array([45.185, -269.994])

@@ -1,6 +1,18 @@
-﻿# Berkeley Campus Walks
+# Berkeley Campus Walks
 
 Explore the UC Berkeley campus as a colored ASCII world. This folder contains the Windows game, a static browser port, the runtime data for both, and the source and survey inputs used to rebuild them.
+
+## Walk to a room in the browser game
+
+Search by building, room number, or floor in the campus header. Follow the gold dots to the marked entrance and press E. Indoors, the map shows your current route, the destination door, and numbered stairs and elevators. Walk with the existing controls or select **Follow route**. The floor selector previews the drawing. **Return to walker** restores your physical floor. Selecting a room in another building routes you back to the exit before the outdoor leg.
+
+| Building | Sheets with indexed rooms | Campus entry |
+| --- | --- | --- |
+| Wheeler Hall | B01, B02, F01 through F04 | South entrance, F01 |
+| Dwinelle Hall | Levels A, B, C, D, E, G, FF1 and FF2 | Level D |
+| Social Sciences Building | B01 and F01 through F09 | F01 |
+
+The index includes rooms whose outlines are known but whose doors or connecting corridors could not be matched. The planner explains those gaps. More details and rebuild commands are in [the browser navigation notes](browser/NAVIGATION.md).
 
 ## Play in a desktop browser
 
@@ -37,7 +49,7 @@ Crowds are estimated from historical patterns and schedules, not live camera cou
 
 The crowd model adds seeded randomness to route and spawn choices. Campus activity is highest on weekdays during class hours, fades in the evening and overnight, and drops to a small background level on weekends. On Tuesday and Thursday evenings, walkers head from campus gates and hubs toward Frat Row on Piedmont and the Telegraph/Durant bar area, including Kip’s; later flows head back toward campus exits and hubs. These are simulated routines, not measured attendance or a real-time event feed.
 
-The **Professor Pokédex** has ten collectible faculty cards. Find a numbered faculty avatar, move close, and press **E** to unlock the card. The collection saves in the browser. Cards contain a short research summary and a link to the faculty member's official Berkeley profile; there is no conversation feature. The avatars and their routes are fictional and do not represent professors' real-time locations.
+The **Professor Pokédex** has twelve collectible faculty cards. Each professor has their own pixel avatar, styled after public photos (hair, glasses, usual outfit), drawn in `browser/dist/faculty-sprites.js`. Find a numbered avatar, move close, and press **E** to talk: a Pokémon-style dialogue box shows their portrait and a few first-person lines, each paraphrasing a public fact with a **source** link. Talking unlocks the card, which holds a short research summary, the same lines, and a link to the official Berkeley profile. The collection saves in the browser. Alexei (Alyosha) Efros and Ren Ng, who teach CS 180 in Fall 2026, pace the plaza south of The Gateway, where the course meets. The other avatars' routes are fictional and do not represent professors' real-time locations.
 
 Class times and rooms come from `browser/dist/data/class-flows.json`. Generate it with `python3 browser/fetch_class_flows.py`, which scrapes the Fall 2026 schedule on classes.berkeley.edu. Pages are cached in `.class-cache/`. Detail pages are slow, so `--cache-only` skips any page that is not already cached. Sections without an enrollment count use typical sizes, such as 60 for a lecture and 22 for a discussion. The committed file was built from about 200 detail pages, so most sizes are typical values rather than real enrollment. Without the file, the game falls back to the hourly curve alone.
 

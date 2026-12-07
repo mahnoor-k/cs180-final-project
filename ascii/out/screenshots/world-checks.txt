@@ -1,0 +1,8 @@
+All character tiles passed ZIP CRC and length checks.
+1,324 tiles; 20,472,700 visible cells. All surfaces use printable ASCII.
+Exterior land is blocked, the underground stacks are excluded, and Wurster retains its surveyed upper tower.
+All nine approaches share one four-connected component in the half-meter collision mask.
+The Sather Road bridge and the full Hearst-to-campus Gateway passage are walkable.
+Sampled the centerlines of 31 mapped covered ways and building passages and 21 creek crossings inside the playable boundary.
+Verified 9 continuous bent decks, 43 level stair landings and 138 footprint triangulations.
+Verified the tower height, projected coordinates, footprint collision and the south-to-north gate/library/glade ordering.
