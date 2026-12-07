@@ -97,24 +97,26 @@ let playerMarker;
 function draw(){
   const p=plans[floor.value],xs=p.outline.map(a=>a[0]),ys=p.outline.map(a=>a[1]);
   map.setAttribute('viewBox',[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)-Math.min(...xs)+6,Math.max(...ys)-Math.min(...ys)+6].join(' '));
-  map.replaceChildren();polygon(p.outline,'#253440','#768795');
-  for(const h of p.halls)polygon(h,'#369e92','#a5e2d8');
+  map.replaceChildren();polygon(p.outline,'#f7f3e7','#6384a0');
+  for(const h of p.halls)polygon(h,'#a9d4ed','#467597');
   for(const [n,r] of Object.entries(p.rooms)){
     const selected=n===trip().number;
-    polygon(r.outline,selected?'#a27828':'#9b624b',selected?'#ffe0a1':'#eac19b');
+    polygon(r.outline,selected?'#fdb515':'#f7df9f',selected?'#78490a':'#ac8a44');
     if(selected)label(r.point,n);
   }
-  if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffe29a','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
-  for(const d of p.doors)marker(d.hallPoint,d.room===trip().number?'#ffe3a1':'#d3b891',d.room===trip().number?.32:.14);
+  if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#173e5c','stroke-width':3.5,'vector-effect':'non-scaling-stroke'});
+  if(route.length>1)el('polyline',{points:flat(route),fill:'none',stroke:'#ffc83d','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 2'});
+  for(const d of p.doors)marker(d.hallPoint,d.room===trip().number?'#714508':'#416482',d.room===trip().number?.32:.14);
   for(const [id,pt] of Object.entries(p.lifts)){
-    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#3269af',stroke:activeKind==='lifts'&&id===selectedLift?'#ffdfa1':'#bfeaff','stroke-width':.15});
+    el('rect',{x:pt[0]-.95,y:pt[1]-.7,width:1.9,height:1.4,rx:.2,fill:'#175581',stroke:activeKind==='lifts'&&id===selectedLift?'#fdb515':'#e2f3ff','stroke-width':.15});
     label(pt,'E'+id);
   }
-  for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#be9a6c',.63);label(pt,'S'+id);}
+  for(const [id,pt] of Object.entries(p.stairs||{})){marker(pt,'#b77a1c',.63);label(pt,'S'+id);}
   const walker=floor.value===physicalFloor?state:null;
-  if(floor.value===site.level){const entry=p.entrances[site.door];marker(entry.p,'#b8ef93',.55);label(entry.p,'Exit');}
+  if(floor.value===site.level){const entry=p.entrances[site.door];marker(entry.p,'#103c61',.55);label(entry.p,'Exit');}
   scene.draw(p,walker,route);
-  playerMarker=walker && marker(walker.p,'#fff',.35);
+  playerMarker=walker && marker(walker.p,'#003262',.5);
+  if(playerMarker){playerMarker.setAttribute('stroke','#fff');playerMarker.setAttribute('stroke-width','.18');}
   follow.disabled=(!route.length&&ride.disabled)||inTransit;
   follow.textContent=following?'Stop walking':'Follow route';
   $('cancel').hidden=!room.value;

@@ -91,7 +91,7 @@ if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory=str(Path(__file__).parent / "dist"))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"Berkeley Campus Walks: {url}\nClose this window to stop the local server.")
+        print(f"Berkeley in ASCII: {url}\nClose this window to stop the local server.")
         webbrowser.open(url)
         try:
             server.serve_forever()

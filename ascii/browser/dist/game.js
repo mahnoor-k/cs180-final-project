@@ -55,15 +55,15 @@ function updateTraffic(){
  conditions.show(crowd?.stats);
  document.querySelector('#traffic-estimate').textContent=conditions.summary(crowd?.stats);
 }
-function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&511;localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory,faculty:[...unlockedFaculty],facultyMet}))}catch{}}
+function save(){try{const old=JSON.parse(localStorage.getItem(saveKey));if(old)visits|=old.visits&((1<<life.places.length)-1);localStorage.setItem(saveKey,JSON.stringify({x,y,level,heading,pin,visits,muted,understory,faculty:[...unlockedFaculty],facultyMet}))}catch{}}
 function restore(){
  try{
   const q=JSON.parse(localStorage.getItem(saveKey));if(!q)return;
   if(Array.isArray(q.faculty))unlockedFaculty=new Set(q.faculty.filter(id=>FACULTY_PROFILES.some(profile=>profile.id===id)));
   if(q.facultyMet&&typeof q.facultyMet==='object')for(const [id,at] of Object.entries(q.facultyMet))if(FACULTY_PROFILES.some(p=>p.id===id)&&Array.isArray(at)&&at.every(Number.isFinite))facultyMet[id]=at.slice(0,2);
   if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!clear(q.x,q.y))return;
-  x=q.x;y=q.y;level=clamp(q.level|0,0,5);heading=clamp(q.heading|0,0,2);pin=clamp(q.pin|0,-1,8);
-  visits=q.visits&511;muted=!!q.muted;understory=!!q.understory;z=floor();[cx,cy]=project();
+  x=q.x;y=q.y;level=clamp(q.level|0,0,5);heading=clamp(q.heading|0,0,2);pin=clamp(q.pin|0,-1,life.places.length-1);
+  visits=q.visits&((1<<life.places.length)-1);muted=!!q.muted;understory=!!q.understory;z=floor();[cx,cy]=project();
  }catch{}
 }
 function notify(text){document.querySelector('#discover').textContent=text;noticeEnd=performance.now()+3500}
@@ -137,7 +137,7 @@ function nearestFaculty(x,y,time,limit=Infinity){
  return nearest?{walker:nearest,distance}:null;
 }
 function listen(){
- if(muted||Math.hypot(x-190.53,y-6.67)>=85){notify(muted?'Bells muted':'Listen near Sather Tower');return}
+ if(muted||Math.hypot(x-190.53,y-6.67)>=85){notify(muted?'Bells muted':'Listen near Campanile');return}
  if(performance.now()/1000-lastBell<4)return;lastBell=performance.now()/1000;
  bells.currentTime=0;bells.play().catch(()=>notify('Audio unavailable'));
 }
@@ -211,8 +211,8 @@ function siteDistance(p){
 }
 function jump(n){
  heading=n===3?1:[4,5,6,7,8].includes(n)?0:2;
- level=[1,1,0,2,2,3,1,2,2][n];
- [,x,y]=world.places[n];
+ level=[1,1,0,2,2,3,1,2,2][n]??2;
+ ({X:x,Y:y}=life.places[n]);
  if(n===7)[x,y]=gatewaySouth;
  const ax=x,ay=y;
  for(let radius=1;!clear(x,y)&&radius<20;radius++)
@@ -331,7 +331,7 @@ function render(now){
  let focus;
  if(focusName==='Strawberry Creek')focus=[-155,-188,1.2];
  else{
-  const building=life.buildings.find(b=>b.name===focusName||(focusName==='Memorial Glade'&&b.style==='doe')||(focusName==='Sather Tower'&&b.style==='tower'));
+  const building=life.buildings.find(b=>b.name===focusName||(focusName==='Memorial Glade'&&b.style==='doe')||(focusName==='Campanile'&&b.style==='tower'));
   if(building&&Math.hypot(building.center[0]-x,building.center[1]-y)<85){
    focus=[...building.center,building.style==='tower'?16:8];
    if(focusName===building.name&&building.style!=='tower'&&building.style!=='doe'){
@@ -425,7 +425,7 @@ async function start(){
  setInterval(()=>conditions.refresh(),30*60_000);
  setInterval(()=>conditions.refreshSatellite(),60_000);
  enterButton.onclick=enterWheeler;
- world.places.forEach(([name],i)=>menu.add(new Option(name,i)));jump(8);restore();
+ life.places.forEach((place,i)=>menu.add(new Option(place.Name,i)));jump(8);restore();
  guide=makeGuide(world,life.places,life.buildings,jump,i=>{pin=pin===i?-1:i;save()},()=>({position:[x,y],visits,pin,faculty:FACULTY_PROFILES.flatMap((p,i)=>facultyMet[p.id]?[{badge:i+1,name:p.name,at:facultyMet[p.id]}]:[])}));
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
  document.querySelector('#faculty-pokedex-open').onclick=()=>showFacultyCollection();
@@ -490,7 +490,7 @@ function locationInfo(now,r,s,waiting){
     const a=ring[j-1],dx=ring[j][0]-a[0],dy=ring[j][1]-a[1];
     const t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
     const d=Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y);
-    if(d<nearest){nearest=d;name=b.name;district='Nearby building'}
+    if(d<nearest){nearest=d;name=b.style==='tower'?'Campanile':b.name;district='Nearby building'}
    }
   }
   locationInfo.cached=[name,district];
@@ -501,7 +501,7 @@ function locationInfo(now,r,s,waiting){
  document.querySelector('#faculty-prompt').textContent=facultyNear?`${facultyNear.walker.profile.name} nearby · ${facultyNear.distance<14?'press E to talk':'walk closer to talk'}`:'';
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
  status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
- if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';
+ if(now>noticeEnd)document.querySelector('#discover').textContent=visits===((1<<life.places.length)-1)?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / '+life.places.length+' landmarks visited';
  const north=['↑','↗','→','↘','↓','↙','←','↖'];
  const arrow=(dx,dy)=>north[(Math.round(Math.atan2(dx*r+dy*s,-dx*s+dy*r)*4/Math.PI)+8)%8];
  const target=life.places[pin];

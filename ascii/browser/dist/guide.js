@@ -34,7 +34,7 @@ export function makeGuide(world,places,buildings,visit,pin,progress){
   const distance=Math.round(Math.hypot(places[i].X-progress().position[0],places[i].Y-progress().position[1]));
   p.textContent=mode==='journal'?(seen?places[i].Note:'Walk to this landmark to add its entry to your field notes.'):places[i].Kind+' · '+distance+' m from your position';
   buttons.forEach((button,j)=>button.dataset.seen=String(!!(progress().visits&(1<<j))));notes.append(heading,p);
-  pane.querySelector('.count').textContent=places.filter((p,i)=>progress().visits&(1<<i)).length+' / 9 discovered';
+  pane.querySelector('.count').textContent=places.filter((p,i)=>progress().visits&(1<<i)).length+' / '+places.length+' discovered';
   pane.querySelector('.pin').textContent=progress().pin===i?'Remove pin':'Pin to compass';
  }
  function close(){mode='';pane.hidden=true}
@@ -62,8 +62,8 @@ export function makeGuide(world,places,buildings,visit,pin,progress){
   if(k==='escape'){close();return}
   if(mode==='help')return;
   if(/^[1-9]$/.test(k))choose(+k-1);
-  if(['arrowup','w'].includes(k))choose((selected+8)%9);
-  if(['arrowdown','s'].includes(k))choose((selected+1)%9);
+  if(['arrowup','w'].includes(k))choose((selected+places.length-1)%places.length);
+  if(['arrowdown','s'].includes(k))choose((selected+1)%places.length);
   if(k==='enter')pane.querySelector('.visit').click();
   if(k==='p')pane.querySelector('.pin').click();
  }};

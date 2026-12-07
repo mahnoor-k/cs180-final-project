@@ -91,7 +91,7 @@ public class Campus : IDisposable
         new Site("Memorial Glade", "The central lawn", 21, 103, 46,
                  "Stand on the lawn and look back at Doe. The open ground gives its north facade room to breathe, " +
                      "with the Campanile rising beyond the eastern end."),
-        new Site("Sather Tower", "Campanile Esplanade", 172, 28, 31,
+        new Site("Campanile", "Campanile Esplanade", 172, 28, 31,
                  "Four clock faces overlook campus from this 93.6-meter tower. Its granite shaft rises to a marble " +
                      "spire. Inside, 61 bells form the Berkeley carillon."),
         new Site("South Hall", "The old campus", 113, -66, 25,
@@ -111,7 +111,9 @@ public class Campus : IDisposable
                      "upper floors to reach the south side."),
         new Site("Sproul Plaza", "Upper Sproul", 59, -277, 36,
                  "The Savio Steps face the brick plaza. Walk north through the plane trees toward Sather Gate and " +
-                     "the bridge over Strawberry Creek.")
+                     "the bridge over Strawberry Creek."),
+        new Site("Dwinelle Hall", "Level D entrance", -29, -155, 18,
+                 "Enter here to reach the Level D corridor and its numbered rooms.")
     };
     public Geography Geo;
     public float[] Dem;

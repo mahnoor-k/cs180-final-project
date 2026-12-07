@@ -184,7 +184,7 @@ public sealed partial class Walk
         g.Clear(dark);
         Bar(g, w);
         float x = Math.Max(32, (w - 690) / 2);
-        Caps(g, "Campus walks", x, 86, gold);
+        Caps(g, "Berkeley in ASCII", x, 86, gold);
         Text(g, "Walking controls", x - 2, 111, F("Georgia", 37), cream);
         string[,] rows = { { "W A S D  /  Arrows", "Walk in the direction of the screen." },
                            { "Shift", "Hold Shift to run." },
@@ -192,7 +192,7 @@ public sealed partial class Walk
                            { "M", "Drag the map. Select a landmark to visit or pin." },
                            { "J", "Read field notes as you discover the landmarks." },
                            { "T  /  R", "Reveal paths beneath trees or turn the view." },
-                           { "C  /  V", "Listen to the bells near Sather Tower, or toggle sound." },
+                           { "C  /  V", "Listen to the bells near Campanile, or toggle sound." },
                            { "H  /  F11", "Hide the interface or toggle full screen." },
                            { "F1  /  ?  /  Esc", "Open help or return to your walk." } };
         float rowH = Math.Min(49, (h - 292) / 9f);

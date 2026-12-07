@@ -1,4 +1,4 @@
-# Berkeley Campus Walks
+# Berkeley in ASCII
 
 Walk from Upper Sproul through Sather Gate, past the Campanile and across Memorial Glade to the Gateway on Hearst. The game covers 0.88 km² of Campus Park and its perimeter sidewalks. Afternoon sunlight, stonework, leaves, people and moving water are drawn in colored characters.
 
@@ -14,7 +14,7 @@ A new walk starts near Doe Library. Returning players resume their saved walk. T
 - **+ / − or the mouse wheel** changes zoom. **R** cycles through three camera headings. Map arrivals frame each landmark from a suitable direction. The widest zoom near the Campanile frames its spire.
 - **M** opens the map. Drag the map to pan. Click a marker or name, then **Start walk here** or **Pin to compass**. **J** opens the field journal. In either view, **1–9** or **↑ / ↓** selects a place, **Enter** starts there, **P** sets a pin and **Esc** returns.
 - **T** reveals the paths beneath the canopy. In the regular view, foreground crowns and branches fade around the walker and nearby landmarks.
-- **C** plays the carillon near Sather Tower. **V** toggles sound. **H** hides the interface, **F11** toggles full screen and **? / F1** opens help.
+- **C** plays the carillon near Campanile. **V** toggles sound. **H** hides the interface, **F11** toggles full screen and **? / F1** opens help.
 
 Position, zoom, camera heading, pin and discoveries save to `save/walk.json`. The original journal entries keep their numbers. Wheeler Hall, the Gateway and Sproul Plaza are entries seven through nine.
 

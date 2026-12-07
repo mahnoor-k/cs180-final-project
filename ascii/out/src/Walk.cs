@@ -583,7 +583,7 @@ public sealed partial class Walk
             if (dx * dx + dy * dy > 85 * 85)
                 continue;
             if (b.name == Nearby || (Nearby == "Memorial Glade" && b.style == "doe") ||
-                (Nearby == "Sather Tower" && b.style == "tower") ||
+                (Nearby == "Campanile" && b.style == "tower") ||
                 (Nearby == "Sproul Plaza" && b.name == "Sproul Hall"))
             {
                 fx = b.center[0];
@@ -687,7 +687,7 @@ public sealed partial class Walk
         Rule(g, gold, 23, 36, 35, 36);
         Text(g, "Berkeley", 47, 6, F("Georgia", 27), cream);
         Rule(g, line, 160, 12, 160, 36);
-        Caps(g, "Campus walks", 176, 19, muted, 11);
+        Caps(g, "Berkeley in ASCII", 176, 19, muted, 11);
         Right(g, "AFTERNOON    /    ELEV. " + Math.Round(World.Floor(X, Y)) + " M", w - 26, 19, F("Consolas", 11),
               gold);
     }

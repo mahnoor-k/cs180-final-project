@@ -1,4 +1,4 @@
-# Berkeley Campus Walks
+# Berkeley in ASCII
 
 Explore the UC Berkeley campus as a colored ASCII world. This folder contains the Windows game, a static browser port, the runtime data for both, and the source and survey inputs used to rebuild them.
 

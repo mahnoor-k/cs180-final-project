@@ -22,7 +22,7 @@ public sealed class Window : Form
     public Window(Walk w)
     {
         game = w;
-        Text = "Berkeley · Campus Walks";
+        Text = "Berkeley in ASCII";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         ClientSize = new Size(1240, 762);
         MinimumSize = new Size(760, 585);
@@ -632,7 +632,7 @@ public static class Program
                 File.WriteAllText(Path.Combine(Campus.Root, "diagnostic.txt"), e.ToString());
             }
             else
-                MessageBox.Show(e.Message, "Berkeley Campus Walks", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(e.Message, "Berkeley in ASCII", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }

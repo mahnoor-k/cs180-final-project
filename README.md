@@ -1,4 +1,4 @@
-# Berkeley Campus Walks
+# Berkeley in ASCII
 
 An interactive UC Berkeley campus walking game and indoor Wheeler Hall walkthrough, built for the CS 180 final project.
 

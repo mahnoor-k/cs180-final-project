@@ -53,10 +53,10 @@
     .camera select, .camera button { min-height: 32px; font-size: 12px; }
     .camera select { min-width: 160px; }
     .camera button { min-width: 32px; padding-inline: 8px; }
-    .mini { position: absolute; z-index: 4; right: 16px; bottom: 15px; width: clamp(175px, 21vw, 255px); padding: 8px; border: 1px solid #d6d8c38c; border-radius: 7px; background: #17251eef; box-shadow: 0 8px 28px #13201866; }
-    .mini > button { width: 100%; min-height: 27px; padding: 0 8px; text-align: left; font-size: 11px; }
-    .mini svg { display: block; width: 100%; height: clamp(115px, 16vw, 180px); min-height: 0; margin-top: 6px; background: #17241e; touch-action: manipulation; }
-    .mini svg text { font: 2px monospace; fill: #fff3da; text-anchor: middle; paint-order: stroke; stroke: #23352b; stroke-width: .3px; pointer-events: none; }
+    .mini { position: absolute; z-index: 4; right: 16px; bottom: 15px; width: clamp(175px, 21vw, 255px); padding: 8px; border: 1px solid #d6d8c38c; border-radius: 7px; background: #f8f4e9; box-shadow: 0 8px 28px #13201866; }
+    .mini > button { background: #dceaf4; color: #003262; border-color: #789ab1; width: 100%; min-height: 27px; padding: 0 8px; text-align: left; font-size: 11px; }
+    .mini svg { display: block; width: 100%; height: clamp(115px, 16vw, 180px); min-height: 0; margin-top: 6px; background: #f5f8fa; touch-action: manipulation; }
+    .mini svg text { font: 2px monospace; fill: #002e52; text-anchor: middle; paint-order: stroke; stroke: #fffae9; stroke-width: .5px; pointer-events: none; }
     .mini.expanded { width: min(78vw, 760px); }
     .mini.expanded svg { height: min(46vh, 420px); }
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 9px 20px; padding-block: 12px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
@@ -93,7 +93,7 @@
       <div class="brand">
         <span class="seal" aria-hidden="true">W</span>
         <div>
-          <p class="eyebrow">BERKELEY CAMPUS WALKS</p>
+          <p class="eyebrow">BERKELEY IN ASCII</p>
           <h1>Campus Indoor Walk</h1>
         </div>
       </div>
@@ -133,7 +133,7 @@
 
     <footer>
       <div class="legend" aria-label="Floor plan legend">
-        <span>Teal · corridors</span><span>Terracotta · classrooms</span><span>Blue · elevators</span><span>Gold · route</span>
+        <span>Sky blue · corridors</span><span>Pale gold · rooms</span><span>Blue · elevators</span><span>Gold dashes · route</span>
       </div>
       <p>Walk with WASD or arrows · Drag to look · Q/R to turn · E at a landing</p>
       <p data-wheeler>South entrance · mezzanine and auditorium. North entrance · basement.</p>
