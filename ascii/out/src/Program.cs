@@ -182,6 +182,105 @@ public static class Program
             b.Save(Path.Combine(folder, name + ".png"), ImageFormat.Png);
         }
     }
+    // Find a pavement-level composition with a clear line of sight to a facade.
+    // A free collision cell alone can be hidden by a neighbouring building.
+    struct Approach
+    {
+        public double X,Y,Score;
+        public int Heading;
+    }
+    static void BuildingViews(Walk g,string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var buildings = g.World.Geo.buildings;
+        var best = new Approach[buildings.Length];
+        for (int i=0;i<best.Length;i++) best[i].Score = double.NegativeInfinity;
+        for (int heading=0;heading<3;heading++)
+        {
+            g.SetHeading(heading);
+            double nx=g.World.NX, ny=g.World.NY;
+            for (int i=0;i<buildings.Length;i++)
+            {
+                var building=buildings[i];
+                var ring=building.rings[0];
+                for(int edge=1;edge<ring.Length;edge++)
+                {
+                    var a=ring[edge-1]; var b=ring[edge];
+                    double dx=b[0]-a[0],dy=b[1]-a[1],length=Math.Sqrt(dx*dx+dy*dy);
+                    if(length<2) continue;
+                    double facing=Math.Abs(dy*nx-dx*ny)/length;
+                    if(facing<.35) continue;
+                    foreach(double along in new double[]{.25,.5,.75})
+                    {
+                        double fx=a[0]+dx*along,fy=a[1]+dy*along;
+                        double facade=0;
+                        foreach(double side in new double[]{-.18,0,.18})
+                        foreach(double height in new double[]{1.4,3.5,6.5})
+                        {
+                            double x=fx+side*dx+nx*.55,y=fy+side*dy+ny*.55;
+                            double z=g.World.Floor(x,y)+height;
+                            var p=g.World.Project(x,y,z);
+                            if(g.Ink.Front(p.X,p.Y,1)<g.World.Depth(x,y,z)+1.8) facade++;
+                        }
+                        foreach(double distance in new double[]{10,16,23,32})
+                        {
+                            double x=fx+nx*distance,y=fy+ny*distance;
+                            if(!g.World.Clear(x,y)) continue;
+                            double z=g.World.Floor(x,y)+1.4;
+                            var pos=g.World.Project(x,y,z);
+                            double openness=0;
+                            foreach(int offset in new int[]{-22,0,22})
+                                if(g.Ink.Front(pos.X+offset,pos.Y,1)<g.World.Depth(x,y,z)+1.8) openness++;
+                            // Penalize views looking off the model at the campus boundary.
+                            int outside=0;
+                            foreach(int side in new int[]{-650,0,650})
+                            foreach(int row in new int[]{-470,245})
+                                if(g.Ink.Front(pos.X+side,pos.Y+row,1)<-2000) outside++;
+                            double score=facade*2+openness*4+facing*3-outside*1.7+Math.Min(30,length)*.10
+                                         -Math.Abs(distance-16)*.10-Math.Abs(along-.5);
+                            if(score>best[i].Score)
+                                best[i]=new Approach{X=x,Y=y,Score=score,Heading=heading};
+                        }
+                    }
+                }
+            }
+        }
+        g.Bare=true;
+        for (int i=0;i<buildings.Length;i++)
+        {
+            var view=best[i];
+            // Very small footprints and boundary fragments can lack a long exposed wall.
+            if(double.IsNegativeInfinity(view.Score))
+            {
+                var center=buildings[i].center;
+                foreach(int heading in new int[]{0,1,2})
+                {
+                    g.SetHeading(heading);
+                    for(int ray=0;ray<16;ray++)
+                    foreach(int radius in new int[]{8,16,32,54,80,108})
+                    {
+                        double angle=ray*Math.PI/8;
+                        double dx=radius*Math.Cos(angle),dy=radius*Math.Sin(angle);
+                        double x=center[0]+dx,y=center[1]+dy;
+                        if(!g.World.Clear(x,y))continue;
+                        double z=g.World.Floor(x,y)+1.4;
+                        var pos=g.World.Project(x,y,z);
+                        double score=(dx*g.World.NX+dy*g.World.NY)/radius*4
+                                     -radius*.07-Math.Max(0,g.Ink.Front(pos.X,pos.Y,1)-g.World.Depth(x,y,z));
+                        if(score>view.Score)view=new Approach{X=x,Y=y,Score=score,Heading=heading};
+                    }
+                }
+            }
+            if(double.IsNegativeInfinity(view.Score))
+                throw new InvalidOperationException("No public approach for "+buildings[i].name);
+            g.SetHeading(view.Heading); g.X=view.X; g.Y=view.Y;
+            g.Zoom=buildings[i].style=="tower"?0:2;
+            g.Snap(); g.Locate(); g.Ink.ResetSight();
+            if(buildings[i].style=="gateway") g.Jump(7,true);
+            if(buildings[i].style=="tower") g.Jump(2,true);
+            Shot(g,folder,i.ToString("000"));
+        }
+    }
     static void Motion(Walk g, string folder, string prefix, Action<int> drive = null)
     {
         using (var full = new Bitmap(1280, 800)) using (var gr = Graphics.FromImage(full))
@@ -216,6 +315,11 @@ public static class Program
                 if (!automated)
                 {
                     using (var form = new Window(g)) Application.Run(form);
+                    return 0;
+                }
+                if (args[0] == "--approaches" && args.Length == 2)
+                {
+                    BuildingViews(g,args[1]);
                     return 0;
                 }
                 if (args[0] == "--motion")
@@ -344,8 +448,12 @@ public static class Program
                     g.Jump(0, true);
                     g.Mode = 1;
                     Shot(g, dir, "07-campus-map");
-                    g.Mode = 0;
-                    g.SetZoom(2);
+                    g.Jump(5,true);
+                    g.X = 44.5;
+                    g.Y = -202;
+                    g.Zoom = 5;
+                    g.Snap();
+                    g.Locate();
                     Shot(g, dir, "08-glyph-detail");
                     return 0;
                 }
@@ -445,6 +553,15 @@ public static class Program
                     g.KeysDown.Clear();
                     g.Jump(5, true);
                     test(g.World.Floor(g.X, g.Y) >= g.World.Elev(g.X, g.Y), "bridge deck elevation");
+                    bool supported = true;
+                    foreach (var stair in g.World.Geo.stairs)
+                    {
+                        var a = stair.path[0]; var b = stair.path[1];
+                        double lastTread = b[2]-(b[2]-a[2])/stair.count+.08;
+                        supported &= g.World.Floor(a[0],a[1]) >= a[2]+.08-1e-6;
+                        supported &= g.World.Floor(b[0],b[1]) >= lastTread-1e-6;
+                    }
+                    test(supported,"both ends of each flight retain their tread elevation");
                     g.Key(Keys.J);
                     test(g.Mode == 2, "field journal opens");
                     g.Key(Keys.Escape);

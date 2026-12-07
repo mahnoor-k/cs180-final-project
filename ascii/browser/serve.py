@@ -74,7 +74,12 @@ def refresh_satellite_forever(project_root: Path, output_dir: Path, stop_event: 
 
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent
-    if not (base / "dist/data/world.json").is_file():
+    manifest = base / "dist/data/world.json"
+    native = base.parent / "out"
+    inputs = [base / "package_assets.py", native / "src/Campus.cs"]
+    inputs.extend(native / "data" / name for name in
+                  ("world.json","terrain.bin","collision.bin","font.bin","north.glyphs","east.glyphs","campus.glyphs"))
+    if not manifest.is_file() or any(source.stat().st_mtime_ns > manifest.stat().st_mtime_ns for source in inputs):
         subprocess.run([sys.executable, str(base / "package_assets.py")], check=True)
     stop_cv = Event()
     Thread(

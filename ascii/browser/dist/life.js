@@ -1,3 +1,18 @@
+export function silhouetteAtlas(atlas){
+  const sheet=document.createElement('canvas');sheet.width=atlas.width;sheet.height=atlas.height;
+  const ink=sheet.getContext('2d');ink.drawImage(atlas,0,0);
+  ink.globalCompositeOperation='source-in';ink.fillStyle='rgba(17,26,33,.43)';
+  ink.fillRect(0,0,sheet.width,sheet.height);
+  return sheet;
+}
+
+export function castWalkingShadow(g,atlas,src,x,y,w,h,base,r,s){
+  g.save();g.translate(x,y);
+  g.transform(.55*r-.83*s,(.55*s+.83*r)*.49,-(.83*r+.55*s)*.72,-(.83*s-.55*r)*.72*.49,0,0);
+  g.drawImage(atlas,...src,-w/2,-base,w,h);
+  g.restore();
+}
+
 ﻿export async function loadCampusLife(){
   const [data,sprites,atlas]=await Promise.all([
     fetch('data/life.json').then(r=>r.json()), fetch('data/actors.json').then(r=>r.json()),
@@ -11,7 +26,7 @@
     const a=path[i-1],b=path[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
     for(let t=0;t<len;t+=2.8)ripples.push([a[0]+dx*t/len,a[1]+dy*t/len,dx/len,dy/len]);
   }
-  return {...data,atlas,sprites,ripples};
+  return {...data,atlas,shadows:silhouetteAtlas(atlas),sprites,ripples};
 }
 
 function crowdRank(route) {
@@ -35,12 +50,12 @@ function lampSprite(lit){
   LAMP_ROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{if(colors[ch]){g.fillStyle=colors[ch];g.fillRect(i*3,j*3,3,3)}}));
   return lampSprites[key]=c;
 }
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,peopleFraction=1,walkers=[],lamps=[],lit=0}){
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,trees,clear,peopleFraction=1,walkers=[],lamps=[],lit=0}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
     if(!visible(p,1.4))return;
-    figures.push([p,life.sprites[key],width,height,baseline]);
+    figures.push([p,life.sprites[key],width,height,baseline,key.startsWith('p/')]);
   }
   for(const route of life.routes){
     if(route.Kind===0&&route.CrowdRank>=peopleFraction)continue;
@@ -74,7 +89,7 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
   for(const [wx,wy] of lamps){
     if(Math.abs(wx-x)+Math.abs(wy-y)>150)continue;
     const p=project(wx,wy,floor(wx,wy));
-    if(visible(p,1.4))figures.push([p,null,27,120,119,lampImage]);
+    if(visible(p,1.4))figures.push([p,null,27,120,119,false,lampImage]);
   }
   life.seats.forEach(([wx,wy],i)=>{
     if(Math.hypot(wx-x,wy-y)>145)return;
@@ -82,15 +97,43 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     figure('s/'+(1+i%7)+'/'+i%3+'/'+pose,wx,wy,elevation(wx,wy),36,36,32);
   });
   figures.sort((a,b)=>a[0].depth-b[0].depth);
-  for(const [p,src,w,h,base,image] of figures){
+  for(const [p,src,w,h,base,walking,image] of figures){
     if(image){g.fillStyle='#26332d70';g.fillRect(p.x-6*zoom,p.y,13*zoom,2*zoom);g.drawImage(image,p.x-13.5*zoom,p.y-base*zoom,w*zoom,h*zoom);continue}
     if(!src)continue;
-    g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom);
+    if(walking)castWalkingShadow(g,life.shadows,src,p.x,p.y,w*zoom,h*zoom,base*zoom,r,s);
+    else {g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom)}
     g.drawImage(life.atlas,...src,p.x-w*zoom/2,p.y-base*zoom,w*zoom,h*zoom);
   }
   function mark(wx,wy,z,ch,color,size){
     const p=project(wx,wy,z);if(!visible(p,0))return;
     g.fillStyle=color;g.font='bold '+Math.max(3,size*zoom)+'px monospace';g.fillText(ch,p.x,p.y);
+  }
+  // Each flock feeds near one clearing. An approaching walker flushes it toward clear ground.
+  for(const [site,ax,ay] of [[0,55,-274],[1,32,115],[2,47,-211]]){
+    if(Math.hypot(x-ax,y-ay)>85)continue;
+    const flock=life.flocks??=new Map();
+    for(let i=0;i<5;i++){
+      const key=site*5+i,angle=i*2.4,homeX=ax+Math.cos(angle)*3,homeY=ay+Math.sin(angle)*2.6;
+      if(!flock.has(key))flock.set(key,{x:homeX,y:homeY,start:-100,land:-100});
+      const b=flock.get(key);let age=time-b.start;
+      if(age>1.8 && time-b.land>1.2 && Math.hypot(x-b.x,y-b.y)<4.5-i*.21){
+        const flee=Math.atan2(b.y-y,b.x-x)+Math.sin(i)*.35;
+        for(const turn of [0,.7,-.7,1.4,-1.4,3.14]){
+          const tx=b.x+Math.cos(flee+turn)*(5+i*.45),ty=b.y+Math.sin(flee+turn)*(5+i*.45);
+          if(Math.hypot(tx-ax,ty-ay)>14||!clear(tx,ty))continue;
+          b.fromX=b.x;b.fromY=b.y;b.x=tx;b.y=ty;b.start=time;b.land=time+1.8;age=0;break;
+        }
+      }
+      const flying=age<1.8,t=Math.min(1,age/1.8),ease=t*t*(3-2*t);
+      const wx=flying?b.fromX+(b.x-b.fromX)*ease:b.x,wy=flying?b.fromY+(b.y-b.fromY)*ease:b.y;
+      const beat=(time*.62+i*.37)%1;
+      const lift=flying?Math.sin(t*Math.PI)*(1.4+i*.14):beat<.18?.18*Math.sin(beat/.18*Math.PI):0;
+      const z=floor(wx,wy)+.09;
+      mark(wx,wy,z,'.','#43453a99',9);
+      const peck=Math.sin(time*2.3+i*3.7)>.72;
+      mark(wx,wy,z+lift+.16,'o','#d2c8ac',14);
+      mark(wx,wy,z+lift+.1,flying?(Math.sin(age*18+i)>0?'\\v/':'/v\\'):(peck?'o,':"o'"),'#384245',14);
+    }
   }
   for(let i=0;i<life.ripples.length;i++){
     const [wx,wy,dx,dy]=life.ripples[i];if(Math.abs(wx-x)+Math.abs(wy-y)>105)continue;
@@ -99,6 +142,31 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
   if(Math.hypot(x-45.185,y+269.994)<135)for(let jet=0;jet<3;jet++)for(let k=0;k<7;k++){
     const wx=45.185+Math.cos(jet*2.094)*1.25,wy=-269.994+Math.sin(jet*2.094)*1.25,t=(time*1.15+k/7+jet*.28)%1;
     mark(wx+.28*t,wy,elevation(wx,wy)+.35+7.2*t*(1-t),t<.55?'|':"'",'#c1e3df',8);
+  }
+  // Rings expand across the water where each arc lands, then disappear before the rim.
+  if(Math.hypot(x-45.185,y+269.994)<85)for(let jet=0;jet<3;jet++){
+    const cx=45.465+Math.cos(jet*2.094)*1.25,cy=-269.994+Math.sin(jet*2.094)*1.25;
+    const phase=(time*.8+jet*.37)%1,radius=.13+.98*phase,z=elevation(cx,cy)+.39;
+    for(let j=0;j<12;j++){
+      const angle=j*Math.PI/6;
+      mark(cx+radius*Math.cos(angle),cy+radius*Math.sin(angle),z,j%3?'~':'.',
+           'rgba(198,228,217,'+(.78*(1-phase))+')',8);
+    }
+  }
+  for(const [id,tree] of (trees||[]).entries()){
+    if(Math.abs(tree[0]-x)+Math.abs(tree[1]-y)>100)continue;
+    const period=7+id%5,fall=3.5+(id%4)*.3;
+    for(let leaf=0;leaf<3;leaf++){
+      const age=(time+id*2.39+leaf*.46)%period;
+      if(age>fall+1.2)continue;
+      const t=Math.min(1,age/fall),angle=id+leaf*2.1+age*2.65,turn=Math.sin(angle);
+      const wx=tree[0]+2*Math.cos(id)+1.45*age+.67*turn;
+      const wy=tree[1]+2*Math.sin(id)+.58*age+.48*Math.cos(angle);
+      const wz=elevation(wx,wy)+.12+Math.min(9,tree[2]*.62)*(1-t*t);
+      const alpha=.785*Math.min(1,age*4)*Math.min(1,(fall+1.2-age)*2);
+      const color=turn>.1?'228,203,130':'132,123,65';
+      mark(wx,wy,wz,age>fall?'-':turn>.38?'/':turn<-.38?'\\':"'","rgba("+color+","+alpha+")",11);
+    }
   }
   for(let j=Math.floor(y/42)-3;j<=Math.floor(y/42)+3;j++)for(let i=Math.floor(x/42)-3;i<=Math.floor(x/42)+3;i++){
     const seed=(i*65719^j*93199)&65535,bird=seed%8===0,t=time*(bird?.19:.43)+seed;

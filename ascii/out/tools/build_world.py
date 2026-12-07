@@ -19,6 +19,7 @@ from shapely.geometry import Polygon, LineString, Point, box
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 from shapely import constrained_delaunay_triangles
+from deck_mesh import join_deck, join_stairs
 from campus_sites import (
     landmark_ground,
     road_material,
@@ -919,7 +920,7 @@ def run():
         benches=benches,
         plazaPlanters=plaza_planters,
         fences=fences,
-        decks=decks,
+        decks=[join_deck(deck) for deck in decks]+join_stairs(stair_fields),
         paths=paths,
         walks=walk_paths,
         traffic=traffic,

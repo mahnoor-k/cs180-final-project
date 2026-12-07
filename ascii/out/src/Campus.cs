@@ -20,6 +20,8 @@ public sealed class Bridge
 {
     public double width;
     public bool raised;
+    public double[][][] faces;
+    internal double minX,maxX,minY,maxY;
     public int count;
     public double[][] path;
 }
@@ -128,6 +130,28 @@ public class Campus : IDisposable
         serializer.MaxJsonLength = 16000000;
         Geo = serializer.Deserialize<Geography>(File.ReadAllText(Path.Combine(dir, "world.json")));
         IndexStairs();
+        foreach (var deck in Geo.decks)
+        {
+            deck.minX = deck.minY = double.PositiveInfinity;
+            deck.maxX = deck.maxY = double.NegativeInfinity;
+            if (deck.faces != null)
+            {
+                foreach (var face in deck.faces)
+                    foreach (var p in face)
+                    {
+                        deck.minX = Math.Min(deck.minX,p[0]); deck.maxX = Math.Max(deck.maxX,p[0]);
+                        deck.minY = Math.Min(deck.minY,p[1]); deck.maxY = Math.Max(deck.maxY,p[1]);
+                    }
+                continue;
+            }
+            foreach (var point in deck.path)
+            {
+                deck.minX = Math.Min(deck.minX,point[0]-deck.width*.5);
+                deck.maxX = Math.Max(deck.maxX,point[0]+deck.width*.5);
+                deck.minY = Math.Min(deck.minY,point[1]-deck.width*.5);
+                deck.maxY = Math.Max(deck.maxY,point[1]+deck.width*.5);
+            }
+        }
         byte[] raw = File.ReadAllBytes(Path.Combine(dir, "terrain.bin"));
         Dem = new float[raw.Length / 4];
         Buffer.BlockCopy(raw, 0, Dem, 0, raw.Length);
@@ -180,6 +204,24 @@ public class Campus : IDisposable
             z = Math.Max(z, baseZ + .064 * (8 - Math.Floor((n - 1.58) / .46)));
         foreach (var bridge in Geo.decks)
         {
+            if (x<bridge.minX-1e-8 || x>bridge.maxX+1e-8 || y<bridge.minY-1e-8 || y>bridge.maxY+1e-8)
+                continue;
+            if (bridge.faces != null)
+            {
+                foreach (var face in bridge.faces)
+                {
+                    var a=face[0]; var b=face[1]; var c=face[2];
+                    double bx=b[0]-a[0], by=b[1]-a[1], cx=c[0]-a[0], cy=c[1]-a[1];
+                    double det=bx*cy-by*cx, px=x-a[0], py=y-a[1];
+                    double alongB=(px*cy-py*cx)/det, alongC=(bx*py-by*px)/det;
+                    if (alongB < -1e-8 || alongC < -1e-8 || alongB+alongC > 1+1e-8) continue;
+                    double height=a[2]+alongB*(b[2]-a[2])+alongC*(c[2]-a[2]);
+                    if (!bridge.raised || height <= Math.Max(z,previous)+.68)
+                        z=Math.Max(z,height);
+                    break;
+                }
+                continue;
+            }
             for (int i = 1; i < bridge.path.Length; i++)
             {
                 var a = bridge.path[i - 1];
@@ -189,7 +231,7 @@ public class Campus : IDisposable
                     y < Math.Min(a[1], b[1]) - half || y > Math.Max(a[1], b[1]) + half)
                     continue;
                 double t = ((x - a[0]) * dx + (y - a[1]) * dy) / Math.Max(.00001, dx * dx + dy * dy);
-                if (t >= 0 && t <= 1 && Math.Pow(x - a[0] - t * dx, 2) + Math.Pow(y - a[1] - t * dy, 2) <= half * half)
+                if (t >= -1e-8 && t <= 1+1e-8 && Math.Abs((x-a[0])*dy-(y-a[1])*dx) <= half*Math.Sqrt(dx*dx+dy*dy)+1e-8)
                 {
                     double deckZ = a[2] + t * (b[2] - a[2]);
                     if (!bridge.raised || deckZ <= Math.Max(z, previous) + .68)
@@ -206,8 +248,8 @@ public class Campus : IDisposable
                 double dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
                 double t = ((x - a[0]) * dx + (y - a[1]) * dy) / len;
                 double cross = (x - a[0]) * dy - (y - a[1]) * dx;
-                if (t >= 0 && t <= 1 && cross * cross <= stair.width * stair.width * .25 * len)
-                    z = Math.Max(z, a[2] + (b[2] - a[2]) * Math.Floor(t * stair.count) / stair.count + .08);
+                if (t >= -1e-8 && t <= 1+1e-8 && Math.Abs(cross) <= stair.width*.5*Math.Sqrt(len)+1e-8)
+                    z = Math.Max(z, a[2] + (b[2] - a[2]) * Math.Min(stair.count-1,Math.Floor(Math.Max(0,t) * stair.count + 1e-9)) / stair.count + .08);
             }
         return z;
     }
@@ -297,10 +339,16 @@ public sealed partial class InkRenderer : IDisposable
             r = (int)Math.Round(255 * Math.Pow(r / 255.0, .88));
             g = (int)Math.Round(255 * Math.Pow(g / 255.0, .88));
             b = (int)Math.Round(255 * Math.Pow(b / 255.0, .88));
+            // Keep sunlit stone luminous and give blue-green shadows a cooler undertone.
+            int value = (r + 2*g + b) / 4;
+            int sun = Math.Max(0,value-94), shade = Math.Max(0,112-value);
+            r = Math.Max(0,Math.Min(255,r+(r-value)/9+sun/9-shade/16));
+            g = Math.Max(0,Math.Min(255,g+(g-value)/9+sun/17));
+            b = Math.Max(0,Math.Min(255,b+(b-value)/9-sun/22+shade/17));
             for (int i = 0; i < 32; i++)
             {
                 // Reflected daylight between impressions preserves broad material values.
-                int baseLight = 105 + (r + 2*g + b) / 23;
+                int baseLight = 84 + (r + 2*g + b) / 11;
                 int a = baseLight + i * (255 - baseLight) / 31;
                 colors[(col << 5) + i] =
                     unchecked((int)0xff000000) | Channel(16, r, a) << 16 | Channel(25, g, a) << 8 | Channel(32, b, a);
@@ -611,7 +659,8 @@ public sealed partial class InkRenderer : IDisposable
                         if ((short)(t.Cells[p + 3] + (t.Cells[p + 4] << 8)) / 16.0 < depth + 2)
                             continue;
                         double rad = Math.Pow((x - 19) / 19.4, 2) + Math.Pow((y - 12) / 12.4, 2);
-                        double fade = Math.Max(0, Math.Min(1, (1 - rad) * 2.8));
+                        double fade = Math.Max(0, 1 - rad);
+                        fade = fade * fade * (3 - 2 * fade);
                         int a = (int)(fade * 249);
                         if (a == 0)
                             continue;
