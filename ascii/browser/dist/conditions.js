@@ -11,10 +11,6 @@ const wallFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numer
 const labelFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
 const clockFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const satelliteFresh = () => {
-    const time = Date.parse(satellite?.scan_start || satellite?.captured_at || '');
-    return Number.isFinite(time) && Date.now() >= time && Date.now() - time <= 30 * 60_000;
-  };
 
 // Berkeley wall-clock day (YYYY-MM-DD) + minutes after midnight → epoch ms (DST aware).
 export function zonedTime(day, minutes) {
@@ -38,6 +34,10 @@ export function createConditions(onPanel = () => {}) {
   let lastStats = null;
   let forecast = null, live = null, satellite = null, useSatellite = false, sky = liveSky(null), features = null, calendar = null, traffic = null, light = 1, stamp = 0;
   const now = () => state.clock === 'live' ? Date.now() : zonedTime(state.day, state.minute) + (performance.now() - state.setAt);
+  const satelliteFresh = () => {
+    const time = Date.parse(satellite?.scan_start || satellite?.captured_at || '');
+    return Number.isFinite(time) && Date.now() >= time && Date.now() - time <= 30 * 60_000;
+  };
 
   function resolve() {
     const ms = now(), date = new Date(ms), time = campusTimeFeatures(date);
