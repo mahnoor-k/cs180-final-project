@@ -10,6 +10,9 @@ test('academic calendar separates class days, RRR week, finals and breaks', () =
   assert.equal(academicDay('2026-12-15').phase, 'finals');
   assert.equal(academicDay('2026-11-26').phase, 'holiday');
   assert.equal(academicDay('2026-12-25').classScale, 0);
+  assert.equal(academicDay('2026-12-06').label, 'Fall 2026 · weekend before RRR week');
+  assert.equal(academicDay('2026-12-13').label, 'Fall 2026 · weekend before finals');
+  assert.equal(academicDay('2026-12-20').phase, 'break');
 });
 
 test('live weather codes drive visible rain, fog and lightning', () => {

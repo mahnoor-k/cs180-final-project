@@ -8,6 +8,7 @@ import {createCrowd,loadClassFlows} from './crowd.js';
 import {drawSky,lampPosts,loadStreetLamps,gatePoints} from './sky.js';
 import {applyShirtTexture,setupAvatar} from './avatar.js';
 import {FACULTY_PROFILES,createFacultyWalkers} from './faculty.js';
+import {buildFacultySprites} from './faculty-sprites.js';
 const classrooms = document.querySelector('#classroom-view');
 const classroomFrame = classrooms.querySelector('iframe');
 window.addEventListener('message',event=>{
@@ -47,7 +48,7 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
-let crowd=null, lamps=[], facultyWalkers=[], unlockedFaculty=new Set(), facultyMet={}, talk=null;
+let crowd=null, lamps=[], facultyWalkers=[], facultySprites=null, unlockedFaculty=new Set(), facultyMet={}, talk=null;
 const conditions=createConditions(()=>keys.clear());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function updateTraffic(){
@@ -66,12 +67,10 @@ function restore(){
  }catch{}
 }
 function notify(text){document.querySelector('#discover').textContent=text;noticeEnd=performance.now()+3500}
-// Card portrait: the faculty sprite, or a dark silhouette until the card is unlocked.
-function facultyPortrait(unlocked){
- const c=document.createElement('canvas'),src=life?.sprites['p/7/1/0'];c.width=42;c.height=71;c.className='faculty-portrait';
- if(!src)return c;
- const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(life.atlas,...src,0,0,42,71);
- if(!unlocked){g.globalCompositeOperation='source-in';g.fillStyle='#07100d';g.fillRect(0,0,42,71)}
+// Card portrait: the faculty member's own sprite, or a dark silhouette until the card is unlocked.
+function facultyPortrait(index,unlocked){
+ const c=document.createElement('canvas');c.width=42;c.height=71;c.className='faculty-portrait';
+ facultySprites?.portrait(index,c,{locked:!unlocked});
  return c;
 }
 function showFacultyCollection(focusId=''){
@@ -84,7 +83,7 @@ function showFacultyCollection(focusId=''){
   const top=document.createElement('div');top.className='faculty-card-top';
   const number=document.createElement('span');number.className='faculty-number';number.textContent='#'+String(index+1).padStart(3,'0');
   const heading=document.createElement('h3');heading.textContent=unlocked?profile.name:'???';
-  const named=document.createElement('div');named.append(number,heading);top.append(facultyPortrait(unlocked),named);
+  const named=document.createElement('div');named.append(number,heading);top.append(facultyPortrait(index,unlocked),named);
   card.append(top);
   if(unlocked){
    const title=document.createElement('p');title.className='faculty-title';title.textContent=`${profile.title} · ${profile.department}`;card.append(title);
@@ -115,6 +114,7 @@ let typing=0;
 function showTalk(){
  const box=document.querySelector('#faculty-talk'),{walker,line}=talk,lines=walker.profile.lines,text=lines[line].text,out=box.querySelector('[data-talk-line]');
  box.querySelector('[data-talk-badge]').textContent=walker.badge;
+ facultySprites?.portrait(walker.badge-1,box.querySelector('[data-talk-portrait]'),{bust:true});
  box.querySelector('[data-talk-name]').textContent='PROF. '+walker.profile.name.toUpperCase();
  box.querySelector('[data-talk-step]').textContent=`${line+1}/${lines.length}`;
  box.querySelector('[data-talk-source]').href=lines[line].source;
@@ -372,7 +372,7 @@ function render(now){
   if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
  }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,faculty:facultyWalkers.map(f=>f.figure(now/1000,x,y)).filter(Boolean),trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,faculty:facultyWalkers.map(f=>f.figure(now/1000,x,y)).filter(Boolean),facultySprites,trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
  revealGround(u,v,px,py,scale,depth);
  const pose=[(2+Math.round(step*2))*58,facing*116,58,116];
  // Draw the player at crowd height (71 px) so everyone shares one scale.
@@ -409,7 +409,7 @@ async function start(){
  const flows=loadClassFlows(),streetLamps=loadStreetLamps();
  life=await loadCampusLife();
  directory(roomMenu).catch(()=>{roomMenu.options[0].textContent='Room directory unavailable';});
- facultyWalkers=createFacultyWalkers(life);
+ facultyWalkers=createFacultyWalkers(life);facultySprites=buildFacultySprites(FACULTY_PROFILES);facultySprites.shadows=silhouetteAtlas(facultySprites.atlas);
  const facultyPrompt=document.createElement('small');facultyPrompt.id='faculty-prompt';document.querySelector('aside').append(facultyPrompt);
  lamps=lampPosts(life,{mapped:await streetLamps,world,block,avoid:gatePoints(life)});
  crowd=createCrowd({world,block,life,flows:await flows});
