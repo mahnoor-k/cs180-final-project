@@ -28,12 +28,14 @@ export function createFacultyWalkers(life) {
     function position(time) {
       time = clock(time);
       if (!route) return { x: target[0], y: target[1], dx: 0, dy: 1, d: 0 };
-      const distance = (time * (0.72 + (index % 4) * 0.09) + route.Phase + route.Length * ((index * 0.173) % 1)) % route.Length;
+      // Walk to the end of the route and back, like the crowd, instead of jumping to the start.
+      const travel = (time * (0.72 + (index % 4) * 0.09) + route.Phase + route.Length * ((index * 0.173) % 1)) % (2 * route.Length);
+      const back = travel > route.Length, distance = back ? 2 * route.Length - travel : travel, sign = back ? -1 : 1;
       let lo = 1, hi = route.Distance.length - 1;
       while (lo < hi) { const mid = (lo + hi) >> 1; if (route.Distance[mid] < distance) lo = mid + 1; else hi = mid; }
       const a = route.Path[lo - 1], b = route.Path[lo], span = route.Distance[lo] - route.Distance[lo - 1] || 1;
       const t = (distance - route.Distance[lo - 1]) / span;
-      return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, dx: (b[0] - a[0]) / span, dy: (b[1] - a[1]) / span, d: distance };
+      return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, dx: sign * (b[0] - a[0]) / span, dy: sign * (b[1] - a[1]) / span, d: travel };
     }
 
     return {
