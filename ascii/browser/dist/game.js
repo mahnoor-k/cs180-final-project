@@ -47,7 +47,7 @@ function enterWheeler() {
  classrooms.showModal(); classroomFrame.focus();
 }
 let life, guide, understory=false, muted=false, pin=-1, visits=0, lastSave=0, noticeEnd=0, lastBell=-10;
-let crowd=null, lamps=[], facultyWalkers=[], unlockedFaculty=new Set();
+let crowd=null, lamps=[], facultyWalkers=[], unlockedFaculty=new Set(), talk=null;
 const conditions=createConditions(()=>keys.clear());
 const bells=new Audio('data/carillon.wav'), saveKey='berkeley-campus-walk-v1';
 function updateTraffic(){
@@ -85,9 +85,29 @@ function showFacultyCollection(focusId=''){
  if(focusId)requestAnimationFrame(()=>[...grid.children].find(card=>card.dataset.facultyId===focusId)?.scrollIntoView({block:'nearest'}));
 }
 function unlockFaculty(profile){
- const fresh=!unlockedFaculty.has(profile.id);
- if(fresh){unlockedFaculty.add(profile.id);save();notify(`${profile.name} card unlocked!`)}
- showFacultyCollection(profile.id);
+ if(unlockedFaculty.has(profile.id))return;
+ unlockedFaculty.add(profile.id);save();notify(`${profile.name} card unlocked · see Professor Pokédex`);
+}
+// Talking pauses the avatar and turns it toward the player. E finishes the typed line, then advances.
+let typing=0;
+function showTalk(){
+ const box=document.querySelector('#faculty-talk'),{walker,line}=talk,lines=walker.profile.lines,text=lines[line].text,out=box.querySelector('[data-talk-line]');
+ box.querySelector('[data-talk-badge]').textContent=walker.badge;
+ box.querySelector('[data-talk-name]').textContent='PROF. '+walker.profile.name.toUpperCase();
+ box.querySelector('[data-talk-step]').textContent=`${line+1}/${lines.length}`;
+ box.querySelector('[data-talk-source]').href=lines[line].source;
+ clearInterval(typing);out.textContent='';box.classList.add('typing');box.hidden=false;
+ let shown=0;typing=setInterval(()=>{out.textContent=text.slice(0,++shown);if(shown>=text.length)finishTyping()},24);
+ talk.finish=()=>{out.textContent=text;finishTyping()};
+}
+function finishTyping(){clearInterval(typing);typing=0;document.querySelector('#faculty-talk').classList.remove('typing')}
+function talkTo(walker){
+ if(talk?.walker===walker){if(typing){talk.finish();return}if(++talk.line>=walker.profile.lines.length){endTalk();return}showTalk();return}
+ endTalk();walker.hold(performance.now()/1000);talk={walker,line:0};unlockFaculty(walker.profile);showTalk();
+}
+function endTalk(){
+ if(!talk)return;
+ finishTyping();talk.walker.release(performance.now()/1000);talk=null;document.querySelector('#faculty-talk').hidden=true;
 }
 function nearestFaculty(x,y,time,limit=Infinity){
  let nearest=null,distance=limit;
@@ -330,8 +350,7 @@ function render(now){
   if(path){ctx.fillStyle='#ffe197';for(const [wx,wy] of path){const p=scenePoint(wx,wy,elevation(wx,wy)+.18);ctx.fillRect(p.x-2,p.y-2,4,4);}}
  }
  drawBeds(life.beds,scenePoint,visiblePoint,scale);
- canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
- for(const faculty of facultyWalkers)faculty.draw(ctx,{time:now/1000,x,y,zoom:scale,floor,project:scenePoint,visible:visiblePoint});
+ canvas.dataset.figures=drawLife(life,ctx,{x,y,time:sceneTime,faculty:facultyWalkers.map(f=>f.figure(now/1000,x,y)).filter(Boolean),trees:world.leafTrees,clear,zoom:scale,r,s,project:scenePoint,floor,elevation,visible:visiblePoint,peopleFraction:conditions.traffic.peopleFraction*(crowd?.45:1),walkers:crowd?crowd.visible(x,y):[],lamps,lit:1-cond.light});
  revealGround(u,v,px,py,scale,depth);
  const pose=[(2+Math.round(step*2))*58,facing*116,58,116];
  castWalkingShadow(ctx,walkerShadow,pose,px,py,48*scale,83*scale,75.53*scale,r,s);
@@ -385,15 +404,17 @@ async function start(){
  const facultyDialog=document.querySelector('#faculty-pokedex');
  facultyDialog.querySelector('[data-faculty-close]').onclick=()=>facultyDialog.close();
  facultyDialog.onclose=()=>keys.clear();
+ document.querySelector('[data-talk-card]').onclick=e=>{e.currentTarget.blur();if(talk)showFacultyCollection(talk.walker.profile.id)};
  window.addEventListener('pagehide',save);canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY))};
  menu.onchange=()=>{jump(+menu.value);menu.blur()};
  document.querySelector("#plus").onclick=()=>zoom(1);document.querySelector("#minus").onclick=()=>zoom(-1);
  onkeydown=e=>{if(e.target===menu||e.target===roomMenu||e.target.closest?.('#conditions')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(classrooms.open){if(k==='escape')classroomFrame.contentWindow.focus();return}
  if(document.querySelector('#avatar-dialog').open||document.querySelector('#faculty-pokedex').open)return;
+ if(k==='escape'&&talk){e.preventDefault();endTalk();return}
  if(k==='e'){
   e.preventDefault();
-  if(!e.repeat){const nearby=nearestFaculty(x,y,performance.now()/1000,14);if(nearby)unlockFaculty(nearby.walker.profile);else if(atWheeler())enterWheeler()}
+  if(!e.repeat){const nearby=nearestFaculty(x,y,performance.now()/1000,14);if(talk&&talk.walker.distanceTo(x,y,performance.now()/1000)<18)talkTo(talk.walker);else if(nearby)talkTo(nearby.walker);else if(atWheeler())enterWheeler()}
   return;
  }
  if(k==='f11'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});return}
@@ -447,8 +468,9 @@ function locationInfo(now,r,s,waiting){
   locationInfo.cached=[name,district];
  }else if(best===Infinity)[name,district]=locationInfo.cached;
  document.querySelector('#locationName').textContent=name;
- const facultyNear=nearestFaculty(x,y,now/1000,24);
- document.querySelector('#faculty-prompt').textContent=facultyNear?`${facultyNear.walker.profile.name} avatar nearby · press E to ${unlockedFaculty.has(facultyNear.walker.profile.id)?'view':'unlock'} card`:'';
+ if(talk&&talk.walker.distanceTo(x,y,now/1000)>18)endTalk();
+ const facultyNear=talk?null:nearestFaculty(x,y,now/1000,24);
+ document.querySelector('#faculty-prompt').textContent=facultyNear?`${facultyNear.walker.profile.name} nearby · ${facultyNear.distance<14?'press E to talk':'walk closer to talk'}`:'';
  const listenButton=document.querySelector('#listen');listenButton.hidden=Math.hypot(x-190.53,y-6.67)>=85;listenButton.onclick=listen;
  status.textContent=waiting?(failed?'Retrying scenery…':'Streaming scenery…'):district.toUpperCase();
  if(now>noticeEnd)document.querySelector('#discover').textContent=visits===511?'Field journal complete':life.places.filter((_,i)=>visits&(1<<i)).length+' / 9 landmarks visited';

@@ -50,7 +50,14 @@ function lampSprite(lit){
   LAMP_ROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{if(colors[ch]){g.fillStyle=colors[ch];g.fillRect(i*3,j*3,3,3)}}));
   return lampSprites[key]=c;
 }
-export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,trees,clear,peopleFraction=1,walkers=[],lamps=[],lit=0}){
+function drawBadge(g,x,y,zoom,label){
+  const radius=Math.max(5,8*zoom);
+  g.fillStyle='#f4d17f';g.strokeStyle='#332a1e';g.lineWidth=Math.max(1,zoom*1.5);
+  g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#332a1e';g.font=`bold ${Math.max(8,10*zoom)}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(label),x,y);
+  g.textAlign='start';g.textBaseline='alphabetic';
+}
+export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visible,trees,clear,peopleFraction=1,walkers=[],faculty=[],lamps=[],lit=0}){
   const figures=[];
   function figure(key,wx,wy,z,width,height,baseline){
     const p=project(wx,wy,z);
@@ -85,6 +92,12 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     const vx=dx*r+dy*s,vy=dx*s-dy*r,face=Math.abs(vx)>.72?(vx<0?2:3):(vy>0?1:0);
     figure('p/'+color+'/'+face+'/'+Math.round(Math.sin(d*3.8+color)*2),wx,wy,floor(wx,wy),42,71,63);
   }
+  // Faculty avatars use the crowd's sprite size so they share one scale; the badge marks them.
+  for(const [wx,wy,dx,dy,d,badge,standing] of faculty){
+    const vx=dx*r+dy*s,vy=dx*s-dy*r,face=Math.abs(vx)>.72?(vx<0?2:3):(vy>0?1:0),count=figures.length;
+    figure('p/7/'+face+'/'+(standing?0:Math.round(Math.sin(d*3.8+7)*2)),wx,wy,floor(wx,wy),42,71,63);
+    if(figures.length>count)figures[count][7]=badge;
+  }
   const lampImage=lampSprite(lit>.3);
   for(const [wx,wy] of lamps){
     if(Math.abs(wx-x)+Math.abs(wy-y)>150)continue;
@@ -97,12 +110,13 @@ export function drawLife(life,g,{x,y,time,zoom,r,s,project,floor,elevation,visib
     figure('s/'+(1+i%7)+'/'+i%3+'/'+pose,wx,wy,elevation(wx,wy),36,36,32);
   });
   figures.sort((a,b)=>a[0].depth-b[0].depth);
-  for(const [p,src,w,h,base,walking,image] of figures){
+  for(const [p,src,w,h,base,walking,image,badge] of figures){
     if(image){g.fillStyle='#26332d70';g.fillRect(p.x-6*zoom,p.y,13*zoom,2*zoom);g.drawImage(image,p.x-13.5*zoom,p.y-base*zoom,w*zoom,h*zoom);continue}
     if(!src)continue;
     if(walking)castWalkingShadow(g,life.shadows,src,p.x,p.y,w*zoom,h*zoom,base*zoom,r,s);
     else {g.fillStyle='#26332d70';g.fillRect(p.x-w*zoom*.17,p.y,w*zoom*.4,2*zoom)}
     g.drawImage(life.atlas,...src,p.x-w*zoom/2,p.y-base*zoom,w*zoom,h*zoom);
+    if(badge)drawBadge(g,p.x,p.y-(base+10)*zoom,zoom,badge);
   }
   function mark(wx,wy,z,ch,color,size){
     const p=project(wx,wy,z);if(!visible(p,0))return;
