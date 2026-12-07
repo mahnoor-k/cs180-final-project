@@ -81,6 +81,7 @@ export function createConditions(onPanel = () => {}) {
     const cvReading = $('satellite-reading');
     const cvMeta = $('satellite-meta');
     const cvState = $('satellite-state');
+    const motionReading = $('satellite-motion');
     const cvToggle = $('satellite-toggle');
     if (cvToggle) {
       cvToggle.checked = useSatellite;
@@ -104,6 +105,20 @@ export function createConditions(onPanel = () => {}) {
       cvReading.textContent = status === 'model_missing' ? 'Satellite crop available; CNN model is not installed.' : status === 'inference_error' ? 'The satellite model could not run.' : 'No recent satellite estimate is available.';
       cvMeta.textContent = satellite?.captured_at ? `Last crop ${new Date(satellite.captured_at).toLocaleString()}` : 'The local launcher starts the satellite refresh with the game.';
       cvState.textContent = status === 'model_missing' ? 'model missing' : 'waiting';
+    }
+    if (motionReading) {
+      const motion = satellite?.motion;
+      if (satellite?.available && satelliteFresh() && motion?.status === 'ready') {
+        const arrows = { north: '↑', northeast: '↗', east: '→', southeast: '↘', south: '↓', southwest: '↙', west: '←', northwest: '↖' };
+        const signal = motion.quality === 'low' ? ' · low-confidence estimate' : '';
+        motionReading.textContent = `Cloud tops moving ${arrows[motion.direction] || '·'} ${motion.direction} · ${motion.speed_kmh} km/h over ${motion.interval_minutes} min${signal}`;
+      } else if (!satelliteFresh()) {
+        motionReading.textContent = 'Cloud motion unavailable · waiting for fresh scans';
+      } else if (motion?.status === 'uncertain') {
+        motionReading.textContent = 'Cloud motion unclear in these scans';
+      } else {
+        motionReading.textContent = 'Cloud motion needs two usable satellite scans';
+      }
     }
     const minute = features.minute + (ms - features.at) / 60000;
     $('calendar-reading').textContent = `${labelFormat.format(ms)} · ${clockFormat.format(ms)} · ${calendar.label} · ${light > 0.7 ? 'daylight' : light > 0.15 ? 'twilight' : 'night'}`;

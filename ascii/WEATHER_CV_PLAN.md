@@ -8,7 +8,8 @@ We use recent NOAA GOES-West satellite imagery and a lightweight CNN to estimate
 
 1. The local app fetches paired GOES-18 ABI C02/C13 scans anonymously from NOAA's public S3 bucket, reads only the Berkeley crop with HTTP byte ranges, and stores a 64×64 patch plus a higher-contrast preview. The crop covers about 32 km, so it describes regional conditions.
 2. A compact CNN uses the calibrated C13 infrared crop. It predicts four coarse classes (clear, partly cloudy, overcast, rain) and a cloud-cover fraction. Fog remains a separate, low-confidence visibility/humidity signal; the satellite model does not claim to classify it.
-3. The panel shows the image, scan time, class confidence, and cloud estimate. A user-controlled checkbox can make a small cloud-only blend when the current scan is under 30 minutes old and class confidence is at least 40%. It never adds satellite rain or fog. Historical time selection and manual presets bypass the satellite blend.
+3. Cloud motion compares C13 crops over a 512 km regional field, using the newest scan and a scan up to 25 minutes earlier. Phase correlation tracks image texture; a consistent cold-cloud centroid shift is shown only as a low-confidence estimate. The reported speed is cloud-top motion, not surface wind.
+4. The panel shows the image, scan time, class confidence, cloud estimate, and motion arrow/speed. A user-controlled checkbox can make a small cloud-only blend when the current scan is under 30 minutes old and class confidence is at least 40%. It never adds satellite rain or fog. Historical time selection and manual presets bypass the satellite blend.
 4. Running `browser/serve.py` starts acquisition with the game and refreshes every five minutes. If CV packages are missing, the launcher installs them once into an ignored project-local virtual environment in the background. Missing data or a failed install leaves the existing weather experience available.
 
 ### Data and evaluation
