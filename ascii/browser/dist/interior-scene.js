@@ -5,6 +5,8 @@ import {contains} from './classroom-path.js';
 
 const requestedScale=Number(new URLSearchParams(location.search).get('scale'));
 const zoom=[.25,.4375,.625,.875,1.25,1.75].includes(requestedScale)?requestedScale:.4375;
+// Sample the indoor image at the outdoor glyph scale, independent of orbit zoom.
+const glyphScale=.625;
 
 const timber=['#d6ab75','#6f5037','#f3d9a0'], steel=['#44779b','#244e73','#89b7d7'];
 
@@ -100,7 +102,7 @@ export function interiorScene(canvas){
     g.setTransform(ratio,0,0,ratio,0,0);
     if(!overview&&state){
       drawFirstPerson(g,w,h,[...focus,1.6+progress*.18],yaw,look,floorPieces,objects,route);
-      ascii.paint(raster,w,h,Math.max(1.25,zoom));
+      ascii.paint(raster,w,h,glyphScale);
       cachedOverview='';return;
     }
     let center=focus, scale=25*zoom;
@@ -143,7 +145,7 @@ export function interiorScene(canvas){
         g.beginPath();
         for(const wall of objects){
           if(!wall.wall)continue;
-          const {a,b,height}=wall,dx=height*.36,dy=height*.22;
+          const {a,b}=wall,height=Math.min(wall.height,.58),dx=height*.36,dy=height*.22;
           const shadow=[a,b,[b[0]+dx,b[1]+dy],[a[0]+dx,a[1]+dy]];
           shadow.forEach((v,i)=>i?g.lineTo(...project(v)):g.moveTo(...project(v)));g.closePath();
         }
@@ -156,13 +158,13 @@ export function interiorScene(canvas){
       for(const o of items){
         const {x,y}=o;
         if(o.wall){
-          const height=overview?o.height:depth(x,y)>yCam+.1?.27:o.height;
+          const height=overview?Math.min(o.height,.58):depth(x,y)>yCam+.1?.27:o.height;
           const strip=(lo,hi,col)=>face([[...o.a,lo],[...o.b,lo],[...o.b,hi],[...o.a,hi]],col);
           if(overview){
             const dx=o.b[0]-o.a[0],dy=o.b[1]-o.a[1];
             const light=Math.abs(dx*.87+dy*.5)/(Math.hypot(dx,dy)||1);
             strip(0,height,wallColor(o.room,light));
-            strip(0,.22,'#376689');strip(height-.13,height,colors.trim);continue;
+            strip(0,.10,'#376689');strip(height-.08,height,colors.trim);continue;
           }
           strip(0,height,height<1?'#536174':o.room?colors.room:colors.corridor);
           strip(0,Math.min(height,.19),'#32454d');
@@ -184,7 +186,7 @@ export function interiorScene(canvas){
       cachedOverview=viewKey;
     }
     const ink=ascii.out;
-    ascii.paint(raster,w,h,Math.max(1.25,zoom));
+    ascii.paint(raster,w,h,glyphScale);
     if(overview){
       for(const [number,room] of Object.entries(plan.rooms))labels.push([number,...project(room.point)]);
     }
