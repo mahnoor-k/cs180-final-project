@@ -778,3 +778,38 @@ a:hover {
     padding: 20px;
   }
 }
+
+/* Colors and controls shared with the campus game. */
+:root {
+  color-scheme: dark;
+  --bg: #101a19;
+  --bg-elevated: #182622;
+  --bg-subtle: #24332e;
+  --bg-white: #15221e;
+  --ink: #f4ead4;
+  --ink-muted: #dacdaf;
+  --ink-faint: #b6b096;
+  --border: #3f5147;
+  --border-strong: #657965;
+  --accent: #e7c985;
+  --accent-hover: #f5dca4;
+  --accent-soft: #2d382a;
+  --gold: #b3c08a;
+}
+
+.site-nav .nav-cta {
+  background: var(--bg-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.site-nav .nav-cta,
+.btn-primary,
+.btn-secondary {
+  border-radius: var(--radius-sm);
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
