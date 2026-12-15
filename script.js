@@ -1,6 +1,9 @@
 const progressBar = document.getElementById('progress-bar');
-const tocLinks = Array.from(document.querySelectorAll('.toc-list a[data-section]'));
-const sections = tocLinks
+const allJumpLinks = Array.from(document.querySelectorAll('.toc-list a[data-section]'));
+const topLinks = Array.from(document.querySelectorAll('.toc-list > li > a[data-section]'));
+const subLinks = Array.from(document.querySelectorAll('.toc-sub a[data-section]'));
+
+const trackedElements = allJumpLinks
   .map((link) => document.getElementById(link.dataset.section))
   .filter(Boolean);
 
@@ -11,20 +14,27 @@ function updateProgress() {
   progressBar.style.width = `${pct.toFixed(1)}%`;
 }
 
-function setActiveLink(id) {
-  for (const link of tocLinks) {
+function setActiveTarget(id) {
+  const activeEl = document.getElementById(id);
+  const parentSection = activeEl ? activeEl.closest('.blog-section') : null;
+  const parentId = parentSection ? parentSection.id : id;
+
+  for (const link of topLinks) {
+    link.classList.toggle('active', link.dataset.section === parentId);
+  }
+  for (const link of subLinks) {
     link.classList.toggle('active', link.dataset.section === id);
   }
 }
 
-if (sections.length > 0 && 'IntersectionObserver' in window) {
+if (trackedElements.length > 0 && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (visible.length > 0) {
-        setActiveLink(visible[0].target.id);
+        setActiveTarget(visible[0].target.id);
       }
     },
     {
@@ -33,10 +43,10 @@ if (sections.length > 0 && 'IntersectionObserver' in window) {
     },
   );
 
-  for (const section of sections) {
-    observer.observe(section);
+  for (const el of trackedElements) {
+    observer.observe(el);
   }
-  setActiveLink(sections[0].id);
+  setActiveTarget(trackedElements[0].id);
 }
 
 window.addEventListener('scroll', updateProgress, { passive: true });
