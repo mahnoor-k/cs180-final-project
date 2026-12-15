@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 <body>
   <div class="progress-track" aria-hidden="true">
@@ -53,9 +53,13 @@
           </div>
           <div class="meta-source">
             <dt>Source</dt>
-            <dd><a href="https://github.com/mahnoor-k/cs180-final-project" target="_blank" rel="noopener noreferrer">GitHub ↗</a></dd>
+            <dd class="meta-links">
+              <a class="meta-action" href="https://github.com/mahnoor-k/cs180-final-project" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a class="meta-action" href="#interactive-build">Try the demo ↓</a>
+            </dd>
           </div>
         </dl>
+
       </header>
 
       <div class="editorial-layout">
@@ -116,8 +120,8 @@
             </div>
 
             <figure class="figure-slot first-figure">
-              <div class="media-frame media-white">
-                <img src="./ascii/browser/dist/campus-tour-hd.webp" alt="Animated campus tour through Berkeley in ASCII" width="720" height="405" decoding="async" style="display: block; width: 100%; height: auto;">
+              <div class="media-frame media-plate">
+                <img src="./ascii/browser/dist/campus-tour-hd.webp" alt="Animated campus tour through Berkeley in ASCII" width="720" height="405" decoding="async">
               </div>
               <figcaption>
                 <strong>Figure 1.</strong> Campus tour opening through Sproul Plaza and surrounding landmarks.
@@ -218,20 +222,22 @@
             </ul>
 
             <figure class="figure-slot">
-              <div class="media-frame media-white ">
-                <img src="./ascii/browser/dist/lidar-reconstruction-hd.webp" alt="Animation of the LiDAR point cloud and reconstructed campus geometry" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+              <div class="media-frame media-plate">
+                <img src="./ascii/browser/dist/lidar-reconstruction-hd.webp" alt="Animation of the LiDAR point cloud and reconstructed campus geometry" loading="lazy" decoding="async">
               </div>
               <figcaption>
-                <strong>Figure 2.</strong> LiDAR elevation and campus volume reconstruction.
+                <strong>Figure 2. LiDAR elevation and campus volume reconstruction.</strong>
+                <span class="caption-guide">Compare the point-cloud height layers with the terrain and building volumes they produce.</span>
               </figcaption>
             </figure>
 
             <figure class="figure-slot">
-                <div class="media-frame media-white ">
-                  <img src="./ascii/browser/dist/rendering-3d-as-ascii-hd.webp" alt="Orthographic views of Berkeley transitioning from campus geometry to colored ASCII" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+                <div class="media-frame media-plate">
+                  <img src="./ascii/browser/dist/rendering-3d-as-ascii-hd.webp" alt="Orthographic views of Berkeley transitioning from campus geometry to colored ASCII" loading="lazy" decoding="async">
                 </div>
                 <figcaption>
-                  <strong>Figure 3.</strong> Turning reconstructed 3D campus geometry into colored ASCII.
+                  <strong>Figure 3. From reconstructed 3D geometry to colored ASCII.</strong>
+                  <span class="caption-guide">Watch depth and surface lighting resolve into denser, color-coded glyphs.</span>
                 </figcaption>
               </figure>
 
@@ -262,11 +268,12 @@
             </ul>
 
             <figure class="figure-slot">
-              <div class="media-frame media-white ">
-                <img src="./ascii/browser/dist/wheeler-hall-hd.webp" alt="Animated walkthrough of the reconstructed Wheeler Hall interior" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+              <div class="media-frame media-plate">
+                <img src="./ascii/browser/dist/wheeler-hall-hd.webp" alt="Animated walkthrough of the reconstructed Wheeler Hall interior" loading="lazy" decoding="async">
               </div>
               <figcaption>
-                <strong>Figure 4.</strong> Wheeler Hall walkthrough showing building entry, first-person navigation, and the 3D orbit view.
+                <strong>Figure 4. Wheeler Hall interior walkthrough.</strong>
+                <span class="caption-guide">Follow the door and stair connections as the view moves from the entrance through the interior.</span>
               </figcaption>
             </figure>
 
@@ -296,20 +303,24 @@
 
             <div class="figure-grid two-col">
               <figure class="figure-slot">
-                <div class="media-frame media-white ">
-                  <img src="./ascii/browser/dist/crowds-a-hd.webp" alt="Daytime pedestrian activity around Sather Gate" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+                <div class="media-frame media-plate">
+                  <img src="./ascii/browser/dist/crowds-a-hd.webp" alt="Daytime pedestrian activity around Sather Gate" loading="lazy" decoding="async">
                 </div>
                 <figcaption>
-                  <strong>Figure 5a.</strong> Daytime Sather Gate during peak class-change traffic (12:00–12:10 p.m. Berkeley time).
+                  <strong>Figure 5a. Busy daytime Sather Gate.</strong>
+                  <span class="figure-time">12:00–12:10 p.m. Berkeley time</span>
+                  <span class="caption-guide">Peak class-change traffic.</span>
                 </figcaption>
               </figure>
 
               <figure class="figure-slot">
-                <div class="media-frame media-white ">
-                  <img src="./ascii/browser/dist/crowds-b-hd.webp" alt="Quiet nighttime view of Sather Gate" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+                <div class="media-frame media-plate">
+                  <img src="./ascii/browser/dist/crowds-b-hd.webp" alt="Quiet nighttime view of Sather Gate" loading="lazy" decoding="async">
                 </div>
                 <figcaption>
-                  <strong>Figure 5b.</strong> Quiet-night Sather Gate comparison.
+                  <strong>Figure 5b. Quiet nighttime Sather Gate.</strong>
+                  <span class="figure-time">12:00–12:10 a.m. Berkeley time</span>
+                  <span class="caption-guide">A much quieter scene at the same time interval.</span>
                 </figcaption>
               </figure>
             </div>
@@ -324,11 +335,12 @@
             </ul>
 
             <figure class="figure-slot">
-                <div class="media-frame media-white ">
-                  <img src="./ascii/browser/dist/satellite-cloudiness-hd.webp" alt="Animated GOES-18 infrared imagery and its transformation into a Berkeley cloud-cover estimate" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+                <div class="media-frame media-plate">
+                  <img src="./ascii/browser/dist/satellite-cloudiness-hd.webp" alt="Animated GOES-18 infrared imagery and its transformation into a Berkeley cloud-cover estimate" loading="lazy" decoding="async">
                 </div>
                 <figcaption>
-                  <strong>Figure 6.</strong> GOES-18 weather estimation pipeline.
+                  <strong>Figure 6. GOES-18 weather estimation pipeline.</strong>
+                  <span class="caption-guide">Follow the infrared cloud crop through to the model’s Berkeley-area cloud estimate.</span>
                 </figcaption>
               </figure>
 
@@ -374,11 +386,12 @@
             </ul>
 
             <figure class="figure-slot">
-              <div class="media-frame media-white ">
-                <img src="./ascii/browser/dist/professor-pokedex.webp" alt="A conversation with a faculty avatar followed by a Pokédex unlock" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto;">
+              <div class="media-frame media-plate">
+                <img src="./ascii/browser/dist/professor-pokedex.webp" alt="A conversation with a faculty avatar followed by a Pokédex unlock" loading="lazy" decoding="async">
               </div>
               <figcaption>
-                <strong>Figure 7.</strong> Talking with a faculty avatar and unlocking a Professor Pokédex card.
+                <strong>Figure 7. Professor avatar and Pokédex unlock.</strong>
+                <span class="caption-guide">Look for the conversation that triggers the Professor research-card unlock.</span>
               </figcaption>
             </figure>
           </section>
@@ -407,7 +420,7 @@
               <li>Future directions: field-verified entrances, broader weather evaluation, and more flexible rendering.</li>
             </ul>
 
-            <div class="demo-card">
+            <div class="demo-card" id="interactive-build">
               <div class="demo-card-body">
                 <p class="demo-kicker">Interactive Build</p>
                 <h3>Walk Berkeley in ASCII in your browser</h3>
@@ -435,6 +448,6 @@
     </div>
   </footer>
 
-  <script src="./script.js?v=7"></script>
+  <script src="./script.js?v=8"></script>
 </body>
 </html>

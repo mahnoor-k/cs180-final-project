@@ -266,6 +266,34 @@ a:hover {
   flex-shrink: 0;
 }
 
+.meta-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meta-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  white-space: nowrap;
+}
+
+.meta-action:hover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
 .meta-grid dt {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -505,16 +533,24 @@ a:hover {
 
 .media-frame {
   width: 100%;
-  border-radius: var(--radius-md);
   display: grid;
   place-items: center;
   overflow: hidden;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
 }
 
-.media-white {
-  background: var(--bg-white);
-  border: 1px solid var(--border);
+.media-plate {
   box-shadow: 0 1px 2px rgba(30, 25, 21, 0.03);
+}
+
+.media-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
 }
 
 .ratio-16-9 {
@@ -554,13 +590,27 @@ a:hover {
 }
 
 .figure-slot figcaption strong {
+  display: block;
   color: var(--ink);
   font-weight: 600;
+}
+
+.caption-guide {
+  display: block;
+}
+
+.figure-time {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
 }
 
 .figure-grid.two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 18px;
   margin-top: 26px;
 }
@@ -676,6 +726,8 @@ a:hover {
 .btn-primary {
   background: var(--accent);
   color: var(--bg);
+  border: 1px solid var(--accent);
+  font-weight: 600;
 }
 
 .btn-primary:hover {
@@ -684,9 +736,10 @@ a:hover {
 }
 
 .btn-secondary {
-  background: var(--bg-white);
+  background: transparent;
   color: var(--ink);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--ink-muted);
+  font-weight: 500;
 }
 
 .btn-secondary:hover {
