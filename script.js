@@ -1,7 +1,25 @@
 const progressBar = document.getElementById('progress-bar');
+const themeToggle = document.getElementById('theme-toggle');
 const allJumpLinks = Array.from(document.querySelectorAll('.toc-list a[data-section]'));
 const topLinks = Array.from(document.querySelectorAll('.toc-list > li > a[data-section]'));
 const subLinks = Array.from(document.querySelectorAll('.toc-sub a[data-section]'));
+
+function setTheme(theme) {
+  const isLight = theme === 'light';
+  document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-pressed', String(isLight));
+  }
+}
+
+if (themeToggle) {
+  setTheme(localStorage.getItem('site-theme') || 'dark');
+  themeToggle.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    setTheme(theme);
+    localStorage.setItem('site-theme', theme);
+  });
+}
 
 const trackedElements = allJumpLinks
   .map((link) => document.getElementById(link.dataset.section))

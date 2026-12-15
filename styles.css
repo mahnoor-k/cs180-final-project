@@ -135,6 +135,23 @@ a:hover {
   font-size: 19px;
 }
 
+.theme-toggle {
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--bg-subtle);
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -809,6 +826,23 @@ a:hover {
   --accent-hover: #f5dca4;
   --accent-soft: #2d382a;
   --gold: #b3c08a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf6f0;
+  --bg-elevated: #f3ece1;
+  --bg-subtle: #ebe1d3;
+  --bg-white: #ffffff;
+  --ink: #1e1915;
+  --ink-muted: #5d5146;
+  --ink-faint: #8f8275;
+  --border: #e5d9c8;
+  --border-strong: #cfbea8;
+  --accent: #b84d27;
+  --accent-hover: #993b1a;
+  --accent-soft: #f5e2d8;
+  --gold: #b87e28;
 }
 
 .site-nav .nav-cta {
