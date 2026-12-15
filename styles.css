@@ -24,8 +24,8 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --max-shell: 1020px;
-  --max-prose: 68ch;
+  --max-shell: 1092px;
+  --max-prose: 780px;
 }
 
 *,
@@ -175,7 +175,7 @@ a:hover {
 
 /* Hero */
 .hero {
-  padding-bottom: 40px;
+  padding-bottom: 38px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -211,9 +211,19 @@ a:hover {
   margin: 32px 0 0;
   padding: 18px 0 0;
   border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 1.85fr repeat(3, minmax(0, 1fr));
-  gap: 16px 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.meta-authors dd {
+  white-space: nowrap;
+}
+
+.meta-source {
+  flex-shrink: 0;
 }
 
 .meta-grid dt {
@@ -231,12 +241,12 @@ a:hover {
   color: var(--ink);
 }
 
-/* Two-column editorial layout */
+/* Two-column balanced layout: left quick-jump rail + wide main column */
 .editorial-layout {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  gap: 52px;
-  margin-top: 48px;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 48px;
+  margin-top: 44px;
   align-items: start;
 }
 
@@ -349,7 +359,7 @@ a:hover {
 
 /* Prose column */
 .prose-column {
-  max-width: var(--max-prose);
+  width: 100%;
   min-width: 0;
 }
 
@@ -469,7 +479,7 @@ a:hover {
 
 .ratio-16-9 {
   aspect-ratio: 16 / 9;
-  max-height: 360px;
+  max-height: 440px;
 }
 
 .ratio-4-3 {
@@ -678,6 +688,13 @@ a:hover {
 }
 
 /* Responsive adjustments */
+@media (max-width: 1020px) {
+  .editorial-layout {
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
 @media (max-width: 860px) {
   .editorial-layout {
     grid-template-columns: 1fr;
@@ -689,6 +706,7 @@ a:hover {
     position: sticky;
     top: 57px;
     z-index: 20;
+    max-width: none;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(10px);
     margin: 0 -24px;
@@ -762,12 +780,8 @@ a:hover {
     padding: 10px 16px;
   }
 
-  .meta-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .meta-authors {
-    grid-column: 1 / -1;
+  .meta-authors dd {
+    white-space: normal;
   }
 
   .figure-grid.two-col {
