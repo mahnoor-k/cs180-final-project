@@ -264,12 +264,14 @@ a:hover {
 
 .meta-source {
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .meta-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .meta-action {
