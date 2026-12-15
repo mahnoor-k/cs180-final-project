@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Berkeley in ASCII — Reconstructing a familiar campus as a world of characters</title>
+  <meta name="description" content="Berkeley in ASCII: Reconstructing a familiar campus as a world of characters. CS 180 Final Project by Mahnoor Khan, Kerry Pan, Devansh Ojha, and Raghav Nautiyal.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">:::</span>
+        <span class="brand-name">Berkeley in ASCII</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#intro">Intro</a>
+        <a href="#related">Related Work</a>
+        <a href="#outdoor-ascii">Pipeline</a>
+        <a href="#results">Results</a>
+        <a class="nav-cta" href="./ascii/browser/dist/index.html">Launch Demo <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <article class="post-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <p class="eyebrow">CS 180 · Final Project</p>
+          <pre class="ascii-motif" aria-hidden="true">  ____            _        _               _          _    ____   ____ ___ ___
+ | __ )  ___ _ __| | _____| | ___ _   _   (_)_ __    / \  / ___| / ___|_ _|_ _|
+ |  _ \ / _ \ '__| |/ / _ \ |/ _ \ | | |  | | '_ \  / _ \ \___ \| |    | | | |
+ | |_) |  __/ |  |   <  __/ |  __/ |_| |  | | | | |/ ___ \ ___) | |___ | | | |
+ |____/ \___|_|  |_|\_\___|_|\___|\__, |  |_|_| |_/_/   \_\____/ \____|___|___|
+                                  |___/</pre>
+        </div>
+
+        <h1 class="hero-title">Berkeley in ASCII</h1>
+        <p class="hero-lead">Reconstructing a familiar campus as a world of characters</p>
+
+        <dl class="meta-grid">
+          <div class="meta-authors">
+            <dt>Authors</dt>
+            <dd>Mahnoor Khan, Kerry Pan, Devansh Ojha, and Raghav Nautiyal</dd>
+          </div>
+          <div>
+            <dt>Course</dt>
+            <dd>CS 180</dd>
+          </div>
+          <div>
+            <dt>Source</dt>
+            <dd><a href="https://github.com/mahnoor-k/cs180-final-project" target="_blank" rel="noopener noreferrer">GitHub ↗</a></dd>
+          </div>
+          <div>
+            <dt>Interactive Build</dt>
+            <dd><a href="./ascii/browser/dist/index.html">Play in Browser ↗</a></dd>
+          </div>
+        </dl>
+      </header>
+
+      <div class="editorial-layout">
+        <aside class="toc-rail" aria-label="Table of contents">
+          <p class="toc-label">Contents</p>
+          <ol class="toc-list">
+            <li><a href="#intro" data-section="intro"><span>01</span> Introduction</a></li>
+            <li><a href="#related" data-section="related"><span>02</span> Context &amp; Related Work</a></li>
+            <li><a href="#outdoor-ascii" data-section="outdoor-ascii"><span>03</span> Outdoor Campus &amp; 3D ASCII</a></li>
+            <li><a href="#indoors" data-section="indoors"><span>04</span> Indoors &amp; Readable ASCII</a></li>
+            <li><a href="#living-campus" data-section="living-campus"><span>05</span> Daily Rhythm &amp; Weather</a></li>
+            <li><a href="#pokedex" data-section="pokedex"><span>06</span> Exploration &amp; Pokédex</a></li>
+            <li><a href="#results" data-section="results"><span>07</span> Results &amp; Limitations</a></li>
+          </ol>
+        </aside>
+
+        <div class="prose-column">
+          <!-- 01. Introduction -->
+          <section id="intro" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">01</span>
+              <h2>Introduction: Can you recognize Berkeley in ASCII?</h2>
+            </div>
+
+            <figure class="figure-slot first-figure">
+              <div class="media-frame media-white ratio-16-9">
+                <div class="frame-empty">
+                  <span class="frame-tag">Figure 01 · GIF</span>
+                  <span class="frame-hint">Campus tour GIF</span>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> Campus tour GIF opening through Sproul Plaza and surrounding landmarks.
+              </figcaption>
+            </figure>
+
+            <div class="prose-slot">
+              <p>
+                Can a campus still feel unmistakably like Berkeley when every building, tree, staircase, and passing crowd is drawn out of text characters? <strong>Berkeley in ASCII</strong> sets out to turn the UC Berkeley campus into a walkable, living world rendered entirely in colored characters—one where you can stroll past Sather Gate, watch campus foot traffic shift with the weather and class schedule, step inside Wheeler Hall, and find your way to an actual classroom in your browser.
+              </p>
+            </div>
+
+            <ul class="outline-list">
+              <li>Objective (jargon-free): build a recognizable, navigable campus out of colored characters that runs smoothly in a standard web browser.</li>
+              <li>Core challenge: balance stylized text art with real spatial accuracy so landmarks stay familiar and indoor–outdoor routes actually connect.</li>
+            </ul>
+          </section>
+
+          <!-- 02. Background, Related Work & Approach -->
+          <section id="related" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">02</span>
+              <h2>Why Build This? Related Work, Data &amp; Approach</h2>
+            </div>
+
+            <div class="prose-slot">
+              <p>
+                Today, exploring a campus digitally usually means choosing between two disconnected experiences. Traditional campus maps and building floor-plan PDFs tell you where rooms are, but they flatten everything into static diagrams with no sense of atmosphere or scale. On the other hand, character-based visual tools such as <strong>PixelBench</strong> and <strong>ASCII Magic</strong> show how expressive text rendering can be, yet they operate on isolated images rather than a connected, walkable space.
+              </p>
+              <p>
+                Our approach bridges that gap by grounding stylized ASCII rendering in real campus data. Instead of hand-drawing tiles or trying to render heavy 3D geometry character-by-character on every frame, we fuse OpenStreetMap footprints, USGS LiDAR elevation, aerial and street-level photography, 54 building CAD sheets, Berkeley class schedules, and GOES-18 satellite imagery—precomputing three outdoor camera headings while filtering and matching indoor scenes at runtime so movement stays responsive.
+              </p>
+            </div>
+
+            <h3 class="subhead">Data sources &amp; quality</h3>
+            <ul class="outline-list">
+              <li><strong>Geospatial &amp; visual survey:</strong> OpenStreetMap (paths and footprints), USGS LiDAR (terrain and building heights), and campus photographs (facade details and appearance); high outdoor coverage, though street-lamp and doorway alignment required manual verification.</li>
+              <li><strong>Architectural interiors:</strong> 54 CAD drawing sheets across six buildings; rich geometric detail, though some doorways and basement links remain ambiguous or unmapped.</li>
+              <li><strong>Schedules &amp; weather:</strong> Fall 2026 Berkeley course schedules paired with NCHRP Report 797 pedestrian curves, Open-Meteo hourly weather, and GOES-18 infrared satellite crops; enrollment counts are partial and Open-Meteo labels serve as weak supervision.</li>
+            </ul>
+
+            <h3 class="subhead">Positioning against existing work</h3>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Existing Work / Reference</th>
+                    <th>What It Provides</th>
+                    <th>How Berkeley in ASCII Differs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">PixelBench / ASCII Magic</td>
+                    <td>Image-to-character stylization &amp; perceptual glyph inspiration</td>
+                    <td>Extends character rendering into a multi-view, walkable outdoor campus + indoor interiors</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Campus Maps &amp; CAD PDFs</td>
+                    <td>Static 2D footprints and disconnected building floor sheets</td>
+                    <td>Unifies outdoor routes and multi-floor indoor navigation graphs in one world</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Weather / Traffic Dashboards</td>
+                    <td>Tabular forecasts or historical pedestrian curves</td>
+                    <td>Drives live sky appearance and schedule-based A* crowds inside the scene</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subhead">Design iterations &amp; how we judged success</h3>
+            <ul class="outline-list">
+              <li><strong>Early lessons &amp; tradeoffs:</strong> Full free-camera 3D ASCII rendering proved too heavy for smooth browser interaction, leading us to precompute three outdoor headings; raw indoor downsampling also introduced aliasing until we added a Gaussian prefilter before glyph matching.</li>
+              <li><strong>Measuring success:</strong> Side-by-side visual recognizability against campus photos, verified indoor–outdoor route connectivity, readable corridor/door edges, and chronological evaluation + confidence gating for satellite weather estimates.</li>
+            </ul>
+          </section>
+
+          <!-- 03. Outdoor Campus & Turning 3D into ASCII -->
+          <section id="outdoor-ascii" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">03</span>
+              <h2>Reconstructing the Outdoor Campus &amp; Rendering 3D in ASCII</h2>
+            </div>
+
+            <h3 class="subhead">Fusing geospatial data into campus geometry</h3>
+            <ul class="outline-list">
+              <li>
+                How the data sources complement one another:
+                <ul class="sub-list">
+                  <li>OpenStreetMap supplies footprints and paths.</li>
+                  <li>USGS LiDAR supplies elevation and building-height information.</li>
+                  <li>Aerial imagery and campus photographs guide appearance and architectural details.</li>
+                </ul>
+              </li>
+              <li>Turning these sources into terrain, building volumes, vegetation, and entrances.</li>
+            </ul>
+
+            <figure class="figure-slot">
+              <div class="media-frame media-white ratio-16-9">
+                <div class="frame-empty">
+                  <span class="frame-tag">Figure 02 · GIF</span>
+                  <span class="frame-hint">USGS LiDAR elevation &amp; campus volume GIF</span>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Figure 2.</strong> LiDAR elevation and campus volume reconstruction.
+              </figcaption>
+            </figure>
+
+            <div class="figure-grid two-col">
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 03a · Photo</span>
+                    <span class="frame-hint">Campus photograph</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 3a.</strong> Reference campus photograph.
+                </figcaption>
+              </figure>
+
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 03b · ASCII</span>
+                    <span class="frame-hint">ASCII reconstruction</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 3b.</strong> Corresponding ASCII reconstruction.
+                </figcaption>
+              </figure>
+            </div>
+
+            <h3 class="subhead">Turning 3D geometry into colored characters</h3>
+            <ul class="outline-list">
+              <li>Projection: converting the 3D scene into a 2D view.</li>
+              <li>Depth testing: deciding which surface is visible.</li>
+              <li>How materials determine characters and lighting determines color.</li>
+              <li>Precomputing three outdoor camera views, leaving runtime resources for movement and animation.</li>
+              <li>Tradeoff between performance and unrestricted camera rotation.</li>
+            </ul>
+          </section>
+
+          <!-- 04. Going Inside & Readable Interiors -->
+          <section id="indoors" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">04</span>
+              <h2>Going Inside: CAD Layouts &amp; Readable ASCII Interiors</h2>
+            </div>
+
+            <h3 class="subhead">Building indoor navigation from CAD sheets</h3>
+            <ul class="outline-list">
+              <li>54 CAD drawing sheets across six buildings.</li>
+              <li>Extracting rooms, corridors, doors, stairs, and elevators into reusable layout data.</li>
+              <li>Building a navigation graph that connects spaces through supported doorways.</li>
+              <li>Connecting outdoor approaches to indoor room destinations.</li>
+              <li>Collision, safe movement, and missing or ambiguous connections.</li>
+            </ul>
+
+            <figure class="figure-slot">
+              <div class="media-frame media-white ratio-16-9">
+                <div class="frame-empty">
+                  <span class="frame-tag">Figure 04 · GIF</span>
+                  <span class="frame-hint">Wheeler Hall GIF: entry, first-person navigation, and orbit view</span>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Figure 4.</strong> Wheeler Hall walkthrough showing building entry, first-person navigation, and the 3D orbit view.
+              </figcaption>
+            </figure>
+
+            <h3 class="subhead">Making interiors readable in ASCII</h3>
+            <ul class="outline-list">
+              <li>Gaussian prefilter: a small blur reduces aliasing before sampling.</li>
+              <li>Glyph matching: comparing a patch’s light-and-dark pattern with character shapes.</li>
+              <li>Retaining blue and gold colors while preserving walls and door edges.</li>
+              <li>Connection to CS 180 concepts: filtering, sampling, local contrast, and template matching.</li>
+            </ul>
+          </section>
+
+          <!-- 05. Daily Rhythm & Satellite Weather -->
+          <section id="living-campus" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">05</span>
+              <h2>Daily Rhythm &amp; Satellite Weather</h2>
+            </div>
+
+            <h3 class="subhead">Simulating schedule-driven campus crowds</h3>
+            <ul class="outline-list">
+              <li>How class schedules generate arrivals, departures, and trips between buildings.</li>
+              <li>A* pathfinding through walkable space.</li>
+              <li>How weather and the academic calendar change crowd demand.</li>
+              <li>Simulated flows, not live student counts.</li>
+            </ul>
+
+            <div class="figure-grid two-col">
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 05a · Daytime</span>
+                    <span class="frame-hint">Daytime Sather Gate</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 5a.</strong> Daytime Sather Gate with peak class-change traffic.
+                </figcaption>
+              </figure>
+
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 05b · Night</span>
+                    <span class="frame-hint">Quiet-night Sather Gate</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 5b.</strong> Quiet-night Sather Gate comparison.
+                </figcaption>
+              </figure>
+            </div>
+
+            <h3 class="subhead">Connecting GOES-18 satellite imagery to scene weather</h3>
+            <ul class="outline-list">
+              <li>GOES-18 infrared imagery and the Berkeley-area crop.</li>
+              <li>Small CNN’s weather-class and cloud-cover predictions.</li>
+              <li>Weak Open-Meteo labels and chronological evaluation split.</li>
+              <li>Saved model’s results alongside simple baselines.</li>
+              <li>Confidence and freshness checks before an estimate influences the scene.</li>
+            </ul>
+
+            <div class="figure-grid two-col">
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 06 · Diagram / GIF</span>
+                    <span class="frame-hint">Satellite weather pipeline diagram or GIF</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 6.</strong> GOES-18 weather estimation pipeline.
+                </figcaption>
+              </figure>
+
+              <figure class="figure-slot">
+                <div class="media-frame media-white ratio-4-3">
+                  <div class="frame-empty">
+                    <span class="frame-tag">Figure 07 · Demo</span>
+                    <span class="frame-hint">Weather demo in campus scene</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 7.</strong> Weather conditions rendered in the browser scene.
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Model / Baseline</th>
+                    <th>Weather Class</th>
+                    <th>Cloud Cover</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">Saved CNN</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">Chronological evaluation split</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Baseline 01</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">Add baseline comparison</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Baseline 02</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">—</td>
+                    <td class="placeholder-inline">Add baseline comparison</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 06. Giving exploration a purpose -->
+          <section id="pokedex" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">06</span>
+              <h2>Giving Exploration a Purpose</h2>
+            </div>
+
+            <ul class="outline-list">
+              <li>Professor Pokédex and its Pokémon-inspired collection mechanic.</li>
+              <li>Conversations and research-card unlocks.</li>
+              <li>Encouraging exploration beyond destination routing.</li>
+            </ul>
+
+            <figure class="figure-slot">
+              <div class="media-frame media-white ratio-16-9">
+                <div class="frame-empty">
+                  <span class="frame-tag">Figure 08 · GIF</span>
+                  <span class="frame-hint">Professor interaction &amp; Pokédex unlock GIF</span>
+                </div>
+              </div>
+              <figcaption>
+                <strong>Figure 8.</strong> Talking with a faculty avatar and unlocking a Professor Pokédex card.
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- 07. Results, Lessons Learned & Limitations -->
+          <section id="results" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">07</span>
+              <h2>Results, Lessons Learned &amp; Limitations</h2>
+            </div>
+
+            <h3 class="subhead">Results &amp; lessons learned</h3>
+            <ul class="outline-list">
+              <li>Evaluating recognizability through photo comparisons and familiar walking routes.</li>
+              <li>Why correct entrances and connectivity matter as much as appearance.</li>
+              <li>Balancing detailed characters with readable structure.</li>
+              <li>Distinguishing engineering checks from formal accuracy or user-study results.</li>
+            </ul>
+
+            <h3 class="subhead">Limitations &amp; future work</h3>
+            <ul class="outline-list">
+              <li>Ambiguous CAD connections and approximate architectural details.</li>
+              <li>Three fixed outdoor camera headings.</li>
+              <li>Estimated crowd demand and incomplete enrollment information.</li>
+              <li>Small weather dataset and weak labels.</li>
+              <li>Future directions: field-verified entrances, broader weather evaluation, and more flexible rendering.</li>
+            </ul>
+
+            <div class="demo-card">
+              <div class="demo-card-body">
+                <p class="demo-kicker">Interactive Build</p>
+                <h3>Walk Berkeley in ASCII in your browser</h3>
+                <p class="demo-note">
+                  Explore the outdoor campus map or jump directly into the indoor Wheeler Hall cutaway view.
+                </p>
+              </div>
+              <div class="demo-actions">
+                <a class="btn-primary" href="./ascii/browser/dist/index.html">Open Campus Walkthrough ↗</a>
+                <a class="btn-secondary" href="./ascii/browser/dist/classrooms.html">Wheeler Hall Cutaway ↗</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Berkeley in ASCII · CS 180</span>
+      <div class="footer-links">
+        <a href="#top">Back to top ↑</a>
+        <a href="./ascii/browser/dist/index.html">Demo</a>
+        <a href="https://github.com/mahnoor-k/cs180-final-project" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
