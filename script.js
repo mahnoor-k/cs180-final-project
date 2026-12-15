@@ -1,5 +1,6 @@
 const progressBar = document.getElementById('progress-bar');
 const themeToggle = document.getElementById('theme-toggle');
+const themeLabel = document.getElementById('theme-label');
 const allJumpLinks = Array.from(document.querySelectorAll('.toc-list a[data-section]'));
 const topLinks = Array.from(document.querySelectorAll('.toc-list > li > a[data-section]'));
 const subLinks = Array.from(document.querySelectorAll('.toc-sub a[data-section]'));
@@ -7,8 +8,8 @@ const subLinks = Array.from(document.querySelectorAll('.toc-sub a[data-section]'
 function setTheme(theme) {
   const isLight = theme === 'light';
   document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
-  if (themeToggle) {
-    themeToggle.setAttribute('aria-pressed', String(isLight));
+  if (themeLabel) {
+    themeLabel.textContent = isLight ? 'Night mode' : 'Light mode';
   }
 }
 
