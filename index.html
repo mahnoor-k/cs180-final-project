@@ -101,6 +101,7 @@
                   <li><a href="#limitations" data-section="limitations">Limitations &amp; future</a></li>
                 </ul>
               </li>
+              <li><a href="#references" data-section="references"><span>08</span> References</a></li>
             </ol>
 
             <div class="toc-footer">
@@ -145,18 +146,18 @@
 
             <div class="prose-slot">
               <p>
-                What we like about ASCII art is how much detail a small set of characters can capture. <a href="https://www.ascii-magic.com/ascii#library">ASCII Magic</a> showed us how expressive those characters can be in motion, and <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a> got us thinking about how a grid with just a few colors can still form a recognizable image. We wanted to see what it would be like to step inside an ASCII scene and keep walking. So we tried it with Berkeley, a place we all love so much (with some exceptions during finals week...).
+                What we like about ASCII art is how much detail a small set of characters can capture. <a href="https://www.ascii-magic.com/ascii#library">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup> showed us how expressive those characters can be in motion, and <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup> got us thinking about how a grid with just a few colors can still form a recognizable image. We wanted to see what it would be like to step inside an ASCII scene and keep walking. So we tried it with Berkeley, a place we all love so much (with some exceptions during finals week...).
               </p>
               <p>
-                We combined OpenStreetMap paths and building footprints with USGS LiDAR elevation data and aerial and street-level photos to reconstruct the outdoor campus. We requested <a href="https://facilities.berkeley.edu/operating-units/fs-information-technology/gis-mapping-and-drawing/building-floor-plans">CAD floor plans from UC Berkeley Facilities Services</a> to lay out rooms, hallways, and stairs in popular campus buildings. Berkeley class schedules drive changes in foot traffic, and GOES-18 satellite imagery helps us estimate cloud cover. To keep movement smooth in the browser, we precomputed the outdoor ASCII views for three camera directions. Indoors, we render the scene as you move, applying a light Gaussian blur before matching image patches to characters so details like doorways and wall edges stay readable.
+                We combined OpenStreetMap paths and building footprints<sup><a href="#ref-1">[1]</a></sup> with USGS LiDAR elevation data<sup><a href="#ref-2">[2]</a></sup> and aerial and street-level photographs<sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup> to reconstruct the outdoor campus. We requested <a href="https://facilities.berkeley.edu/operating-units/fs-information-technology/gis-mapping-and-drawing/building-floor-plans">CAD floor plans from UC Berkeley Facilities Services</a><sup><a href="#ref-5">[5]</a></sup> to lay out rooms, hallways, and stairs in popular campus buildings. Berkeley class schedules and the academic calendar<sup><a href="#ref-6">[6]</a></sup> drive changes in foot traffic, while the crowd model also uses a published pedestrian-traffic curve<sup><a href="#ref-7">[7]</a></sup>. GOES-18 satellite imagery<sup><a href="#ref-9">[9]</a></sup> helps us estimate cloud cover. To keep movement smooth in the browser, we precomputed the outdoor ASCII views for three camera directions. Indoors, we render the scene as you move, applying a light Gaussian blur before matching image patches to characters so details like doorways and wall edges stay readable.
               </p>
             </div>
 
             <h3 id="data-quality" class="subhead">Data sources &amp; quality</h3>
             <ul class="outline-list">
-              <li><strong>Geospatial &amp; visual survey:</strong> OpenStreetMap (paths and footprints), USGS LiDAR (terrain and building heights), and campus photographs (facade details and appearance); high outdoor coverage, though street-lamp and doorway alignment required manual verification.</li>
-              <li><strong>Architectural interiors:</strong> 54 CAD drawing sheets across six buildings; rich geometric detail, though some doorways and basement links remain ambiguous or unmapped.</li>
-              <li><strong>Schedules &amp; weather:</strong> Fall 2026 Berkeley course schedules paired with NCHRP Report 797 pedestrian curves, Open-Meteo hourly weather, and GOES-18 infrared satellite crops; enrollment counts are partial and Open-Meteo labels serve as weak supervision.</li>
+              <li><strong>Geospatial &amp; visual survey:</strong> OpenStreetMap (paths and footprints)<sup><a href="#ref-1">[1]</a></sup>, USGS LiDAR (terrain and building heights)<sup><a href="#ref-2">[2]</a></sup>, NAIP aerial imagery<sup><a href="#ref-3">[3]</a></sup>, and Berkeley campus photographs<sup><a href="#ref-4">[4]</a></sup>; street-lamp and doorway alignment required manual verification.</li>
+              <li><strong>Architectural interiors:</strong> 54 CAD drawing sheets from UC Berkeley Facilities Services<sup><a href="#ref-5">[5]</a></sup>; some doorways and basement links remain ambiguous or unmapped.</li>
+              <li><strong>Schedules &amp; weather:</strong> Fall 2026 Berkeley course schedules and academic calendar<sup><a href="#ref-6">[6]</a></sup>, NCHRP Report 797 pedestrian curves<sup><a href="#ref-7">[7]</a></sup>, Open-Meteo hourly weather and weak labels<sup><a href="#ref-8">[8]</a></sup>, and GOES-18 infrared satellite crops<sup><a href="#ref-9">[9]</a></sup>; enrollment counts are partial.</li>
             </ul>
 
             <h3 id="positioning" class="subhead">Positioning against existing work</h3>
@@ -171,24 +172,24 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="mono-cell">PixelBench / ASCII Magic</td>
+                    <td class="mono-cell">PixelBench / ASCII Magic<sup><a href="#ref-11">[11]</a>, <a href="#ref-10">[10]</a></sup></td>
                     <td>Image-to-character stylization &amp; perceptual glyph inspiration</td>
                     <td>Extends character rendering into a multi-view, walkable outdoor campus + indoor interiors</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">Campus Maps &amp; CAD PDFs</td>
+                    <td class="mono-cell">Campus Maps &amp; CAD PDFs<sup><a href="#ref-5">[5]</a>, <a href="#ref-12">[12]</a></sup></td>
                     <td>Static 2D footprints and disconnected building floor sheets</td>
                     <td>Unifies outdoor routes and multi-floor indoor navigation graphs in one world</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">Weather / Traffic Dashboards</td>
+                    <td class="mono-cell">Weather &amp; pedestrian-traffic data<sup><a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a></sup></td>
                     <td>Tabular forecasts or historical pedestrian curves</td>
                     <td>Drives live sky appearance and schedule-based A* crowds inside the scene</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p><strong>Berkeley in ASCII brings these ideas together in one walkable campus, where the paths follow real maps and floor plans, and the crowds and sky change as you explore.</strong></p>
+            <p><strong>Berkeley in ASCII brings these ideas together in one walkable campus, where the paths follow real maps and floor plans<sup><a href="#ref-1">[1]</a><a href="#ref-5">[5]</a></sup>, and the crowds and sky change as you explore<sup><a href="#ref-6">[6]</a><a href="#ref-9">[9]</a></sup>.</strong></p>
 
             <h3 class="subhead">Design iterations &amp; how we judged success</h3>
             <ul class="outline-list">
@@ -208,14 +209,14 @@
             </div>
 
             <h3 id="geospatial-fusion" class="subhead">Fusing geospatial data into campus geometry</h3>
-            <p>We built the outdoor campus by combining OpenStreetMap building footprints and paths, USGS LiDAR elevation data, and aerial and street-level photos. OpenStreetMap gave us the layout of buildings and paths, while LiDAR gave us the slope of the terrain and the height of the buildings. Photos helped us place trees and entrances and fill in architectural details. Together, these sources gave us a 3D campus with sloped terrain, building volumes, vegetation, and walkable paths. <strong>Figure 2</strong> shows the LiDAR point cloud alongside the reconstructed campus.</p>
+            <p>We built the outdoor campus by combining OpenStreetMap building footprints and paths<sup><a href="#ref-1">[1]</a></sup>, USGS LiDAR elevation data<sup><a href="#ref-2">[2]</a></sup>, and aerial and street-level photos<sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup>. OpenStreetMap gave us the layout of buildings and paths, while LiDAR gave us the slope of the terrain and the height of the buildings. Photos helped us place trees and entrances and fill in architectural details. Together, these sources gave us a 3D campus with sloped terrain, building volumes, vegetation, and walkable paths. <strong>Figure 2</strong> shows the LiDAR point cloud alongside the reconstructed campus.</p>
 
             <figure class="figure-slot">
               <div class="media-frame media-plate">
                 <img src="./ascii/browser/dist/lidar-reconstruction-hd.webp" alt="Animation of the LiDAR point cloud and reconstructed campus geometry" loading="lazy" decoding="async">
               </div>
               <figcaption>
-                <strong>Figure 2. LiDAR elevation and campus volume reconstruction.</strong>
+                <strong>Figure 2. LiDAR elevation and campus volume reconstruction.<sup><a href="#ref-2">[2]</a></sup></strong>
                 <span class="caption-guide">Compare the point-cloud height layers with the terrain and building volumes they produce.</span>
               </figcaption>
             </figure>
@@ -243,7 +244,7 @@
 
             <h3 id="cad-navigation" class="subhead">Building indoor navigation from CAD sheets</h3>
             <p>
-              We sourced 54 CAD floor-plan sheets covering six campus buildings and used them to create reusable interior layouts of hallways, rooms, doorways, stairs, and elevators. From this geometry, we built a navigation graph in which spaces are connected by mapped doorways and floor transitions. Outdoor paths link to key building entrances, allowing routes to continue from campus paths to indoor destinations. Collision boundaries keep movement within walkable areas, while stairs and elevators enable floor changes. Because some source drawings are ambiguous or incomplete, we route only through connections we could map reliably.
+              We sourced 54 CAD floor-plan sheets covering six campus buildings from UC Berkeley Facilities Services<sup><a href="#ref-5">[5]</a></sup> and used them to create reusable interior layouts of hallways, rooms, doorways, stairs, and elevators. From this geometry, we built a navigation graph in which spaces are connected by mapped doorways and floor transitions. Outdoor paths link to key building entrances, allowing routes to continue from campus paths to indoor destinations. Collision boundaries keep movement within walkable areas, while stairs and elevators enable floor changes. Because some source drawings are ambiguous or incomplete, we route only through connections we could map reliably.
             </p>
 
             <figure class="figure-slot">
@@ -271,7 +272,7 @@
 
             <h3 id="crowd-rhythm" class="subhead">Simulating schedule-driven campus crowds</h3>
             <p>
-              For the daily rhythm feature, we turn Berkeley course schedules into simulated foot traffic across campus. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
+              For the daily rhythm feature, we turn Berkeley course schedules into simulated foot traffic across campus<sup><a href="#ref-6">[6]</a></sup>. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events<sup><a href="#ref-7">[7]</a></sup>, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks<sup><a href="#ref-6">[6]</a></sup>. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
             </p>
 
             <div class="figure-grid two-col">
@@ -300,7 +301,7 @@
 
             <h3 id="satellite-weather" class="subhead">Connecting GOES-18 satellite imagery to scene weather</h3>
             <p>
-              To bring satellite data into the Berkeley scene, we crop GOES-18 infrared snapshots around the area and pass them through a lightweight CNN to estimate cloud cover and a broad weather class. The weather panel shows the satellite image, estimate, confidence, and scan time; comparing recent images can also show the estimated direction and speed of regional cloud movement. Players can explore weather by date and time or choose a manual sky preset, while the scene responds with clouds, rain, fog, lightning, wind, and changing daylight.
+              To bring satellite data into the Berkeley scene, we crop GOES-18 infrared snapshots around the area<sup><a href="#ref-9">[9]</a></sup> and pass them through a lightweight CNN to estimate cloud cover and a broad weather class. Open-Meteo supplies hourly weather data for the weather panel and training labels<sup><a href="#ref-8">[8]</a></sup>. The panel shows the satellite image, estimate, confidence, and scan time; comparing recent images can also show the estimated direction and speed of regional cloud movement. Players can explore weather by date and time or choose a manual sky preset, while the scene responds with clouds, rain, fog, lightning, wind, and changing daylight.
             </p>
 
             <figure class="figure-slot">
@@ -345,7 +346,7 @@
             </div>
 
             <p>
-              Photo comparisons and walks along familiar campus routes helped us assess whether landmarks looked recognizable and paths felt connected. These were informal engineering checks, not a formal accuracy evaluation or user study, so they do not represent measured user feedback. We learned that recognizable buildings are not enough on their own: entrances and connected routes matter just as much. We also had to balance detailed ASCII characters with keeping walls, doors, and paths easy to distinguish.
+              Comparing our renderings with Berkeley campus photographs<sup><a href="#ref-4">[4]</a></sup> and walking familiar routes helped us assess whether landmarks looked recognizable and paths felt connected. These were informal engineering checks, not a formal accuracy evaluation or user study, so they do not represent measured user feedback. We learned that recognizable buildings are not enough on their own: entrances and connected routes matter just as much. We also had to balance detailed ASCII characters with keeping walls, doors, and paths easy to distinguish.
             </p>
 
             <p id="limitations">
@@ -361,6 +362,30 @@
                 <a class="btn-secondary" href="./ascii/browser/dist/classrooms.html">Wheeler Hall Cutaway ↗</a>
               </div>
             </div>
+          </section>
+
+          <section id="references" class="blog-section">
+            <div class="section-head">
+              <span class="section-index">08</span>
+              <h2>References &amp; Data Sources</h2>
+            </div>
+            <p>
+              These references document the external datasets, background work, and visual sources used in the project. Faculty-specific sources are linked on their individual Professor Pokédex cards.
+            </p>
+            <ol class="outline-list">
+              <li id="ref-1">OpenStreetMap contributors. <a href="https://www.openstreetmap.org/copyright">Copyright and license</a>; campus paths and building data are © OpenStreetMap contributors and used under the ODbL.</li>
+              <li id="ref-2">U.S. Geological Survey. <a href="https://registry.opendata.aws/usgs-lidar/">3D Elevation Program (3DEP) LiDAR data</a>, Alameda County 2019–2021 collections: <a href="https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/ept.json">collection 2 metadata</a> and <a href="https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_3_2021/ept.json">collection 3 metadata</a>.</li>
+              <li id="ref-3">U.S. Geological Survey, <a href="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer">National Map NAIP Plus imagery</a>; Esri, <a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">World Imagery</a>.</li>
+              <li id="ref-4">UC Berkeley campus visual references: <a href="https://visit.berkeley.edu/campus-visits/general-tour">visitor photo tour</a>, <a href="https://eventservices.berkeley.edu/venues/outdoor-venues/">outdoor venue photographs</a>, and <a href="https://cdss.berkeley.edu/news/welcoming-events-held-uc-berkeley-students-and-community-gateway">Gateway opening photographs</a>.</li>
+              <li id="ref-5">UC Berkeley Facilities Services. <a href="https://facilities.berkeley.edu/operating-units/fs-information-technology/gis-mapping-and-drawing/building-floor-plans">Building floor plans</a>.</li>
+              <li id="ref-6">UC Berkeley <a href="https://classes.berkeley.edu/">Class Schedule</a> and Registrar's <a href="https://registrar.berkeley.edu/calendars/academic-calendar">Academic Calendar</a>.</li>
+              <li id="ref-7">National Cooperative Highway Research Program. <a href="https://escholarship.org/content/qt11q5p33w/qt11q5p33w.pdf">Report 797, Appendix A, Figure A-8</a>.</li>
+              <li id="ref-8">Open-Meteo. <a href="https://open-meteo.com/en/docs">Forecast API documentation</a>.</li>
+              <li id="ref-9">NOAA. <a href="https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites">GOES satellite information</a> and <a href="https://registry.opendata.aws/noaa-goes/">GOES open data on AWS</a>.</li>
+              <li id="ref-10">ASCII Magic. <a href="https://www.ascii-magic.com/ascii#library">ASCII art library</a>.</li>
+              <li id="ref-11">Zhang, H. <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a>.</li>
+              <li id="ref-12">UC Berkeley. <a href="https://www.berkeley.edu/map/">Official campus map</a>.</li>
+            </ol>
           </section>
         </div>
       </div>
