@@ -71,7 +71,6 @@
                 <ul class="toc-sub">
                   <li><a href="#data-quality" data-section="data-quality">Data &amp; quality</a></li>
                   <li><a href="#positioning" data-section="positioning">Existing work</a></li>
-                  <li><a href="#design-iterations" data-section="design-iterations">Design iterations</a></li>
                 </ul>
               </li>
               <li>
@@ -97,9 +96,10 @@
               </li>
               <li><a href="#pokedex" data-section="pokedex"><span>06</span> Exploration &amp; Pokédex</a></li>
               <li>
-                <a href="#results" data-section="results"><span>07</span> Results &amp; Limitations</a>
+                <a href="#results" data-section="results"><span>07</span> Results &amp; Future Work</a>
                 <ul class="toc-sub">
-                  <li><a href="#limitations" data-section="limitations">Limitations &amp; future</a></li>
+                  <li><a href="#judging-success" data-section="judging-success">How we judged success</a></li>
+                  <li><a href="#limitations" data-section="limitations">With more time</a></li>
                 </ul>
               </li>
               <li><a href="#references" data-section="references"><span>08</span> References</a></li>
@@ -192,15 +192,6 @@
                 </tbody>
               </table>
             </div>
-
-            <h3 id="design-iterations" class="subhead">Design iterations &amp; how we judged success</h3>
-            <ul class="outline-list">
-              <li><strong>Outdoor rendering.</strong> Rendering ASCII from a freely moving camera slowed down the browser, so we precomputed three viewing directions to keep movement smooth.</li>
-              <li><strong>Indoor rendering.</strong> Downsampling directly made thin edges look jagged or disappear, so we added a light Gaussian blur before matching image patches to characters.</li>
-              <li><strong>Landmarks.</strong> We compared the ASCII scenes with campus photos to see whether familiar buildings and landmarks were still recognizable.</li>
-              <li><strong>Navigation.</strong> We checked routes from outdoor paths into buildings and made sure doors and hallways were easy to see.</li>
-              <li><strong>Weather.</strong> We evaluated the model on satellite images from after the training period and only used estimates that met our confidence threshold.</li>
-            </ul>
           </section>
 
           <!-- 03. Outdoor Campus & Turning 3D into ASCII -->
@@ -235,6 +226,8 @@
                 <span class="caption-guide">Watch depth and surface lighting resolve into denser, color-coded glyphs.</span>
               </figcaption>
             </figure>
+
+            <p>We initially experimented with rendering the campus from a freely moving camera, but found that this was too computationally expensive for smooth browser-based exploration. Instead, we precomputed the ASCII views for three camera directions, trading some camera flexibility for a smoother experience.</p>
           </section>
 
           <!-- 04. Going Inside & Readable Interiors -->
@@ -261,7 +254,7 @@
 
             <h3 id="readable-interiors" class="subhead">Making interiors readable in ASCII</h3>
             <p>
-              To create readable ASCII interiors, we apply a Gaussian prefilter before downsampling to reduce aliasing. We compare each image patch’s brightness pattern with character glyphs and select a symbol that best represents it. Berkeley blue and gold accents preserve the campus identity, while local contrast helps keep walls, entrances, and corridors distinct. This process applies CS 180 concepts such as filtering, sampling, contrast adjustment, and template matching to balance visual fidelity with readable navigation. We’re grateful to the CS 180 instructors and course staff for teaching us the ideas behind this work.
+              One challenge we encountered when rendering interiors was that directly downsampling the scene caused thin edges to become jagged or disappear altogether. To preserve important details like doorways and wall edges, we applied a light Gaussian prefilter before downsampling and matching image patches to character glyphs. We compare each image patch’s brightness pattern with character glyphs and select a symbol that best represents it. Berkeley blue and gold accents preserve the campus identity, while local contrast helps keep walls, entrances, and corridors distinct. This process applies CS 180 concepts such as filtering, sampling, contrast adjustment, and template matching to balance visual fidelity with readable navigation. We’re grateful to the CS 180 instructors and course staff for teaching us the ideas behind this work.
             </p>
           </section>
 
@@ -340,19 +333,27 @@
             </figure>
           </section>
 
-          <!-- 07. Results, Lessons Learned & Limitations -->
+          <!-- 07. Results, Lessons Learned & Future Work -->
           <section id="results" class="blog-section">
             <div class="section-head">
               <span class="section-index">07</span>
-              <h2>Results, Lessons Learned &amp; Limitations</h2>
+              <h2>Results, Lessons Learned &amp; Future Work</h2>
             </div>
 
+            <h3 id="judging-success" class="subhead">How we judged success</h3>
             <p>
-              Comparing our renderings with Berkeley campus photographs<sup><a href="#ref-4">[4]</a></sup> and walking familiar routes helped us assess whether landmarks looked recognizable and paths felt connected. These were informal engineering checks, not a formal accuracy evaluation or user study, so they do not represent measured user feedback. We learned that recognizable buildings are not enough on their own: entrances and connected routes matter just as much. We also had to balance detailed ASCII characters with keeping walls, doors, and paths easy to distinguish.
+              Our goal was to create something that not only looked like Berkeley, but also felt like Berkeley. We compared our renderings with campus photographs<sup><a href="#ref-4">[4]</a></sup>, walked familiar routes, and explored building interiors to see how well we captured the campus. For our weather model, we evaluated predictions on satellite imagery collected after the training period and used a confidence threshold when incorporating estimates into the game.
+            </p>
+            <p>
+              One of the most interesting things we learned was how much of a familiar place can be captured with so little visual information. Even with a limited grid of characters, the shapes of buildings, the colors of their surroundings, and the paths connecting them can make a scene recognizable. The challenge was deciding which details to preserve and which to leave to the imagination.
             </p>
 
-            <p id="limitations">
-              Some CAD connections and entrances are ambiguous, and architectural details are approximations. The outdoor renderer is limited to three fixed camera headings, which can make exploration feel less flexible. Crowd levels are estimates based on incomplete enrollment information, not observed attendance, and the weather model is preliminary because its dataset is small and its labels are weak. Future work could field-verify entrances and routes, evaluate navigation with users, expand weather testing with more data, and explore more flexible rendering and camera movement.
+            <h3 id="limitations" class="subhead">What we'd do with more time</h3>
+            <p>
+              While we're happy with how the project turned out, there is still plenty of room to grow. We would love to introduce more flexible camera movement, refine our architectural reconstructions, expand our explorable interiors, and improve our crowd and weather models with more comprehensive data. Our current crowds approximate campus activity rather than actual attendance, and some architectural details remain approximations.
+            </p>
+            <p>
+              We hope you have as much fun exploring Berkeley in ASCII as we had building it!
             </p>
 
             <div class="demo-card">
