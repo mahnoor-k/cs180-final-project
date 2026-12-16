@@ -192,7 +192,6 @@
                 </tbody>
               </table>
             </div>
-            <p><strong>Berkeley in ASCII sits where these areas meet: we reconstruct a real, recognizable place from real-world data, stylize its 3D geometry by projecting it onto a 2D grid of colored ASCII characters, and turn it into a game with explorable interiors, schedule-driven crowds, and collectible professors.</strong></p>
 
             <h3 id="design-iterations" class="subhead">Design iterations &amp; how we judged success</h3>
             <ul class="outline-list">
@@ -275,7 +274,7 @@
 
             <h3 id="crowd-rhythm" class="subhead">Simulating schedule-driven campus crowds</h3>
             <p>
-              For the daily rhythm feature, we turn about 2,000 in-person Berkeley class sections into simulated foot traffic across campus<sup><a href="#ref-6">[6]</a></sup>. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events<sup><a href="#ref-7">[7]</a></sup>, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks<sup><a href="#ref-6">[6]</a></sup>. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
+              For the daily rhythm feature, we turn about 2,000 in-person Berkeley class sections into simulated foot traffic across campus<sup><a href="#ref-6">[6]</a></sup>. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events<sup><a href="#ref-7">[7]</a></sup>, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks<sup><a href="#ref-6">[6]</a></sup>. Enrollment records are sometimes incomplete, so class sizes are approximations.
             </p>
 
             <div class="figure-grid two-col">
@@ -304,7 +303,7 @@
 
             <h3 id="satellite-weather" class="subhead">Connecting GOES-18 satellite imagery to scene weather</h3>
             <p>
-              To bring satellite data into the Berkeley scene, we crop GOES-18 infrared snapshots around the area<sup><a href="#ref-9">[9]</a></sup> and pass them through a lightweight CNN to estimate cloud cover and a broad weather class. Open-Meteo supplies hourly weather data for the weather panel and training labels<sup><a href="#ref-8">[8]</a></sup>. The panel shows the satellite image, estimate, confidence, and scan time; comparing recent images can also show the estimated direction and speed of regional cloud movement. Players can explore weather by date and time or choose a manual sky preset, while the scene responds with clouds, rain, fog, lightning, wind, and changing daylight.
+              To bring satellite data into the Berkeley scene, we crop GOES-18 infrared snapshots around the area<sup><a href="#ref-9">[9]</a></sup> and pass them through a lightweight CNN to estimate cloud cover and a broad weather class. Open-Meteo supplies hourly weather data for the weather panel and training labels<sup><a href="#ref-8">[8]</a></sup>. The panel shows the satellite image, estimate, confidence, and scan time. Comparing recent images can also show the estimated direction and speed of regional cloud movement. Players can explore weather by date and time or choose a manual sky preset, while the scene responds with clouds, rain, fog, lightning, wind, and changing daylight.
             </p>
 
             <figure class="figure-slot">
