@@ -67,10 +67,11 @@
             <ol class="toc-list">
               <li><a href="#intro" data-section="intro"><span>01</span> Introduction</a></li>
               <li>
-                <a href="#related" data-section="related"><span>02</span> Context &amp; Related Work</a>
+                <a href="#related" data-section="related"><span>02</span> Inspiration &amp; Approach</a>
                 <ul class="toc-sub">
                   <li><a href="#data-quality" data-section="data-quality">Data &amp; quality</a></li>
                   <li><a href="#positioning" data-section="positioning">Existing work</a></li>
+                  <li><a href="#design-iterations" data-section="design-iterations">Design iterations</a></li>
                 </ul>
               </li>
               <li>
@@ -131,9 +132,6 @@
               <p>
                 <strong>Berkeley in ASCII</strong> lets you walk around UC Berkeley in your browser. Everything from Sather Gate to the people walking past it is drawn with colored text characters. You can find real classrooms, watch campus get busier between classes and quieter when it rains, and talk to professors to add them to your Pokédex. So basically, it’s Berkeley, except you can walk uphill without getting tired and talk to a professor without rehearsing your question first.
               </p>
-              <p>
-                To run it locally, clone the repository and follow the <a href="https://github.com/mahnoor-k/cs180-final-project#readme">README setup instructions</a>. A standalone Windows build is also available for offline play.
-              </p>
             </div>
           </section>
 
@@ -161,37 +159,43 @@
             </ul>
 
             <h3 id="positioning" class="subhead">Positioning against existing work</h3>
+            <p>None of the individual pieces here is new. Plenty of people have made ASCII art, rebuilt Berkeley, or walked around a 3D world drawn in text. What we hadn't seen was all of them in one place, so here is how we fit in with each group.</p>
             <div class="table-wrap">
               <table class="spec-table">
                 <thead>
                   <tr>
-                    <th>Existing Work / Reference</th>
-                    <th>What It Provides</th>
-                    <th>How Berkeley in ASCII Differs</th>
+                    <th>Area</th>
+                    <th>What we learned from it</th>
+                    <th>How we build on it</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="mono-cell">PixelBench / ASCII Magic<sup><a href="#ref-11">[11]</a>, <a href="#ref-10">[10]</a></sup></td>
-                    <td>Image-to-character stylization &amp; perceptual glyph inspiration</td>
-                    <td>Extends character rendering into a multi-view, walkable outdoor campus + indoor interiors</td>
+                    <td class="mono-cell">ASCII art &amp; games: <a href="https://www.ascii-magic.com/">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup>, <a href="https://bay12games.com/dwarves/features.html">Dwarf Fortress Classic</a><sup><a href="#ref-12">[12]</a></sup></td>
+                    <td>A handful of characters can carry a whole world, from animated art to one of the deepest simulation games ever made.</td>
+                    <td>We point that style at a real place instead of an invented one.</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">Campus Maps &amp; CAD PDFs<sup><a href="#ref-5">[5]</a>, <a href="#ref-12">[12]</a></sup></td>
-                    <td>Static 2D footprints and disconnected building floor sheets</td>
-                    <td>Unifies outdoor routes and multi-floor indoor navigation graphs in one world</td>
+                    <td class="mono-cell">3D reconstructions of Berkeley: <a href="https://github.com/r1khilt/berkeley-simulator">Berkeley Simulator</a><sup><a href="#ref-13">[13]</a></sup>, <a href="https://www.kqed.org/arts/13879036/for-graduation-cal-students-build-blockeley-university-campus-in-minecraft">Blockeley</a><sup><a href="#ref-14">[14]</a></sup></td>
+                    <td>Students love rebuilding campus, whether as a simulator or block by block in Minecraft.</td>
+                    <td>We build ours from survey data (LiDAR, OpenStreetMap and CAD floor plans) and then stylize it.</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">Weather &amp; pedestrian-traffic data<sup><a href="#ref-7">[7]</a>, <a href="#ref-8">[8]</a></sup></td>
-                    <td>Tabular forecasts or historical pedestrian curves</td>
-                    <td>Drives live sky appearance and schedule-based A* crowds inside the scene</td>
+                    <td class="mono-cell">3D ASCII environments: <a href="https://github.com/msokalski/asciicker">ASCIICKER</a><sup><a href="#ref-15">[15]</a></sup>, <a href="https://github.com/PaulWiench/ascii-city">ASCII City</a><sup><a href="#ref-16">[16]</a></sup>, <a href="https://github.com/tweakyourpc/ascii-city-2">ASCII City 2</a><sup><a href="#ref-17">[17]</a></sup></td>
+                    <td>Full 3D scenes can be explored as text, with depth, lighting and movement.</td>
+                    <td>We render a recognizable campus this way, then add interiors, crowds and weather.</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Academic literature: <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup>, <a href="https://arxiv.org/abs/2410.01733">ASCIIEval</a><sup><a href="#ref-18">[18]</a></sup></td>
+                    <td>They test how well AI models understand images encoded as compact grids of pixels or characters.</td>
+                    <td>We use the same kind of compact symbolic grid to show people a place they know.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p><strong>Berkeley in ASCII brings these ideas together in one walkable campus, where the paths follow real maps and floor plans<sup><a href="#ref-1">[1]</a><a href="#ref-5">[5]</a></sup>, and the crowds and sky change as you explore<sup><a href="#ref-6">[6]</a><a href="#ref-9">[9]</a></sup>.</strong></p>
+            <p><strong>Berkeley in ASCII sits where these areas meet: we reconstruct a real, recognizable place from real-world data, stylize its 3D geometry by projecting it onto a 2D grid of colored ASCII characters, and turn it into a game with explorable interiors, schedule-driven crowds, and collectible professors.</strong></p>
 
-            <h3 class="subhead">Design iterations &amp; how we judged success</h3>
+            <h3 id="design-iterations" class="subhead">Design iterations &amp; how we judged success</h3>
             <ul class="outline-list">
               <li><strong>Outdoor rendering.</strong> Rendering ASCII from a freely moving camera slowed down the browser, so we precomputed three viewing directions to keep movement smooth.</li>
               <li><strong>Indoor rendering.</strong> Downsampling directly made thin edges look jagged or disappear, so we added a light Gaussian blur before matching image patches to characters.</li>
@@ -209,7 +213,7 @@
             </div>
 
             <h3 id="geospatial-fusion" class="subhead">Fusing geospatial data into campus geometry</h3>
-            <p>We built the outdoor campus by combining OpenStreetMap building footprints and paths<sup><a href="#ref-1">[1]</a></sup>, USGS LiDAR elevation data<sup><a href="#ref-2">[2]</a></sup>, and aerial and street-level photos<sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup>. OpenStreetMap gave us the layout of buildings and paths, while LiDAR gave us the slope of the terrain and the height of the buildings. Photos helped us place trees and entrances and fill in architectural details. Together, these sources gave us a 3D campus with sloped terrain, building volumes, vegetation, and walkable paths. <strong>Figure 2</strong> shows the LiDAR point cloud alongside the reconstructed campus.</p>
+            <p>We built the outdoor campus by combining OpenStreetMap building footprints and paths<sup><a href="#ref-1">[1]</a></sup>, USGS LiDAR elevation data<sup><a href="#ref-2">[2]</a></sup>, and aerial and street-level photos<sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup>. OpenStreetMap gave us the layout of buildings and paths, while LiDAR gave us the slope of the terrain and the height of the buildings. In total, we used 1.6 million LiDAR points to measure roof heights for 121 buildings and locate 1,017 trees. Photos helped us place trees and entrances and fill in architectural details. Together, these sources gave us a 3D campus with sloped terrain, building volumes, vegetation, and walkable paths. <strong>Figure 2</strong> shows the LiDAR point cloud alongside the reconstructed campus.</p>
 
             <figure class="figure-slot">
               <div class="media-frame media-plate">
@@ -272,7 +276,7 @@
 
             <h3 id="crowd-rhythm" class="subhead">Simulating schedule-driven campus crowds</h3>
             <p>
-              For the daily rhythm feature, we turn Berkeley course schedules into simulated foot traffic across campus<sup><a href="#ref-6">[6]</a></sup>. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events<sup><a href="#ref-7">[7]</a></sup>, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks<sup><a href="#ref-6">[6]</a></sup>. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
+              For the daily rhythm feature, we turn about 2,000 in-person Berkeley class sections into simulated foot traffic across campus<sup><a href="#ref-6">[6]</a></sup>. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events<sup><a href="#ref-7">[7]</a></sup>, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks<sup><a href="#ref-6">[6]</a></sup>. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
             </p>
 
             <div class="figure-grid two-col">
@@ -382,9 +386,15 @@
               <li id="ref-7">National Cooperative Highway Research Program. <a href="https://escholarship.org/content/qt11q5p33w/qt11q5p33w.pdf">Report 797, Appendix A, Figure A-8</a>.</li>
               <li id="ref-8">Open-Meteo. <a href="https://open-meteo.com/en/docs">Forecast API documentation</a>.</li>
               <li id="ref-9">NOAA. <a href="https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites">GOES satellite information</a> and <a href="https://registry.opendata.aws/noaa-goes/">GOES open data on AWS</a>.</li>
-              <li id="ref-10">ASCII Magic. <a href="https://www.ascii-magic.com/ascii#library">ASCII art library</a>.</li>
+              <li id="ref-10">ASCII Magic. <a href="https://www.ascii-magic.com/">ASCII Magic</a>.</li>
               <li id="ref-11">Zhang, H. <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a>.</li>
-              <li id="ref-12">UC Berkeley. <a href="https://www.berkeley.edu/map/">Official campus map</a>.</li>
+              <li id="ref-12">Bay 12 Games. <a href="https://bay12games.com/dwarves/features.html">Dwarf Fortress Classic</a>.</li>
+              <li id="ref-13">r1khilt. <a href="https://github.com/r1khilt/berkeley-simulator">Berkeley Simulator</a> (GitHub).</li>
+              <li id="ref-14">Garnett, J. <a href="https://www.kqed.org/arts/13879036/for-graduation-cal-students-build-blockeley-university-campus-in-minecraft">For Graduation, Cal Students Build 'Blockeley University' in Minecraft</a>. KQED, 2020.</li>
+              <li id="ref-15">msokalski. <a href="https://github.com/msokalski/asciicker">ASCIICKER</a> (GitHub).</li>
+              <li id="ref-16">PaulWiench. <a href="https://github.com/PaulWiench/ascii-city">ASCII City</a> (GitHub).</li>
+              <li id="ref-17">tweakyourpc. <a href="https://github.com/tweakyourpc/ascii-city-2">ASCII City 2</a> (GitHub).</li>
+              <li id="ref-18">Jia, Q., et al. <a href="https://arxiv.org/abs/2410.01733">ASCIIEval: Benchmarking Models' Visual Perception in Text Strings via ASCII Art</a>. ICLR 2026.</li>
             </ol>
           </section>
         </div>
