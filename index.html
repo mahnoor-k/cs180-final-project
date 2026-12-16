@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
   <div class="progress-track" aria-hidden="true">
@@ -130,7 +130,7 @@
 
             <div class="prose-slot">
               <p>
-                <strong>Berkeley in ASCII</strong> lets you walk around UC Berkeley in your browser. Everything from Sather Gate to the people walking past it is drawn with colored text characters. You can find real classrooms, watch campus get busier between classes and quieter when it rains, and talk to professors to add them to your Pokédex. So basically, it’s Berkeley, except you can walk uphill without getting tired and talk to a professor without rehearsing your question first.
+                <strong>Berkeley in ASCII</strong> lets you walk around UC Berkeley in your browser. Everything from Sather Gate to the people walking past it is drawn with colored text characters. You can find real classrooms, watch campus get busier between classes and quieter when it rains, and talk to professors to add them to your Pokédex. So basically, it’s Berkeley, except you can walk uphill without getting tired and talk to professors without having to pretend you’ve read their papers.
               </p>
             </div>
           </section>
@@ -144,7 +144,7 @@
 
             <div class="prose-slot">
               <p>
-                What we like about ASCII art is how much detail a small set of characters can capture. <a href="https://www.ascii-magic.com/ascii#library">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup> showed us how expressive those characters can be in motion, and <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup> got us thinking about how a grid with just a few colors can still form a recognizable image. We wanted to see what it would be like to step inside an ASCII scene and keep walking. So we tried it with Berkeley, a place we all love so much (with some exceptions during finals week...).
+                What we love about ASCII art is how a few lines of code and a handful of characters can come together to create something surprisingly beautiful. <a href="https://www.ascii-magic.com/ascii#library">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup> showed us how expressive those characters can be in motion, and <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup> got us thinking about how a grid with just a few colors can still form a recognizable image. We wanted to see what it would be like to step inside an ASCII scene and keep walking. So we tried it with Berkeley, a place we all love so much (with some exceptions during finals week...).
               </p>
               <p>
                 We combined OpenStreetMap paths and building footprints<sup><a href="#ref-1">[1]</a></sup> with USGS LiDAR elevation data<sup><a href="#ref-2">[2]</a></sup> and aerial and street-level photographs<sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup> to reconstruct the outdoor campus. We requested <a href="https://facilities.berkeley.edu/operating-units/fs-information-technology/gis-mapping-and-drawing/building-floor-plans">CAD floor plans from UC Berkeley Facilities Services</a><sup><a href="#ref-5">[5]</a></sup> to lay out rooms, hallways, and stairs in popular campus buildings. Berkeley class schedules and the academic calendar<sup><a href="#ref-6">[6]</a></sup> drive changes in foot traffic, while the crowd model also uses a published pedestrian-traffic curve<sup><a href="#ref-7">[7]</a></sup>. GOES-18 satellite imagery<sup><a href="#ref-9">[9]</a></sup> helps us estimate cloud cover. To keep movement smooth in the browser, we precomputed the outdoor ASCII views for three camera directions. Indoors, we render the scene as you move, applying a light Gaussian blur before matching image patches to characters so details like doorways and wall edges stay readable.
@@ -159,9 +159,8 @@
             </ul>
 
             <h3 id="positioning" class="subhead">Positioning against existing work</h3>
-            <p>None of the individual pieces here is new. Plenty of people have made ASCII art, rebuilt Berkeley, or walked around a 3D world drawn in text. What we hadn't seen was all of them in one place, so here is how we fit in with each group.</p>
             <div class="table-wrap">
-              <table class="spec-table">
+              <table class="spec-table positioning-table">
                 <thead>
                   <tr>
                     <th>Area</th>
@@ -171,24 +170,24 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="mono-cell">ASCII art &amp; games: <a href="https://www.ascii-magic.com/">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup>, <a href="https://bay12games.com/dwarves/features.html">Dwarf Fortress Classic</a><sup><a href="#ref-12">[12]</a></sup></td>
-                    <td>A handful of characters can carry a whole world, from animated art to one of the deepest simulation games ever made.</td>
+                    <td class="mono-cell"><span class="area-name">ASCII art &amp; games</span><a href="https://www.ascii-magic.com/">ASCII Magic</a><sup><a href="#ref-10">[10]</a></sup>, <a href="https://bay12games.com/dwarves/features.html">Dwarf Fortress Classic</a><sup><a href="#ref-12">[12]</a></sup></td>
+                    <td>A handful of characters is enough for both striking animated art and a full, playable game world.</td>
                     <td>We point that style at a real place instead of an invented one.</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">3D reconstructions of Berkeley: <a href="https://github.com/r1khilt/berkeley-simulator">Berkeley Simulator</a><sup><a href="#ref-13">[13]</a></sup>, <a href="https://www.kqed.org/arts/13879036/for-graduation-cal-students-build-blockeley-university-campus-in-minecraft">Blockeley</a><sup><a href="#ref-14">[14]</a></sup></td>
-                    <td>Students love rebuilding campus, whether as a simulator or block by block in Minecraft.</td>
-                    <td>We build ours from survey data (LiDAR, OpenStreetMap and CAD floor plans) and then stylize it.</td>
+                    <td class="mono-cell"><span class="area-name">3D reconstructions of Berkeley</span><a href="https://github.com/r1khilt/berkeley-simulator">Berkeley Simulator</a><sup><a href="#ref-13">[13]</a></sup>, <a href="https://www.kqed.org/arts/13879036/for-graduation-cal-students-build-blockeley-university-campus-in-minecraft">Blockeley</a><sup><a href="#ref-14">[14]</a></sup></td>
+                    <td>Rebuilding campus is doable and fun, whether as a simulator or block by block in Minecraft.</td>
+                    <td>We rebuild campus from real data too, then reproject it down to 2D and stylize it in ASCII.</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">3D ASCII environments: <a href="https://github.com/msokalski/asciicker">ASCIICKER</a><sup><a href="#ref-15">[15]</a></sup>, <a href="https://github.com/PaulWiench/ascii-city">ASCII City</a><sup><a href="#ref-16">[16]</a></sup>, <a href="https://github.com/tweakyourpc/ascii-city-2">ASCII City 2</a><sup><a href="#ref-17">[17]</a></sup></td>
-                    <td>Full 3D scenes can be explored as text, with depth, lighting and movement.</td>
-                    <td>We render a recognizable campus this way, then add interiors, crowds and weather.</td>
+                    <td class="mono-cell"><span class="area-name">3D ASCII environments</span><a href="https://github.com/msokalski/asciicker">ASCIICKER</a><sup><a href="#ref-15">[15]</a></sup>, <a href="https://github.com/PaulWiench/ascii-city">ASCII City</a><sup><a href="#ref-16">[16]</a></sup>, <a href="https://github.com/tweakyourpc/ascii-city-2">ASCII City 2</a><sup><a href="#ref-17">[17]</a></sup></td>
+                    <td>Full 3D worlds can be drawn in text, with the focus on geometry, depth and movement.</td>
+                    <td>Instead of staying in 3D, we orthographically project back down to 2D for a fun, artistically stylized version of a real place.</td>
                   </tr>
                   <tr>
-                    <td class="mono-cell">Academic literature: <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup>, <a href="https://arxiv.org/abs/2410.01733">ASCIIEval</a><sup><a href="#ref-18">[18]</a></sup></td>
-                    <td>They test how well AI models understand images encoded as compact grids of pixels or characters.</td>
-                    <td>We use the same kind of compact symbolic grid to show people a place they know.</td>
+                    <td class="mono-cell"><span class="area-name">Academic literature</span><a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a><sup><a href="#ref-11">[11]</a></sup>, <a href="https://arxiv.org/abs/2410.01733">ASCIIEval</a><sup><a href="#ref-18">[18]</a></sup></td>
+                    <td>AI models can understand images encoded as compact grids of pixels or characters.</td>
+                    <td>We put that kind of compact grid to practical use and built a real game people can play.</td>
                   </tr>
                 </tbody>
               </table>

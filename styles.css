@@ -678,6 +678,27 @@ a:hover {
   color: var(--ink);
 }
 
+/* Related-work table: wrap the first column and share width evenly. */
+.positioning-table {
+  table-layout: fixed;
+  min-width: 600px;
+}
+
+.positioning-table th:nth-child(1) { width: 30%; }
+.positioning-table th:nth-child(2),
+.positioning-table th:nth-child(3) { width: 35%; }
+
+.positioning-table .mono-cell {
+  white-space: normal;
+  line-height: 1.6;
+}
+
+.positioning-table .area-name {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
 .muted-cell {
   color: var(--ink-faint);
   font-style: italic;
