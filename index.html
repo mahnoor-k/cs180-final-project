@@ -122,7 +122,7 @@
                 <img src="./ascii/browser/dist/campus-tour-hd.webp" alt="Animated campus tour through Berkeley in ASCII" width="720" height="405" decoding="async">
               </div>
               <figcaption>
-                <strong>Figure 1. Campus tour through Sproul Plaza and nearby landmarks.</strong>
+                <strong>Figure 1.</strong> Campus tour opening through Sproul Plaza and surrounding landmarks.
               </figcaption>
             </figure>
 
@@ -204,17 +204,7 @@
             </div>
 
             <h3 id="geospatial-fusion" class="subhead">Fusing geospatial data into campus geometry</h3>
-            <ul class="outline-list">
-              <li>
-                How the data sources complement one another:
-                <ul class="sub-list">
-                  <li>OpenStreetMap supplies footprints and paths.</li>
-                  <li>USGS LiDAR supplies elevation and building-height information.</li>
-                  <li>Aerial imagery and campus photographs guide appearance and architectural details.</li>
-                </ul>
-              </li>
-              <li>Turning these sources into terrain, building volumes, vegetation, and entrances.</li>
-            </ul>
+            <p>We built the outdoor campus by combining OpenStreetMap building footprints and paths, USGS LiDAR elevation data, and aerial and street-level photos. OpenStreetMap gave us the layout of buildings and paths, while LiDAR gave us the slope of the terrain and the height of the buildings. Photos helped us place trees and entrances and fill in architectural details. Together, these sources gave us a 3D campus with sloped terrain, building volumes, vegetation, and walkable paths. <strong>Figure 2</strong> shows the LiDAR point cloud alongside the reconstructed campus.</p>
 
             <figure class="figure-slot">
               <div class="media-frame media-plate">
@@ -226,24 +216,18 @@
               </figcaption>
             </figure>
 
-            <figure class="figure-slot">
-                <div class="media-frame media-plate">
-                  <img src="./ascii/browser/dist/rendering-3d-as-ascii-hd.webp" alt="Orthographic views of Berkeley transitioning from campus geometry to colored ASCII" loading="lazy" decoding="async">
-                </div>
-                <figcaption>
-                  <strong>Figure 3. From reconstructed 3D geometry to colored ASCII.</strong>
-                  <span class="caption-guide">Watch depth and surface lighting resolve into denser, color-coded glyphs.</span>
-                </figcaption>
-              </figure>
-
             <h3 id="projection-ascii" class="subhead">Turning 3D geometry into colored characters</h3>
-            <ul class="outline-list">
-              <li>Projection: converting the 3D scene into a 2D view.</li>
-              <li>Depth testing: deciding which surface is visible.</li>
-              <li>How materials determine characters and lighting determines color.</li>
-              <li>Precomputing three outdoor camera views, leaving runtime resources for movement and animation.</li>
-              <li>Tradeoff between performance and unrestricted camera rotation.</li>
-            </ul>
+            <p><strong>Figure 3</strong> shows what happens to that same geometry when we render it as ASCII. We use an orthographic camera to project the 3D scene onto a 2D grid. When several surfaces land in the same cell, a depth test keeps the one closest to the camera, so a tree in front of a building can hide part of the wall behind it. The material of the visible surface helps determine which character to draw, and its lighting determines the color. In the animation, you can follow the same buildings and trees as their surfaces turn into colored glyphs.</p>
+
+            <figure class="figure-slot">
+              <div class="media-frame media-plate">
+                <img src="./ascii/browser/dist/rendering-3d-as-ascii-hd.webp" alt="Orthographic views of Berkeley transitioning from campus geometry to colored ASCII" loading="lazy" decoding="async">
+              </div>
+              <figcaption>
+                <strong>Figure 3. From reconstructed 3D geometry to colored ASCII.</strong>
+                <span class="caption-guide">Watch depth and surface lighting resolve into denser, color-coded glyphs.</span>
+              </figcaption>
+            </figure>
           </section>
 
           <!-- 04. Going Inside & Readable Interiors -->
