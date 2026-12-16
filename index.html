@@ -289,12 +289,9 @@
             </div>
 
             <h3 id="crowd-rhythm" class="subhead">Simulating schedule-driven campus crowds</h3>
-            <ul class="outline-list">
-              <li>How class schedules generate arrivals, departures, and trips between buildings.</li>
-              <li>A* pathfinding through walkable space.</li>
-              <li>How weather and the academic calendar change crowd demand.</li>
-              <li>Simulated flows, not live student counts.</li>
-            </ul>
+            <p>
+              For the daily rhythm feature, we turn Berkeley course schedules into simulated foot traffic across campus. We model student arrivals before lectures, accounting for Berkeley Time, and departures afterward. A* grid pathfinding routes ASCII pedestrians between gates, buildings, and central hubs. A baseline pedestrian-traffic curve fills the gaps between scheduled events, while academic-calendar rules adjust crowd density for instructional days, RRR week, finals, and academic breaks. Enrollment records are sometimes incomplete, so class sizes are approximations; these crowds represent schedule-based simulation, not live headcounts.
+            </p>
 
             <div class="figure-grid two-col">
               <figure class="figure-slot">
@@ -321,13 +318,9 @@
             </div>
 
             <h3 id="satellite-weather" class="subhead">Connecting GOES-18 satellite imagery to scene weather</h3>
-            <ul class="outline-list">
-              <li>GOES-18 infrared imagery and the Berkeley-area crop.</li>
-              <li>Small CNN’s weather-class and cloud-cover predictions.</li>
-              <li>Weak Open-Meteo labels and chronological evaluation split.</li>
-              <li>Saved model’s results alongside simple baselines.</li>
-              <li>Confidence and freshness checks before an estimate influences the scene.</li>
-            </ul>
+            <p>
+              To bring satellite data into the Berkeley scene, we crop GOES-18 infrared snapshots around the area and pass them through a lightweight CNN to estimate cloud cover and a broad weather class. The weather panel shows the satellite image, estimate, confidence, and scan time; comparing recent images can also show the estimated direction and speed of regional cloud movement. Players can explore weather by date and time or choose a manual sky preset, while the scene responds with clouds, rain, fog, lightning, wind, and changing daylight.
+            </p>
 
             <figure class="figure-slot">
                 <div class="media-frame media-plate">
@@ -396,13 +389,11 @@
               <h2>Results, Lessons Learned &amp; Limitations</h2>
             </div>
 
-            <h3 class="subhead">Results &amp; lessons learned</h3>
             <p>
               Photo comparisons and walks along familiar campus routes helped us assess whether landmarks looked recognizable and paths felt connected. These were informal engineering checks, not a formal accuracy evaluation or user study, so they do not represent measured user feedback. We learned that recognizable buildings are not enough on their own: entrances and connected routes matter just as much. We also had to balance detailed ASCII characters with keeping walls, doors, and paths easy to distinguish.
             </p>
 
-            <h3 id="limitations" class="subhead">Limitations &amp; future work</h3>
-            <p>
+            <p id="limitations">
               Some CAD connections and entrances are ambiguous, and architectural details are approximations. The outdoor renderer is limited to three fixed camera headings, which can make exploration feel less flexible. Crowd levels are estimates based on incomplete enrollment information, not observed attendance, and the weather model is preliminary because its dataset is small and its labels are weak. Future work could field-verify entrances and routes, evaluate navigation with users, expand weather testing with more data, and explore more flexible rendering and camera movement.
             </p>
 
