@@ -254,7 +254,7 @@
 
             <h3 id="readable-interiors" class="subhead">Making interiors readable in ASCII</h3>
             <p>
-              One challenge we encountered when rendering interiors was that directly downsampling the scene caused thin edges to become jagged or disappear altogether. To preserve important details like doorways and wall edges, we applied a light Gaussian prefilter before downsampling and matching image patches to character glyphs. We compare each image patch’s brightness pattern with character glyphs and select a symbol that best represents it. Berkeley blue and gold accents preserve the campus identity, while local contrast helps keep walls, entrances, and corridors distinct. This process applies CS 180 concepts such as filtering, sampling, contrast adjustment, and template matching to balance visual fidelity with readable navigation. We’re grateful to the CS 180 instructors and course staff for teaching us the ideas behind this work.
+              One challenge we encountered when rendering interiors was that directly downsampling the scene caused thin edges to become jagged or disappear altogether. To preserve important details like doorways and wall edges, we applied a light Gaussian prefilter before downsampling and matching image patches to character glyphs. We compare each image patch’s brightness pattern with character glyphs and select a symbol that best represents it. Berkeley blue and gold accents preserve the campus identity, while local contrast helps keep walls, entrances, and corridors distinct. This process applies cool CS 180 concepts such as filtering, sampling, contrast adjustment, and template matching to balance visual fidelity with readable navigation.
             </p>
           </section>
 
@@ -345,7 +345,7 @@
               Our goal was to create something that not only looked like Berkeley, but also felt like Berkeley. We compared our renderings with campus photographs<sup><a href="#ref-4">[4]</a></sup>, walked familiar routes, and explored building interiors to see how well we captured the campus. For our weather model, we evaluated predictions on satellite imagery collected after the training period and used a confidence threshold when incorporating estimates into the game.
             </p>
             <p>
-              One of the most interesting things we learned was how much of a familiar place can be captured with so little visual information. Even with a limited grid of characters, the shapes of buildings, the colors of their surroundings, and the paths connecting them can make a scene recognizable. The challenge was deciding which details to preserve and which to leave to the imagination.
+              One of the most interesting things we learned was how much of a familiar place can be captured with so little visual information. Even with a limited grid of characters, the shapes of buildings, the colors of their surroundings, and the paths connecting them can make a scene recognizable. We're really happy with how much of Berkeley's character we were able to capture through such a simple medium.
             </p>
 
             <h3 id="limitations" class="subhead">What we'd do with more time</h3>
@@ -353,7 +353,7 @@
               While we're happy with how the project turned out, there is still plenty of room to grow. We would love to introduce more flexible camera movement, refine our architectural reconstructions, expand our explorable interiors, and improve our crowd and weather models with more comprehensive data. Our current crowds approximate campus activity rather than actual attendance, and some architectural details remain approximations.
             </p>
             <p>
-              We hope you have as much fun exploring Berkeley in ASCII as we had building it!
+              Thanks for reading and we hope you have as much fun exploring Berkeley in ASCII as we had building it!
             </p>
 
             <div class="demo-card">
