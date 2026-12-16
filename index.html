@@ -137,15 +137,15 @@
           <section id="related" class="blog-section">
             <div class="section-head">
               <span class="section-index">02</span>
-              <h2>Why Build This? Related Work, Data &amp; Approach</h2>
+              <h2>Inspiration &amp; Approach</h2>
             </div>
 
             <div class="prose-slot">
               <p>
-                Today, exploring a campus digitally usually means choosing between two disconnected experiences. Traditional campus maps and building floor-plan PDFs tell you where rooms are, but they flatten everything into static diagrams with no sense of atmosphere or scale. Conversely, character-based visual tools such as <strong>PixelBench</strong> and <strong>ASCII Magic</strong> show how expressive text rendering can be, yet they operate on isolated images rather than a connected, walkable space.
+                What we like about ASCII art is how much detail a small set of characters can capture. <a href="https://www.ascii-magic.com/ascii#library">ASCII Magic</a> showed us how expressive those characters can be in motion, and <a href="https://haoquanzhang.github.io/pixelbench/">PixelBench</a> got us thinking about how a grid with just a few colors can still form a recognizable image. We wanted to see what it would be like to step inside an ASCII scene and keep walking. So we tried it with Berkeley, a place we all love so much (with some exceptions during finals week...).
               </p>
               <p>
-                Our approach bridges that gap by grounding stylized ASCII rendering in real campus data. Rather than hand-drawing tiles or rendering heavy 3D geometry character-by-character on every frame, we fuse OpenStreetMap footprints, USGS LiDAR elevation, aerial and street-level photography, 54 building CAD sheets, Berkeley class schedules, and GOES-18 satellite imagery—precomputing three outdoor camera headings while filtering and matching indoor scenes at runtime so movement stays responsive.
+                We combined OpenStreetMap paths and building footprints with USGS LiDAR elevation data and aerial and street-level photos to reconstruct the outdoor campus. We requested <a href="https://facilities.berkeley.edu/operating-units/fs-information-technology/gis-mapping-and-drawing/building-floor-plans">CAD floor plans from UC Berkeley Facilities Services</a> to lay out rooms, hallways, and stairs in popular campus buildings. Berkeley class schedules drive changes in foot traffic, and GOES-18 satellite imagery helps us estimate cloud cover. To keep movement smooth in the browser, we precomputed the outdoor ASCII views for three camera directions. Indoors, we render the scene as you move, applying a light Gaussian blur before matching image patches to characters so details like doorways and wall edges stay readable.
               </p>
             </div>
 
@@ -188,8 +188,11 @@
 
             <h3 class="subhead">Design iterations &amp; how we judged success</h3>
             <ul class="outline-list">
-              <li><strong>Early lessons &amp; tradeoffs:</strong> Full free-camera 3D ASCII rendering proved too heavy for smooth browser interaction, leading us to precompute three outdoor headings; raw indoor downsampling also introduced aliasing until we added a Gaussian prefilter before glyph matching.</li>
-              <li><strong>Measuring success:</strong> Side-by-side visual recognizability against campus photos, verified indoor–outdoor route connectivity, readable corridor/door edges, and chronological evaluation + confidence gating for satellite weather estimates.</li>
+              <li><strong>Outdoor rendering.</strong> Rendering ASCII from a freely moving camera slowed down the browser, so we precomputed three viewing directions to keep movement smooth.</li>
+              <li><strong>Indoor rendering.</strong> Downsampling directly made thin edges look jagged or disappear, so we added a light Gaussian blur before matching image patches to characters.</li>
+              <li><strong>Landmarks.</strong> We compared the ASCII scenes with campus photos to see whether familiar buildings and landmarks were still recognizable.</li>
+              <li><strong>Navigation.</strong> We checked routes from outdoor paths into buildings and made sure doors and hallways were easy to see.</li>
+              <li><strong>Weather.</strong> We evaluated the model on satellite images from after the training period and only used estimates that met our confidence threshold.</li>
             </ul>
           </section>
 
