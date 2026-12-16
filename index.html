@@ -238,13 +238,9 @@
             </div>
 
             <h3 id="cad-navigation" class="subhead">Building indoor navigation from CAD sheets</h3>
-            <ul class="outline-list">
-              <li>54 CAD drawing sheets across six buildings.</li>
-              <li>Extracting rooms, corridors, doors, stairs, and elevators into reusable layout data.</li>
-              <li>Building a navigation graph that connects spaces through supported doorways.</li>
-              <li>Connecting outdoor approaches to indoor room destinations.</li>
-              <li>Collision, safe movement, and missing or ambiguous connections.</li>
-            </ul>
+            <p>
+              We sourced 54 CAD floor-plan sheets covering six campus buildings and used them to create reusable interior layouts of hallways, rooms, doorways, stairs, and elevators. From this geometry, we built a navigation graph in which spaces are connected by mapped doorways and floor transitions. Outdoor paths link to key building entrances, allowing routes to continue from campus paths to indoor destinations. Collision boundaries keep movement within walkable areas, while stairs and elevators enable floor changes. Because some source drawings are ambiguous or incomplete, we route only through connections we could map reliably.
+            </p>
 
             <figure class="figure-slot">
               <div class="media-frame media-plate">
@@ -257,12 +253,9 @@
             </figure>
 
             <h3 id="readable-interiors" class="subhead">Making interiors readable in ASCII</h3>
-            <ul class="outline-list">
-              <li>Gaussian prefilter: a small blur reduces aliasing before sampling.</li>
-              <li>Glyph matching: comparing a patch’s light-and-dark pattern with character shapes.</li>
-              <li>Retaining blue and gold colors while preserving walls and door edges.</li>
-              <li>Connection to CS 180 concepts: filtering, sampling, local contrast, and template matching.</li>
-            </ul>
+            <p>
+              To create readable ASCII interiors, we apply a Gaussian prefilter before downsampling to reduce aliasing. We compare each image patch’s brightness pattern with character glyphs and select a symbol that best represents it. Berkeley blue and gold accents preserve the campus identity, while local contrast helps keep walls, entrances, and corridors distinct. This process applies CS 180 concepts—including filtering, sampling, contrast adjustment, and template matching—to balance visual fidelity with readable navigation. We’re grateful to the CS 180 instructors and course staff for teaching us the ideas behind this work.
+            </p>
           </section>
 
           <!-- 05. Daily Rhythm & Satellite Weather -->
@@ -316,32 +309,6 @@
                 </figcaption>
               </figure>
 
-            <div class="table-wrap">
-              <table class="spec-table">
-                <thead>
-                  <tr>
-                    <th>Model / Baseline</th>
-                    <th>Weather Class</th>
-                    <th>Cloud Cover</th>
-                    <th>Split</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="mono-cell">Saved CNN</td>
-                    <td class="muted-cell">Pending results</td>
-                    <td class="muted-cell">Pending results</td>
-                    <td class="muted-cell">Chronological</td>
-                  </tr>
-                  <tr>
-                    <td class="mono-cell">Simple Baseline</td>
-                    <td class="muted-cell">Pending results</td>
-                    <td class="muted-cell">Pending results</td>
-                    <td class="muted-cell">Chronological</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </section>
 
           <!-- 06. Giving exploration a purpose -->
